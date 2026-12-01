@@ -1,6 +1,13 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\SanPhamLTTQ",
+    "\\SanPhamLTTQ\\bin\\Debug",
+    "\\SanPhamLTTQ\\obj\\Debug",
+    "\\SanPhamLTTQ\\obj\\Debug\\net8.0-windows",
+    "\\SanPhamLTTQ\\obj\\Release\\net8.0-windows",
+    "\\SanPhamLTTQ\\obj\\Release\\net8.0-windows\\ref"
   ],
+  "SelectedNode": "\\SanPhamLTTQ.sln",
   "PreviewInSolutionExplorer": false
 }

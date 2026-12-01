@@ -3,6 +3,22 @@
   "WorkspaceRootPath": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|c:\\users\\acer\\source\\repos\\sanphamlttq\\sanphamlttq\\shape.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|solutionrelative:sanphamlttq\\shape.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|c:\\users\\acer\\source\\repos\\sanphamlttq\\sanphamlttq\\entity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|solutionrelative:sanphamlttq\\entity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|c:\\users\\acer\\source\\repos\\sanphamlttq\\sanphamlttq\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|solutionrelative:sanphamlttq\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|c:\\users\\acer\\source\\repos\\sanphamlttq\\sanphamlttq\\form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BB09D6D5-FD2D-4153-8C87-B7F71AFE66E0}|SanPhamLTTQ\\SanPhamLTTQ.csproj|solutionrelative:sanphamlttq\\form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\README.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:README.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
     }
@@ -19,6 +35,57 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "Shape.cs",
+              "DocumentMoniker": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Shape.cs",
+              "RelativeDocumentMoniker": "SanPhamLTTQ\\Shape.cs",
+              "ToolTip": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Shape.cs",
+              "RelativeToolTip": "SanPhamLTTQ\\Shape.cs",
+              "ViewState": "AgIAACoAAAAAAAAAAAAowEsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T02:14:37.882Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Entity.cs",
+              "DocumentMoniker": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Entity.cs",
+              "RelativeDocumentMoniker": "SanPhamLTTQ\\Entity.cs",
+              "ToolTip": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Entity.cs",
+              "RelativeToolTip": "SanPhamLTTQ\\Entity.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T02:11:48.257Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Form1.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Form1.cs",
+              "RelativeDocumentMoniker": "SanPhamLTTQ\\Form1.cs",
+              "ToolTip": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Form1.cs [Design]",
+              "RelativeToolTip": "SanPhamLTTQ\\Form1.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T02:02:11.683Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Form1.Designer.cs",
+              "DocumentMoniker": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Form1.Designer.cs",
+              "RelativeDocumentMoniker": "SanPhamLTTQ\\Form1.Designer.cs",
+              "ToolTip": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\Form1.Designer.cs",
+              "RelativeToolTip": "SanPhamLTTQ\\Form1.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T02:01:56.013Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
               "Title": "README.md",
               "DocumentMoniker": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\README.md",
               "RelativeDocumentMoniker": "README.md",
@@ -26,8 +93,7 @@
               "RelativeToolTip": "README.md",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
-              "WhenOpened": "2026-11-30T15:11:48.809Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-01T01:45:47.313Z"
             }
           ]
         }
