@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SanPhamLTTQ")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+75a995a5ae478e873e378cc53ec23cc213c43d46")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9d545d5acc8c9be356c2365319e8b61fadc0bebb")]
 [assembly: System.Reflection.AssemblyProductAttribute("SanPhamLTTQ")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SanPhamLTTQ")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
