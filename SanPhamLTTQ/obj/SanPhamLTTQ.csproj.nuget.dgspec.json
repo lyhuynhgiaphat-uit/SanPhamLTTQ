@@ -1,15 +1,15 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj": {}
+    "C:\\Users\\ACER\\Source\\Repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj": {
+    "C:\\Users\\ACER\\Source\\Repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj",
+        "projectUniqueName": "C:\\Users\\ACER\\Source\\Repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj",
         "projectName": "SanPhamLTTQ",
-        "projectPath": "C:\\Users\\ACER\\source\\repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj",
+        "projectPath": "C:\\Users\\ACER\\Source\\Repos\\SanPhamLTTQ\\SanPhamLTTQ\\SanPhamLTTQ.csproj",
         "packagesPath": "C:\\Users\\ACER\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\ACER\\Source\\Repos\\SanPhamLTTQ\\SanPhamLTTQ\\obj\\",
         "projectStyle": "PackageReference",
