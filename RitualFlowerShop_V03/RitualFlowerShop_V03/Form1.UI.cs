@@ -228,24 +228,7 @@ namespace RitualFlowerShop_V03
             uiMainTimer.Tick += UiMainTimer_Tick;
         }
 
-        private Button CreateSideToolBtn(string text, Point loc, int size, Action onClick)
-        {
-            Button b = new Button
-            {
-                Text = text,
-                Location = loc,
-                Size = new Size(size, size),
-                BackColor = Color.FromArgb(42, 34, 40),
-                ForeColor = Color.Wheat,
-                Font = new Font("Consolas", 9.5f, FontStyle.Bold),
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
-            };
-            b.FlatAppearance.BorderColor = Color.FromArgb(110, 85, 65);
-            b.Click += (s, e) => onClick();
-            return b;
-        }
-
+       
         private void BuildShelfOverlay()
         {
             pnlShelfOverlay = new Panel
@@ -417,40 +400,6 @@ namespace RitualFlowerShop_V03
             pnlMerchantShopOverlay.BringToFront();
         }
 
-        private void UpdateWorkbenchControlsVisibility()
-        {
-            bool isEvening = (currentPhase == DayPhase.MerchantEvening);
-            bool hasPlantOnTable = (!isEvening && selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count);
-
-            lblNoteTag.Visible = hasPlantOnTable;
-            txtNoteBox.Visible = hasPlantOnTable;
-            btnPackageAction.Visible = hasPlantOnTable;
-            btnSleepAction.Visible = isEvening;
-        }
-
-        private void ToggleShelfOverlay()
-        {
-            if (currentPhase == DayPhase.MerchantEvening) return;
-            isShelfOpen = !isShelfOpen;
-            pnlShelfOverlay.Visible = isShelfOpen;
-            if (isShelfOpen) { RefreshShelfSlotTexts(); pnlShelfOverlay.BringToFront(); }
-        }
-
-        private void RefreshShelfSlotTexts()
-        {
-            for (int i = 0; i < 8; i++)
-            {
-                if (i < DailyShelfPlants.Count)
-                {
-                    shelfSlotButtons[i].Visible = true;
-                    string n = string.IsNullOrWhiteSpace(DailyShelfPlants[i].PlayerNote) ? "" : $"\n[{DailyShelfPlants[i].PlayerNote.Trim()}]";
-                    shelfSlotButtons[i].Text = $"Chậu #{i + 1}{n}";
-                    shelfSlotButtons[i].Invalidate();
-                }
-                else shelfSlotButtons[i].Visible = false;
-            }
-        }
-
         private void BuildAdminPanel()
         {
             pnlAdminPanel = new Panel { Size = new Size(340, 245), Location = new Point(470, 50), BackColor = Color.FromArgb(20, 20, 28), BorderStyle = BorderStyle.FixedSingle, Visible = false };
@@ -496,5 +445,47 @@ namespace RitualFlowerShop_V03
             this.Controls.Add(pnlAdminPanel);
             pnlAdminPanel.BringToFront();
         }
+        private string PromptInputDialog(string text, string caption)
+        {
+            Form prompt = new Form()
+            {
+                Width = 420,
+                Height = 165,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.FromArgb(32, 26, 30),
+                ForeColor = Color.Wheat,
+                MaximizeBox = false,
+                MinimizeBox = false
+            };
+            Label textLabel = new Label() { Left = 14, Top = 14, Width = 380, Height = 35, Text = text, Font = new Font("Segoe UI", 9f) };
+            TextBox textBox = new TextBox() { Left = 14, Top = 54, Width = 375, BackColor = Color.FromArgb(235, 224, 198), ForeColor = Color.Black, Font = new Font("Consolas", 9.5f) };
+            Button confirmation = new Button() { Text = "Chép vào sổ", Left = 270, Width = 118, Top = 88, Height = 30, BackColor = Color.FromArgb(52, 105, 68), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
+            prompt.Controls.AddRange(new Control[] { textLabel, textBox, confirmation });
+            prompt.AcceptButton = confirmation;
+            return prompt.ShowDialog(this) == DialogResult.OK ? textBox.Text : "";
+        }
+
+        //
+        private Button CreateSideToolBtn(string text, Point loc, int size, Action onClick)
+        {
+            Button b = new Button
+            {
+                Text = text,
+                Location = loc,
+                Size = new Size(size, size),
+                BackColor = Color.FromArgb(42, 34, 40),
+                ForeColor = Color.Wheat,
+                Font = new Font("Consolas", 9.5f, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            b.FlatAppearance.BorderColor = Color.FromArgb(110, 85, 65);
+            b.Click += (s, e) => onClick();
+            return b;
+        }
+
+
     }
 }
