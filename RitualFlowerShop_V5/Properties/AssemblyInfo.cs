@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("RitualFlowerShop_V45")]
+[assembly: AssemblyTitle("RitualFlowerShop_V5")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("RitualFlowerShop_V45")]
+[assembly: AssemblyProduct("RitualFlowerShop_V5")]
 [assembly: AssemblyCopyright("Copyright ©  2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -20,7 +20,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("007c38d9-3fd7-45c9-aae2-5df6858e2f35")]
+[assembly: Guid("dd80828e-3850-4998-a33b-ce9b7522864b")]
 
 // Version information for an assembly consists of the following four values:
 //

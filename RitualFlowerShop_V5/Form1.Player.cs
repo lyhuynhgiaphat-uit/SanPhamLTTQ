@@ -1,0 +1,207 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace RitualFlowerShop_V5
+{
+    partial class Form1
+    {
+        private Rectangle rectMirrorBox = new Rectangle(14, 38, 116, 152);
+        private Rectangle rectCoinBox = new Rectangle(142, 38, 154, 46);
+
+        private int GetEffectiveEyeLevel(bool isOnWorkbench)
+        {
+            if (isOnWorkbench && tempPrismBoost) return 0;
+            return eyeDebuffLevel;
+        }
+
+        private string ApplyPerceptualTaxByDay()
+        {
+            List<string> candidates = new List<string>();
+            if (eyeDebuffLevel < 3) candidates.Add("eye");
+            if (!debuffNoSmell) candidates.Add("smell");
+            if (!debuffNoSound) candidates.Add("sound");
+            if (!debuffNoTouch) candidates.Add("touch");
+            if (!debuffLangVisual) candidates.Add("lang");
+
+            if (candidates.Count == 0)
+                return "Giác quan đã chạm ngưỡng suy kiệt tối đa.";
+
+            string chosen = candidates[rng.Next(candidates.Count)];
+            string msg;
+
+            switch (chosen)
+            {
+                case "eye":
+                    eyeDebuffLevel++;
+                    RefreshShelfSlotTexts();
+                    msg = eyeDebuffLevel == 1 ? "Thị giác suy giảm nấc 1 (Mất màu sắc hoa)."
+                        : (eyeDebuffLevel == 2 ? "Thị giác suy giảm nấc 2 (Mất cả màu chậu)." : "Thị giác suy giảm nấc 3 (Sương mù che hình dáng).");
+                    break;
+                case "smell":
+                    debuffNoSmell = true;
+                    if (!smellSoundDebuffOrder.Contains("smell")) smellSoundDebuffOrder.Add("smell");
+                    msg = "Khứu giác tê liệt (Không còn ngửi thấy mùi hương của cây).";
+                    break;
+                case "sound":
+                    debuffNoSound = true;
+                    if (!smellSoundDebuffOrder.Contains("sound")) smellSoundDebuffOrder.Add("sound");
+                    msg = "Thính giác ù đặc (Không nghe thấy âm thanh phát ra từ cây).";
+                    break;
+                case "touch":
+                    debuffNoTouch = true;
+                    msg = "Xúc giác đóng băng (Đầu ngón tay mất cảm giác khi chạm).";
+                    break;
+                default:
+                    debuffLangVisual = true;
+                    var cleanPlants = AllEncyclopediaPlants.Where(p => !p.IsTextCorrupted).ToList();
+                    if (cleanPlants.Count > 0)
+                        cleanPlants[rng.Next(cleanPlants.Count)].IsTextCorrupted = true;
+                    if (customerIndex + 1 < DailyCustomers.Count)
+                        DailyCustomers[customerIndex + 1].IsDialogueCorrupted = true;
+                    msg = "Ngôn ngữ bị ăn mòn (Mực đen loang trang Dược Điển & lời khách đứt quãng).";
+                    break;
+            }
+
+            InvalidateAllGameplayCanvases();
+            return msg;
+        }
+
+        private void TriggerRitualBacklash(string reason)
+        {
+            dailyMistakes++;
+            MessageBox.Show(
+                $"{reason}\n\nCảnh báo phản phệ trong đêm: {dailyMistakes}/{MAX_DAILY_MISTAKES} lần.",
+                "Phản Phệ Nghi Lễ",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+
+            if (dailyMistakes >= MAX_DAILY_MISTAKES)
+            {
+                uiMainTimer.Stop();
+                MessageBox.Show(
+                    "Ba lần liên tiếp sai lệch nghi thức đã khiến màn sương biên giới tràn ngập căn tiệm. Ký ức của bạn tan biến hoàn toàn...\n\nHãy thử lại ngày hôm nay.",
+                    "Nhân Dạng Tan Biến");
+                StartNewDay(currentDay);
+            }
+        }
+
+        private void PicPlayerCard_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (rectMirrorBox.Contains(e.Location))
+                mainToolTip.SetToolTip(picPlayerCard, "Gương Đồng Soi Nhân Dạng: Phản chiếu mức độ xói mòn giác quan của bạn.");
+            else if (rectCoinBox.Contains(e.Location))
+                mainToolTip.SetToolTip(picPlayerCard, "Túi Xu Bạc: Dùng để mua vật phẩm hỗ trợ từ Lão Thương Nhân vào cuối đêm.");
+        }
+
+        private void PicPlayerCard_Paint(object sender, PaintEventArgs e)
+        {
+            BeginPerfMeasure();
+            Graphics g = e.Graphics;
+            SetupHighQualityGraphics(g);
+
+            g.DrawString("GƯƠNG SOI & TRẠNG THÁI", GdiCache.Consolas95Bold, Brushes.Gold, 14, 10);
+
+            using (SolidBrush mirrorBg = new SolidBrush(Color.FromArgb(42, 48, 56)))
+                g.FillRectangle(mirrorBg, rectMirrorBox);
+            g.DrawRectangle(GdiCache.MirrorFramePen, rectMirrorBox);
+
+            int mcx = rectMirrorBox.X + rectMirrorBox.Width / 2;
+            int mcy = rectMirrorBox.Y + 72;
+
+            int erosionScore = eyeDebuffLevel + (debuffNoSmell ? 1 : 0) + (debuffNoSound ? 1 : 0) + (debuffNoTouch ? 1 : 0) + (debuffLangVisual ? 1 : 0);
+            int skinAlpha = Math.Max(65, 255 - erosionScore * 28);
+
+            using (SolidBrush bodyB = new SolidBrush(Color.FromArgb(skinAlpha, 68, 76, 88)))
+                g.FillPie(bodyB, mcx - 42, mcy + 24, 84, 70, 180, 180);
+
+            using (SolidBrush faceB = new SolidBrush(Color.FromArgb(skinAlpha, 214, 190, 166)))
+                g.FillEllipse(faceB, mcx - 22, mcy - 22, 44, 50);
+
+            if (eyeDebuffLevel >= 3)
+            {
+                g.DrawLine(Pens.DarkRed, mcx - 12, mcy - 2, mcx - 4, mcy - 2);
+                g.DrawLine(Pens.DarkRed, mcx + 4, mcy - 2, mcx + 12, mcy - 2);
+            }
+            else
+            {
+                Brush eyeB = eyeDebuffLevel > 0 ? Brushes.LightGray : Brushes.Black;
+                g.FillEllipse(eyeB, mcx - 10, mcy - 5, 5, 5);
+                g.FillEllipse(eyeB, mcx + 5, mcy - 5, 5, 5);
+            }
+
+            if (erosionScore >= 3)
+            {
+                using (Pen crackPen = new Pen(Color.FromArgb(140, 210, 220, 230), 1.2f))
+                {
+                    g.DrawLine(crackPen, rectMirrorBox.X + 8, rectMirrorBox.Y + 12, rectMirrorBox.X + 36, rectMirrorBox.Y + 48);
+                    g.DrawLine(crackPen, rectMirrorBox.Right - 10, rectMirrorBox.Bottom - 18, rectMirrorBox.Right - 42, rectMirrorBox.Bottom - 54);
+                }
+            }
+
+            using (SolidBrush coinBg = new SolidBrush(Color.FromArgb(38, 30, 24)))
+                g.FillRectangle(coinBg, rectCoinBox);
+            g.DrawRectangle(GdiCache.CoinBoxPen, rectCoinBox);
+            g.DrawString($"XU: {coins}", GdiCache.Consolas13Bold, Brushes.Gold, rectCoinBox.X + 12, rectCoinBox.Y + 11);
+
+            int sx = 142, sy = 92;
+            g.DrawString($"Sai phạm: {dailyMistakes}/{MAX_DAILY_MISTAKES}", GdiCache.Consolas9Bold, dailyMistakes >= 2 ? Brushes.OrangeRed : Brushes.Wheat, sx, sy);
+
+            DrawSenseStatusBadge(g, sx, sy + 24, "Mắt", eyeDebuffLevel > 0, eyeDebuffLevel == 0 ? "Rõ" : $"Mờ -{eyeDebuffLevel}");
+            DrawSenseStatusBadge(g, sx, sy + 52, "Mũi", debuffNoSmell, debuffNoSmell ? "Mất mùi" : "Tốt");
+            DrawSenseStatusBadge(g, sx, sy + 80, "Tai", debuffNoSound, debuffNoSound ? "Ù đặc" : "Tốt");
+            DrawSenseStatusBadge(g, sx, sy + 108, "Tay", debuffNoTouch, debuffNoTouch ? "Tê cóng" : "Tốt");
+            DrawSenseStatusBadge(g, sx, sy + 136, "Sổ", debuffLangVisual, debuffLangVisual ? "Nhòe" : "Rõ");
+
+            EndPerfMeasure();
+        }
+
+        private void DrawSenseStatusBadge(Graphics g, int x, int y, string senseName, bool isDebuffed, string statusText)
+        {
+            Rectangle badgeRect = new Rectangle(x, y, 154, 24);
+            Color bg = isDebuffed ? Color.FromArgb(72, 28, 32) : Color.FromArgb(30, 48, 38);
+            Color border = isDebuffed ? Color.IndianRed : Color.SeaGreen;
+
+            using (SolidBrush bgB = new SolidBrush(bg))
+                g.FillRectangle(bgB, badgeRect);
+            using (Pen bdP = new Pen(border, 1.2f))
+                g.DrawRectangle(bdP, badgeRect);
+
+            Rectangle iconBox = new Rectangle(x + 4, y + 4, 16, 16);
+            using (SolidBrush icB = new SolidBrush(isDebuffed ? Color.OrangeRed : Color.MediumAquamarine))
+            {
+                if (senseName == "Mắt")
+                {
+                    g.DrawEllipse(isDebuffed ? Pens.OrangeRed : Pens.MediumAquamarine, x + 4, y + 6, 16, 11);
+                    g.FillEllipse(icB, x + 9, y + 9, 6, 6);
+                }
+                else if (senseName == "Mũi")
+                {
+                    Point[] tri = { new Point(x + 12, y + 4), new Point(x + 5, y + 19), new Point(x + 19, y + 19) };
+                    g.FillPolygon(icB, tri);
+                }
+                else if (senseName == "Tai")
+                {
+                    g.DrawArc(isDebuffed ? Pens.OrangeRed : Pens.MediumAquamarine, x + 6, y + 4, 12, 16, -90, 210);
+                    g.FillEllipse(icB, x + 10, y + 10, 5, 5);
+                }
+                else if (senseName == "Tay")
+                {
+                    g.FillRectangle(icB, x + 6, y + 6, 12, 12);
+                }
+                else
+                {
+                    g.DrawRectangle(isDebuffed ? Pens.OrangeRed : Pens.MediumAquamarine, iconBox);
+                    g.DrawLine(isDebuffed ? Pens.OrangeRed : Pens.MediumAquamarine, x + 12, y + 4, x + 12, y + 20);
+                }
+            }
+
+            if (isDebuffed)
+                g.DrawLine(Pens.White, x + 4, y + 4, x + 20, y + 20);
+
+            g.DrawString($"{senseName}: {statusText}", GdiCache.Consolas85Bold, isDebuffed ? Brushes.LightCoral : Brushes.LightGreen, x + 26, y + 5);
+        }
+    }
+}
