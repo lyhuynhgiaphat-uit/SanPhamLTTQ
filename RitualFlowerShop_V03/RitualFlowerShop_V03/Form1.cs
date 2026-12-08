@@ -38,6 +38,7 @@ namespace RitualFlowerShop_V03
         private int coins = 15;
 
         // Debuff giác quan & ngôn ngữ
+        private int eyeDebuffLevel = 0;
         private bool debuffColorBlind = false;
         private bool debuffNoSmell = false;
         private bool debuffNoSound = false;
@@ -232,90 +233,7 @@ namespace RitualFlowerShop_V03
             }
         }
 
-        private CustomerDef CreateCustomer(string name, PlantDef targetPlant, Color coat)
-        {
-            // Bỏ phần giải thích trong ngoặc đơn khi khách nói chuyện
-            int parenIdx = targetPlant.Purpose.IndexOf('(');
-            string cleanPurpose = parenIdx > 0
-                ? targetPlant.Purpose.Substring(0, parenIdx).Trim().TrimEnd('.') + "."
-                : targetPlant.Purpose;
-
-            string full = $"\"Xin hãy giúp tôi... Tôi đang tìm loài cây có công dụng: {cleanPurpose}\"";
-            string[] words = cleanPurpose.Split(' ');
-            if (words.Length > 3)
-            {
-                words[1] = "[...]";
-                words[words.Length - 2] = "[...]";
-            }
-            string corrupted = $"\"Xin hãy giúp tôi... Tôi đang tìm loài cây có công dụng: {string.Join(" ", words)}\"";
-
-            string statusDesc = "";
-            string itemDesc = "";
-            switch (targetPlant.Id)
-            {
-                case "DangTieu":
-                    statusDesc = "Ánh mắt lơ đễnh, thỉnh thoảng lẩm bẩm một cái tên cũ như đang cố níu giữ điều gì sắp quên.";
-                    itemDesc = "Một chiếc lồng đèn giấy đã tắt lửa và tấm ảnh chân dung mờ nhòe.";
-                    break;
-                case "ChuongMu":
-                    statusDesc = "Trán lấm tấm mồ hôi lạnh, tay ôm chặt lấy bả vai đang run lên từng cơn.";
-                    itemDesc = "Cuộn băng vải thấm máu khô và một bình nước nhỏ.";
-                    break;
-                case "NgaiTro":
-                    statusDesc = "Liên tục ngoái nhìn ra sau lưng với vẻ hoảng hốt, dưới gấu áo dính đầy tro bụi.";
-                    itemDesc = "Một lá bùa giấy đã cháy xém một góc.";
-                    break;
-                case "TuyetMu":
-                    statusDesc = "Hai gò má đỏ bừng vì sốt cao nhưng hàm răng lại đánh vào nhau lập cập vì rét.";
-                    itemDesc = "Chiếc khăn choàng len ướt đẫm sương đêm.";
-                    break;
-                case "GaiMatMeo":
-                    statusDesc = "Ánh mắt sắc lạnh nhưng đầy nghi kỵ, liên tục bóp chặt thái dương như đang chống lại ảo ảnh.";
-                    itemDesc = "Một chiếc gương đồng nhỏ bị nứt đôi và túi tiền da.";
-                    break;
-                case "HongDai":
-                    statusDesc = "Quầng mắt thâm sâu trũng xuống, bước đi lảo đảo vì nhiều đêm liền không chợp mắt.";
-                    itemDesc = "Một chiếc gối nhỏ thêu hoa văn cũ kỹ.";
-                    break;
-                case "VongUu":
-                    statusDesc = "Đôi vai trĩu nặng, giọng nói khản đặc như vừa trải qua một mất mát không thể nguôi ngoai.";
-                    itemDesc = "Một chiếc nhẫn bạc cũ bọc trong mảnh lụa đen.";
-                    break;
-                case "LeBiec":
-                    statusDesc = "Gương mặt cứng đờ vô cảm, lồng ngực phập phồng nghẹn ứ nhưng khóe mắt khô khốc.";
-                    itemDesc = "Một bức thư chưa từng được gửi đi.";
-                    break;
-                case "ThuyTinh":
-                    statusDesc = "Vẻ mặt bình thản lạ thường, ánh nhìn hướng về khoảng không bên cạnh như đang đi cùng ai đó.";
-                    itemDesc = "Một chiếc đồng hồ quả quýt đã ngừng chạy.";
-                    break;
-                case "BangTam":
-                    statusDesc = "Hơi thở gấp gáp, bàn tay run rẩy bám chặt lấy mép bậu cửa sổ.";
-                    itemDesc = "Một chùm chìa khóa sắt leng keng.";
-                    break;
-                case "TanTro":
-                    statusDesc = "Môi tím tái, quần áo phủ một lớp băng mỏng như vừa vượt qua dãy núi tuyết.";
-                    itemDesc = "Một hộp diêm ẩm ướt và chiếc bi đông rỗng.";
-                    break;
-                default:
-                    statusDesc = "Cánh tay phải quấn chặt lớp vải thô đang rỉ máu tươi.";
-                    itemDesc = "Một chiếc búa rèn nhỏ đeo bên thắt lưng.";
-                    break;
-            }
-
-            return new CustomerDef
-            {
-                Name = name,
-                RequiredPlantId = targetPlant.Id,
-                HintPurpose = cleanPurpose,
-                FullDialogue = full,
-                CorruptedDialogue = corrupted,
-                IsDialogueCorrupted = false,
-                InspectStatus = statusDesc,
-                CarriedItem = itemDesc,
-                CoatColor = coat
-            };
-        }
+        
 
         private void StartCustomerPhase()
         {
@@ -742,188 +660,6 @@ namespace RitualFlowerShop_V03
             g.DrawString($"XU: {coins}", new Font("Consolas", 10.5f, FontStyle.Bold), Brushes.Gold, 620, 8);
         }
 
-        private void PicWorkbench_Paint(object sender, PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            int w = picWorkbench.Width, h = picWorkbench.Height;
-
-            g.Clear(dimColorPenalty ? Color.FromArgb(36, 32, 30) : Color.FromArgb(46, 30, 22));
-            for (int y = 0; y < h; y += 28)
-                g.DrawLine(new Pen(Color.FromArgb(32, 20, 14), 2), 0, y, w, y);
-
-            // Nếu là cuối ngày (Thương nhân tới): Không bày cây, chỉ hiển thị bàn đóng cửa đi ngủ
-            if (currentPhase == DayPhase.MerchantEvening)
-            {
-                g.DrawString("Cửa tiệm đã vắng khách. Bấm vào Lão Thương Nhân bên cửa sổ để xem hàng, hoặc đóng cửa đi ngủ.",
-                    new Font("Segoe UI", 9.5f, FontStyle.Italic), Brushes.Wheat, new RectangleF(45, 75, 510, 50));
-                return;
-            }
-
-            // Khăn vải lót chậu
-            Rectangle clothRect = new Rectangle(115, 42, 315, 215);
-            g.FillRectangle(new SolidBrush(Color.FromArgb(118, 114, 110)), clothRect);
-            g.DrawRectangle(new Pen(Color.FromArgb(75, 72, 68), 3), clothRect);
-
-            if (selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count)
-            {
-                var p = DailyShelfPlants[selectedSlot].Def;
-                bool showGrey = (debuffColorBlind && !tempPrismBoost) || dimColorPenalty;
-                DrawDetailedPlant(g, p, 272, 180, showGrey);
-                g.DrawString($"[Chậu #{selectedSlot + 1}]", new Font("Consolas", 9.5f, FontStyle.Bold), Brushes.Gold, 235, 12);
-            }
-            else
-            {
-                g.DrawString("(Chưa đặt chậu hoa lên bàn)", new Font("Consolas", 9f, FontStyle.Italic), Brushes.LightGray, 178, 140);
-            }
-
-            // Thẻ giấy ghi nhận cảm quan nằm phẳng ở đáy bàn (thay cho bong bóng thoại nhọn chỉ vào cây)
-            Rectangle noteStripRect = new Rectangle(14, 272, 430, 82);
-            g.FillRectangle(new SolidBrush(Color.FromArgb(234, 224, 200)), noteStripRect);
-            g.DrawRectangle(new Pen(Color.FromArgb(95, 72, 48), 2), noteStripRect);
-            g.DrawString("GHI NHẬN CẢM QUAN:", new Font("Consolas", 8f, FontStyle.Bold), Brushes.SaddleBrown, noteStripRect.X + 8, noteStripRect.Y + 5);
-            g.DrawString(currentInspectNote, new Font("Segoe UI", 8.6f, FontStyle.Bold), new SolidBrush(Color.FromArgb(30, 22, 18)), new RectangleF(noteStripRect.X + 8, noteStripRect.Y + 22, noteStripRect.Width - 16, 54));
-        }
-
-        private void DrawDetailedPlant(Graphics g, PlantDef p, int cx, int baseY, bool desaturated)
-        {
-            Color fCol = desaturated ? Color.FromArgb(135, 135, 142) : p.FlowerColor;
-            g.FillRectangle(new SolidBrush(desaturated ? Color.FromArgb(75, 82, 75) : Color.FromArgb(52, 98, 48)), cx - 5, baseY - 82, 10, 82);
-            using (SolidBrush fb = new SolidBrush(fCol))
-            {
-                g.FillEllipse(fb, cx - 28, baseY - 115, 56, 44);
-                g.DrawEllipse(new Pen(Color.Black, 2), cx - 28, baseY - 115, 56, 44);
-            }
-            Color potCol = p.PotType == "porcelain" ? Color.SlateGray : (p.PotType == "stone" ? Color.FromArgb(55, 58, 64) : Color.Sienna);
-            g.FillRectangle(new SolidBrush(potCol), cx - 32, baseY, 64, 52);
-            g.DrawRectangle(new Pen(Color.Black, 2), cx - 32, baseY, 64, 52);
-            g.FillRectangle(new SolidBrush(potCol), cx - 38, baseY - 10, 76, 12);
-            g.DrawRectangle(new Pen(Color.Black, 2), cx - 38, baseY - 10, 76, 12);
-        }
-
-        private void DrawMiniPotOnShelf(Graphics g, int slotIdx, int w, int h)
-        {
-            if (slotIdx >= DailyShelfPlants.Count) return;
-            var p = DailyShelfPlants[slotIdx].Def;
-            int cx = w / 2, baseY = 62;
-            g.FillRectangle(new SolidBrush(Color.FromArgb(52, 98, 48)), cx - 3, baseY - 36, 6, 36);
-            using (SolidBrush fb = new SolidBrush(p.FlowerColor))
-            {
-                g.FillEllipse(fb, cx - 14, baseY - 52, 28, 22);
-                g.DrawEllipse(Pens.Black, cx - 14, baseY - 52, 28, 22);
-            }
-            Color potCol = p.PotType == "porcelain" ? Color.SlateGray : (p.PotType == "stone" ? Color.FromArgb(55, 58, 64) : Color.Sienna);
-            g.FillRectangle(new SolidBrush(potCol), cx - 16, baseY, 32, 24);
-            g.DrawRectangle(Pens.Black, cx - 16, baseY, 32, 24);
-        }
-
-        // ================= VẼ CỬA SỔ KHÁCH HÀNG & QUAN SÁT KHÁCH / THƯƠNG NHÂN =================
-
-        private void PicCustomerWindow_Paint(object sender, PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            int w = picCustomerWindow.Width, h = picCustomerWindow.Height;
-
-            g.Clear(Color.FromArgb(26, 32, 46));
-            g.FillRectangle(new SolidBrush(Color.FromArgb(45, 54, 72)), 0, 170, w, 120);
-            Pen woodMullion = new Pen(Color.FromArgb(38, 24, 18), 6);
-            for (int x = w / 4; x < w; x += w / 4) g.DrawLine(woodMullion, x, 0, x, 290);
-            for (int y = 95; y < 290; y += 95) g.DrawLine(woodMullion, 0, y, w, y);
-
-            g.FillRectangle(new SolidBrush(Color.FromArgb(42, 26, 18)), 0, 290, w, 80);
-            g.DrawLine(new Pen(Color.FromArgb(75, 48, 32), 3), 0, 290, w, 290);
-
-            if (currentPhase == DayPhase.PrepTime)
-            {
-                g.DrawString("Cửa tiệm chưa mở đón khách...", new Font("Consolas", 10.5f, FontStyle.Italic), Brushes.LightSteelBlue, 155, 145);
-                return;
-            }
-
-            if (currentPhase == DayPhase.MerchantEvening)
-            {
-                int mx = 165;
-                g.FillRectangle(new SolidBrush(Color.FromArgb(72, 48, 82)), mx - 50, 155, 100, 135);
-                g.FillRectangle(new SolidBrush(Color.FromArgb(205, 175, 148)), mx - 25, 92, 50, 65);
-                g.FillPolygon(new SolidBrush(Color.FromArgb(45, 32, 55)), new Point[] { new Point(mx - 42, 95), new Point(mx + 42, 95), new Point(mx, 48) });
-                g.FillRectangle(Brushes.Gold, mx - 13, 120, 6, 6);
-                g.FillRectangle(Brushes.Gold, mx + 7, 120, 6, 6);
-
-                g.DrawString("[Bấm vào người để mở quầy]", new Font("Consolas", 8f), Brushes.Gold, mx - 76, 302);
-
-                Rectangle mSpeech = new Rectangle(245, 32, 292, 150);
-                g.FillRectangle(new SolidBrush(Color.FromArgb(245, 238, 222)), mSpeech);
-                g.DrawRectangle(new Pen(Color.DarkGoldenrod, 3), mSpeech);
-                g.DrawString($"Lão Thương Nhân:\n{merchantDialogue}", new Font("Segoe UI", 9f, FontStyle.Bold), Brushes.Black, new RectangleF(253, 38, 278, 138));
-                return;
-            }
-
-            if (customerIndex >= DailyCustomers.Count) return;
-            var cust = DailyCustomers[customerIndex];
-
-            int cx = 185;
-            g.FillRectangle(new SolidBrush(cust.CoatColor), cx - 45, 165, 90, 125);
-            g.FillRectangle(new SolidBrush(Color.FromArgb(212, 182, 156)), cx - 26, 95, 52, 68);
-            g.FillRectangle(new SolidBrush(Color.FromArgb(65, 68, 78)), cx - 32, 85, 64, 24);
-            g.FillRectangle(Brushes.Black, cx - 14, 122, 6, 6);
-            g.FillRectangle(Brushes.Black, cx + 8, 122, 6, 6);
-
-            g.DrawString("[Bấm vào khách để quan sát]", new Font("Consolas", 8f), Brushes.LightSteelBlue, cx - 78, 302);
-
-            bool showCorruptedSpeech = cust.IsDialogueCorrupted && !cust.IsDialogueRestored;
-            string displaySpeech = showCorruptedSpeech ? cust.CorruptedDialogue : cust.FullDialogue;
-
-            Rectangle speechRect = new Rectangle(265, 36, 272, 130);
-            g.FillRectangle(new SolidBrush(Color.FromArgb(245, 240, 230)), speechRect);
-            g.DrawRectangle(new Pen(Color.Black, 3), speechRect);
-            g.FillPolygon(new SolidBrush(Color.FromArgb(245, 240, 230)), new Point[] { new Point(265, 95), new Point(242, 112), new Point(265, 115) });
-            g.DrawString($"{cust.Name}:\n{displaySpeech}", new Font("Segoe UI", 9f, FontStyle.Bold), Brushes.Black, new RectangleF(273, 42, 258, 118));
-
-            if (currentPhase == DayPhase.Testing5Sec)
-            {
-                if (testDelayCounter > 0)
-                {
-                    using (SolidBrush fadeBrush = new SolidBrush(Color.FromArgb(165, 220, 225, 235)))
-                        g.FillRectangle(fadeBrush, 0, 0, w, h);
-                    g.DrawString($"Khách đang thử hoa... ({testDelayCounter}s)", new Font("Consolas", 13f, FontStyle.Bold), Brushes.Black, 145, 250);
-                }
-                else if (!pendingAnswerCorrect)
-                {
-                    g.FillRectangle(new SolidBrush(Color.FromArgb(240, 8, 8, 10)), 0, 0, w, h);
-                    g.DrawString("NGHI THỨC PHẢN TÁC DỤNG!", new Font("Consolas", 14f, FontStyle.Bold), Brushes.Crimson, 145, 165);
-                }
-            }
-        }
-
-        private void PicCustomerWindow_MouseMove(object sender, MouseEventArgs e)
-        {
-            if (currentPhase == DayPhase.MerchantEvening && merchantFigureRect.Contains(e.Location))
-                picCustomerWindow.Cursor = Cursors.Hand;
-            else if (currentPhase == DayPhase.CustomerWaiting && customerFigureRect.Contains(e.Location))
-                picCustomerWindow.Cursor = Cursors.Hand;
-            else
-                picCustomerWindow.Cursor = Cursors.Default;
-        }
-
-        private void PicCustomerWindow_MouseClick(object sender, MouseEventArgs e)
-        {
-            // Bấm vào Lão Thương Nhân cuối ngày -> Mở Quầy Cửa Hàng
-            if (currentPhase == DayPhase.MerchantEvening && merchantFigureRect.Contains(e.Location))
-            {
-                OpenMerchantShopWindow();
-                return;
-            }
-
-            // Bấm vào Khách hàng -> Quan sát trạng thái & đồ vật mang theo
-            if (currentPhase == DayPhase.CustomerWaiting && customerIndex < DailyCustomers.Count && customerFigureRect.Contains(e.Location))
-            {
-                var cust = DailyCustomers[customerIndex];
-                MessageBox.Show(
-                    $"Đối tượng: {cust.Name}\n\n" +
-                    $"Trạng thái quan sát được:\n{cust.InspectStatus}\n\n" +
-                    $"Đồ vật mang theo bên mình:\n{cust.CarriedItem}",
-                    "Quan Sát Khách Hàng");
-            }
-        }
-
         
         private void UpdateWorkbenchControlsVisibility()
         {
@@ -952,6 +688,126 @@ namespace RitualFlowerShop_V03
             btnBookClose.Visible = isBookOpen;
         }
 
-        
+        // ================= VẼ KHUNG NGƯỜI CHƠI (4 Ô DEBUFF CỐ ĐỊNH + MẮT TRẮNG DẦN) =================
+
+        private void PicPlayerCard_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Color.FromArgb(26, 22, 28));
+
+            g.DrawString("NGƯỜI CHƠI", new Font("Consolas", 10.5f, FontStyle.Bold), Brushes.Wheat, 86, 10);
+
+            Rectangle portraitRect = new Rectangle(24, 38, 206, 223);
+            Color bgMirror = Color.FromArgb(185, 180, 172);
+            g.FillRectangle(new SolidBrush(bgMirror), portraitRect);
+
+            if (dailyMistakes < 3)
+            {
+                g.FillRectangle(new SolidBrush(Color.FromArgb(45, 40, 52)), 72, 165, 110, 96);
+                if (dailyMistakes >= 1)
+                {
+                    g.FillRectangle(new SolidBrush(bgMirror), 72, 165, 28, 45);
+                    g.FillRectangle(new SolidBrush(bgMirror), 152, 195, 30, 66);
+                }
+
+                g.FillRectangle(new SolidBrush(Color.FromArgb(228, 198, 172)), 92, 82, 70, 82);
+                g.FillRectangle(new SolidBrush(Color.FromArgb(30, 26, 28)), 88, 68, 78, 24);
+
+                Color pupilColor = eyeDebuffLevel == 0 ? Color.Black
+                    : (eyeDebuffLevel == 1 ? Color.FromArgb(135, 135, 140)
+                    : (eyeDebuffLevel == 2 ? Color.FromArgb(215, 215, 220)
+                    : Color.White));
+                Brush eyeBrush = new SolidBrush(pupilColor);
+
+                if (dailyMistakes == 0)
+                {
+                    g.FillRectangle(eyeBrush, 106, 116, 8, 8);
+                    g.FillRectangle(eyeBrush, 140, 116, 8, 8);
+                    if (eyeDebuffLevel >= 2)
+                    {
+                        g.DrawRectangle(Pens.DimGray, 106, 116, 8, 8);
+                        g.DrawRectangle(Pens.DimGray, 140, 116, 8, 8);
+                    }
+                    g.FillRectangle(Brushes.Black, 118, 144, 18, 3);
+                }
+                else if (dailyMistakes == 1)
+                {
+                    g.FillRectangle(eyeBrush, 106, 116, 8, 8);
+                    g.FillRectangle(eyeBrush, 140, 116, 8, 8);
+                    if (eyeDebuffLevel >= 2)
+                    {
+                        g.DrawRectangle(Pens.DimGray, 106, 116, 8, 8);
+                        g.DrawRectangle(Pens.DimGray, 140, 116, 8, 8);
+                    }
+                    g.FillRectangle(new SolidBrush(bgMirror), 92, 136, 70, 28);
+                    g.FillRectangle(new SolidBrush(bgMirror), 135, 68, 32, 18);
+                }
+                else if (dailyMistakes == 2)
+                {
+                    g.FillRectangle(new SolidBrush(bgMirror), 124, 68, 44, 96);
+                    g.FillRectangle(new SolidBrush(bgMirror), 92, 134, 36, 30);
+                    Color leftEyeSingle = eyeDebuffLevel == 0 ? Color.FromArgb(90, 85, 85) : pupilColor;
+                    g.FillRectangle(new SolidBrush(leftEyeSingle), 106, 116, 7, 7);
+                }
+            }
+            else
+            {
+                g.DrawString("...", new Font("Consolas", 14f, FontStyle.Italic), Brushes.DimGray, 112, 138);
+            }
+
+            g.DrawRectangle(new Pen(Color.FromArgb(120, 100, 80), 2), portraitRect);
+
+            var fixedSlots = new (string Label, bool IsActive)[]
+            {
+                ("MẮT", eyeDebuffLevel > 0),
+                ("TAI", debuffNoSound),
+                ("MŨI", debuffNoSmell),
+                ("TAY", debuffNoTouch)
+            };
+
+            for (int i = 0; i < 4; i++)
+            {
+                Rectangle slotR = new Rectangle(248, 40 + i * 56, 46, 46);
+                bool active = fixedSlots[i].IsActive;
+                g.FillRectangle(new SolidBrush(active ? Color.FromArgb(200, 35, 45) : Color.FromArgb(38, 34, 42)), slotR);
+                g.DrawRectangle(new Pen(active ? Color.White : Color.DimGray, 2), slotR);
+
+                if (active)
+                {
+                    g.DrawString(fixedSlots[i].Label, new Font("Consolas", 9f, FontStyle.Bold), Brushes.White, slotR.X + 8, slotR.Y + 15);
+                }
+            }
+        }
+
+        private void PicPlayerCard_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (e.X >= 24 && e.X <= 230)
+            {
+                string selfStatus = dailyMistakes == 0 ? "Nhân dạng rõ nét trong gương."
+                    : (dailyMistakes == 1 ? "Đường nét khuôn mặt bắt đầu bị ăn mòn biến mất..."
+                    : "Hơn nửa khuôn mặt đã bị xóa rỗng — sắp đánh mất chính mình!");
+                if (eyeDebuffLevel > 0)
+                    selfStatus += $" (Đôi mắt đang trắng dần do mất thị giác nấc {eyeDebuffLevel}/3)";
+                mainToolTip.SetToolTip(picPlayerCard, selfStatus);
+            }
+            else if (e.X >= 248 && e.X <= 294)
+            {
+                int slotIdx = (e.Y - 40) / 56;
+                if (slotIdx == 0)
+                {
+                    string eyeTip = eyeDebuffLevel == 0 ? "Ô Thị Giác (Mắt): Đang bình thường."
+                        : (eyeDebuffLevel == 1 ? "Mắt (Nấc 1/3): Mất màu sắc của hoa và lá."
+                        : (eyeDebuffLevel == 2 ? "Mắt (Nấc 2/3): Mất cả màu hoa lẫn màu chậu."
+                        : "Mắt (Nấc 3/3): Sương nhiễu che khuất hoàn toàn hình dáng cây."));
+                    mainToolTip.SetToolTip(picPlayerCard, eyeTip);
+                }
+                else if (slotIdx == 1)
+                    mainToolTip.SetToolTip(picPlayerCard, debuffNoSound ? "Tai: Đang bị ù tai, nút [Nghe] bị khóa." : "Ô Thính Giác (Tai): Đang bình thường.");
+                else if (slotIdx == 2)
+                    mainToolTip.SetToolTip(picPlayerCard, debuffNoSmell ? "Mũi: Mất khứu giác, nút [Ngửi] bị khóa." : "Ô Khứu Giác (Mũi): Đang bình thường.");
+                else if (slotIdx == 3)
+                    mainToolTip.SetToolTip(picPlayerCard, debuffNoTouch ? "Tay: Tê liệt xúc giác, nút [Chạm] bị khóa." : "Ô Xúc Giác (Tay): Đang bình thường.");
+            }
+        }
     }
 }

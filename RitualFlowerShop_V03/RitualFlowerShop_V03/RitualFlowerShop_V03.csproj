@@ -46,6 +46,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Form1.Customer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.Merchant.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Form1.Player.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -58,7 +64,16 @@
     <Compile Include="Form1.Book.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.UI.cs">
+    <Compile Include="Form1.Shelf.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.SideTool.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.UISetup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.WorkBench.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="GameModels.cs" />
