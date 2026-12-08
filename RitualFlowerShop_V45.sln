@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.37823.30
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RitualFlowerShop_V03", "RitualFlowerShop_V03\RitualFlowerShop_V03.csproj", "{382E1159-5B47-4709-9AA9-67F74B61FE90}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RitualFlowerShop_V45", "RitualFlowerShop_V45\RitualFlowerShop_V45.csproj", "{007C38D9-3FD7-45C9-AAE2-5DF6858E2F35}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,15 +11,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{382E1159-5B47-4709-9AA9-67F74B61FE90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{382E1159-5B47-4709-9AA9-67F74B61FE90}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{382E1159-5B47-4709-9AA9-67F74B61FE90}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{382E1159-5B47-4709-9AA9-67F74B61FE90}.Release|Any CPU.Build.0 = Release|Any CPU
+		{007C38D9-3FD7-45C9-AAE2-5DF6858E2F35}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{007C38D9-3FD7-45C9-AAE2-5DF6858E2F35}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{007C38D9-3FD7-45C9-AAE2-5DF6858E2F35}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{007C38D9-3FD7-45C9-AAE2-5DF6858E2F35}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {B430FADF-22B3-4E19-A4FE-DE34AC04A354}
+		SolutionGuid = {492C813F-1E01-45B2-AB89-124EE6E32939}
 	EndGlobalSection
 EndGlobal

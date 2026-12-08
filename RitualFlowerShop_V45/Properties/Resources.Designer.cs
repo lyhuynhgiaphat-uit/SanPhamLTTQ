@@ -9,7 +9,7 @@
 //------------------------------------------------------------------------------
 
 
-namespace RitualFlowerShop_V03.Properties
+namespace RitualFlowerShop_V45.Properties
 {
     /// <summary>
     ///   A strongly-typed resource class, for looking up localized strings, etc.
@@ -43,7 +43,7 @@ namespace RitualFlowerShop_V03.Properties
             {
                 if ((resourceMan == null))
                 {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("RitualFlowerShop_V03.Properties.Resources", typeof(Resources).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("RitualFlowerShop_V45.Properties.Resources", typeof(Resources).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
