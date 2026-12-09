@@ -70,6 +70,9 @@
     <Compile Include="Form1.SideTool.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Form1.UIControl.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Form1.WorkBench.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -19,8 +19,13 @@ namespace RitualFlowerShop_V5
         private List<string> PermanentQuillNotes = new List<string>();
         private List<SavedLetter> DeskLetters = new List<SavedLetter>();
 
+        private Timer uiMainTimer;
+
         private DayPhase currentPhase = DayPhase.PrepTime;
         private bool isSessionActive = false;
+
+        private string lastDebugSnapshot = "";
+        private bool isUserScrollingDebug = false;
 
         private const int MAX_DEMO_DAYS = 3;
         private int activeSaveSlot = 1;
@@ -66,9 +71,11 @@ namespace RitualFlowerShop_V5
         private Stopwatch paintStopwatch = new Stopwatch();
         private Process currentProc = Process.GetCurrentProcess();
 
+        
         public Form1()
         {
             InitializeComponent();
+            IntializeStats();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
 
@@ -78,6 +85,12 @@ namespace RitualFlowerShop_V5
             PopulateAdminAndDebugControls();
             PopulateSettingsControls();
             ShowStartScreen();
+        }
+
+        private void IntializeStats()
+        {
+            this.uiMainTimer = new Timer(this.components) { Interval = 1000 };
+            this.uiMainTimer.Tick += UiMainTimer_Tick;
         }
 
         private void SetupHighQualityGraphics(Graphics g)
@@ -101,15 +114,6 @@ namespace RitualFlowerShop_V5
                 lastPaintCountSnapshot = totalPaintCalls;
                 lastPerfSampleTime = now;
             }
-        }
-
-        private void InvalidateAllGameplayCanvases()
-        {
-            picWorkbench.Invalidate();
-            picCustomerWindow.Invalidate();
-            picPlayerCard.Invalidate();
-            picBookCanvas.Invalidate();
-            pnlTopStatus.Invalidate();
         }
 
         private void AutoSaveGame(string reasonBanner = null)

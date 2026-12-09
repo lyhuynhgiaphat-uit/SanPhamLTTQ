@@ -78,4 +78,14 @@ namespace RitualFlowerShop_V5
             this.UpdateStyles();
         }
     }
+
+    public class CustomerTimer
+    {
+        public float Time { get ; set; }
+        public bool Looped { get ; set; }
+        public bool Enabled { get; set; }
+        public int IncrementPerFrame { get; set; }
+
+        private float currentTime = 0;
+    }
 }
