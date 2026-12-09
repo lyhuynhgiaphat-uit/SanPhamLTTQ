@@ -91,6 +91,7 @@ namespace RitualFlowerShop_V5
         {
             this.uiMainTimer = new Timer(this.components) { Interval = 1000 };
             this.uiMainTimer.Tick += UiMainTimer_Tick;
+            customerTimer.Time_s = timeLeft;
         }
 
         private void SetupHighQualityGraphics(Graphics g)

@@ -25,8 +25,6 @@ namespace RitualFlowerShop_V5
 
         private System.ComponentModel.IContainer components = null;
 
-        
-
         private PictureBox picWorkbench;
         private PictureBox picCustomerWindow;
         private PictureBox picBookCanvas;

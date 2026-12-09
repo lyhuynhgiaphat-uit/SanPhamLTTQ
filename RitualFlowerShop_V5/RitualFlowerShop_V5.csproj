@@ -77,7 +77,14 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="GameDatabase.cs" />
-    <Compile Include="GameModels.cs" />
+    <Compile Include="GameModelClass\BufferedPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GameModelClass\SavedLetters.cs" />
+    <Compile Include="GameModelClass\SubItem.cs" />
+    <Compile Include="GameModelClass\CustomerTimer.cs" />
+    <Compile Include="GameModelClass\Customer.cs" />
+    <Compile Include="GameModelClass\Plants.cs" />
     <Compile Include="GdiCache.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

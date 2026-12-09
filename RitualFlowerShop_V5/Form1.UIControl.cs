@@ -13,6 +13,7 @@ namespace RitualFlowerShop_V5
     public partial class Form1
     {
         private ToolTip mainToolTip;
+        private CustomerTimer customerTimer;
         
 
         private BufferedPanel pnlStartScreen;
@@ -66,7 +67,7 @@ namespace RitualFlowerShop_V5
         {
             this.components = new System.ComponentModel.Container();
             this.mainToolTip = new ToolTip(this.components);
-            
+
 
             this.SuspendLayout();
 
@@ -279,7 +280,10 @@ namespace RitualFlowerShop_V5
                 BackColor = Color.FromArgb(22, 24, 32),
                 BorderStyle = BorderStyle.FixedSingle
             };
+            customerTimer = new CustomerTimer(this.picCustomerWindow.Location.X, this.picCustomerWindow.Location.Y + 50);
+            customerTimer.Radius = 100;
             this.picCustomerWindow.Paint += PicCustomerWindow_Paint;
+            this.picCustomerWindow.Paint += customerTimer.Render;
             this.picCustomerWindow.MouseClick += PicCustomerWindow_MouseClick;
             this.picCustomerWindow.MouseMove += PicCustomerWindow_MouseMove;
 
