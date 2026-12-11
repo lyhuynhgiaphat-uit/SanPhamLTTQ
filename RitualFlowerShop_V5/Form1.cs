@@ -32,7 +32,9 @@ namespace RitualFlowerShop_V5
         private int currentDay = 1;
         private int customerIndex = 0;
         private int totalCustomersServed = 0;
-        private int timeLeft = 180;
+        private int maxPrepareTime = 180;
+        private int maxWaitingTime = 150;
+        private int timeLeft ;
         private int testDelayCounter = 0;
         private bool pendingAnswerCorrect = false;
         private PlantDef pendingChosenPlant = null;
@@ -91,7 +93,9 @@ namespace RitualFlowerShop_V5
         {
             this.uiMainTimer = new Timer(this.components) { Interval = 1000 };
             this.uiMainTimer.Tick += UiMainTimer_Tick;
-            customerTimer.Time_s = timeLeft;
+            customerTimer.Enabled = true;
+            customerTimer.SetTime(maxWaitingTime);
+            customerTimer.SetDelta(this.uiMainTimer.Interval);
         }
 
         private void SetupHighQualityGraphics(Graphics g)
@@ -227,7 +231,8 @@ namespace RitualFlowerShop_V5
 
                 customerIndex = dict.ContainsKey("CustomerIndex") ? int.Parse(dict["CustomerIndex"]) : 0;
                 totalCustomersServed = dict.ContainsKey("TotalServed") ? int.Parse(dict["TotalServed"]) : 0;
-                timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : 150;
+                timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : maxWaitingTime;
+                customerTimer.SetCurrentTime(timeLeft);
                 coins = dict.ContainsKey("Coins") ? int.Parse(dict["Coins"]) : 15;
                 dailyMistakes = dict.ContainsKey("DailyMistakes") ? int.Parse(dict["DailyMistakes"]) : 0;
                 eyeDebuffLevel = dict.ContainsKey("EyeDebuffLevel") ? int.Parse(dict["EyeDebuffLevel"]) : 0;
@@ -468,7 +473,7 @@ namespace RitualFlowerShop_V5
             RefreshShelfSlotTexts();
 
             currentPhase = DayPhase.PrepTime;
-            timeLeft = 180;
+            timeLeft = maxPrepareTime;
             btnSkipPrep.Visible = true;
             btnPackageAction.Enabled = false;
             btnPackageAction.Text = "CHỜ\nKHÁCH";
@@ -484,12 +489,13 @@ namespace RitualFlowerShop_V5
 
         private void UiMainTimer_Tick(object sender, EventArgs e)
         {
+
             if (!isSessionActive || pnlStartScreen.Visible || pnlSettingsOverlay.Visible)
             {
                 uiMainTimer.Stop();
                 return;
             }
-
+            
             if (currentPhase == DayPhase.PrepTime)
             {
                 timeLeft--;
@@ -500,11 +506,14 @@ namespace RitualFlowerShop_V5
             else if (currentPhase == DayPhase.CustomerWaiting)
             {
                 timeLeft--;
+                picCustomerTimer.Invalidate();
                 pnlTopStatus.Invalidate();
+                
                 UpdateLiveDebugInfo();
                 if (timeLeft <= 0)
                 {
                     uiMainTimer.Stop();
+                    customerTimer.Enabled = false;
                     TriggerRitualBacklash("Hết giờ! Vị khách rời đi vì chờ quá lâu.");
                     if (!isSessionActive) return;
 
@@ -519,6 +528,7 @@ namespace RitualFlowerShop_V5
             else if (currentPhase == DayPhase.Testing5Sec)
             {
                 testDelayCounter--;
+                customerTimer.Enabled = false;
                 picCustomerWindow.Invalidate();
                 pnlTopStatus.Invalidate();
                 UpdateLiveDebugInfo();
@@ -557,7 +567,9 @@ namespace RitualFlowerShop_V5
                     AutoSaveGame();
                     StartCustomerPhase();
                     if (isSessionActive && currentPhase != DayPhase.MerchantEvening)
-                        uiMainTimer.Start();
+                    {
+                        uiMainTimer.Start();          
+                    }
                 }
             }
         }

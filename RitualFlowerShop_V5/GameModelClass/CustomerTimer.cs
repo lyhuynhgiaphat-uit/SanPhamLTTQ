@@ -1,64 +1,84 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Diagnostics;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
 {
-    public class CustomerTimer
+    public class CustomerTimer 
     {
         Graphics graphic;
-        private float x;
-        private float y;
-        private float time_s = 5;
-        private float currentAngle = 0;
+        private float setTime = 5;
+        private float timeleft ;   
         private float radius = 10;
         private bool looped = false;
         private bool enabled = true;
         private float delta_ms = 16;
+        private bool pause = false;
+        private float increment;
 
-        public float X { get => x; set => x = value; }
-        public float Y{ get=>y; set=>y = value; }
-        public float Time_s { get => time_s; set => time_s = value; }
-        public float CurrentAngle { get => currentAngle; set => currentAngle = value; }
+        public float X { get ; set ; }
+        public float Y{ get; set; }
         public float Radius { get => radius; set => radius = value; }
         public bool Looped { get => looped; set => looped = value; }
-        public bool Enabled { get => enabled; set => enabled = value; }
-        public float Delta_ms { get => delta_ms; set => delta_ms = value; }
+        public bool Enabled { get => enabled;  set=>enabled = value; }
+        public float Delta_ms { get => delta_ms;  }
+        public bool Pause { get => pause; set => pause = value; }
 
-        void UpdateAnglePerFrame()
-        {
-
-        }
         public CustomerTimer() {
-          
+            increment = delta_ms / 1000;
         }
         public CustomerTimer(float x, float y, int t=5, float ra=10)
         {
-            this.x = x;
-            this.y = y;
-            time_s = t;
+            X = x;
+            Y = y;
+            timeleft = t;
             radius = ra;
-            UpdateAnglePerFrame();
+            increment = delta_ms / 1000;
         }
 
         public void ResetTimer()
         {
-            currentAngle = 0;
+            timeleft = setTime;
         }
-        public void Render(object sender,PaintEventArgs e)
+
+        public void SetCurrentTime(float time)
+        {
+            if(time>= 0 && time<=setTime)
+            {
+                timeleft = time;
+            }
+        }
+
+        public void SetTime(float  time)
+        {
+            timeleft = setTime = (time>=0 ? time :-time);
+
+        }
+
+        public void SetDelta(float delta)
+        {
+            delta_ms = delta;
+            increment = delta_ms / 1000;
+        }
+        public void OnPaint(object sender,PaintEventArgs e)
         {
             if (!Enabled) { return; }
 
             graphic = e.Graphics;
-            graphic.FillPie(Brushes.Yellow, X, Y, Radius, Radius, -90,CurrentAngle);
-            
+            float angle =360 -  360 * (timeleft / setTime);
+            graphic.FillPie(Brushes.Yellow, X, Y, Radius, Radius, -90,angle);
 
-            if(CurrentAngle>=360)
+            if(timeleft<=0)
             {
-                if (Looped) CurrentAngle = 0;
+                if (Looped) ResetTimer();
             }
             else
             {
-                CurrentAngle += 360 / (time_s*(1000/Delta_ms));
+                if (!Pause)
+                {
+                    timeleft -= delta_ms/1000;
+                }
             }
 
         }

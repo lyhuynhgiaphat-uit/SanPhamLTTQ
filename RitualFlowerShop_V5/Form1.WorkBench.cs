@@ -46,7 +46,8 @@ namespace RitualFlowerShop_V5
                 MessageBoxIcon.Question);
 
             if (confirm != DialogResult.Yes) return;
-
+            customerTimer.Enabled = false;
+            customerTimer.ResetTimer();
             pendingChosenPlant = chosen;
             pendingAnswerCorrect = (chosen.Id == cust.RequiredPlantId);
             testDelayCounter = 5;

@@ -32,7 +32,9 @@ namespace RitualFlowerShop_V5
             tempPrismBoost = tempSmellBoost = tempSoundBoost = tempOilBoost = false;
 
             currentPhase = DayPhase.CustomerWaiting;
-            timeLeft = 150;
+            timeLeft = maxWaitingTime;
+            customerTimer.Enabled = true;
+            customerTimer.SetTime(timeLeft);
             btnPackageAction.Enabled = true;
             btnPackageAction.Text = "ĐÓNG\nGÓI";
             UpdateWorkbenchControlsVisibility();
