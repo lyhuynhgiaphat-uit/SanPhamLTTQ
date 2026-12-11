@@ -76,7 +76,7 @@
     <Compile Include="Form1.WorkBench.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="GameDatabase.cs" />
+    <Compile Include="Assets\GameDatabase.cs" />
     <Compile Include="GameModelClass\BufferedPanel.cs">
       <SubType>Component</SubType>
     </Compile>
