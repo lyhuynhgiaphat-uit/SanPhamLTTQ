@@ -11,6 +11,7 @@ namespace RitualFlowerShop_V5
             pnlShelfOverlay.Visible = isShelfOpen;
             if (isShelfOpen)
             {
+                SoundManager.PlayShelf();
                 RefreshShelfSlotTexts();
                 pnlShelfOverlay.BringToFront();
             }
@@ -20,6 +21,8 @@ namespace RitualFlowerShop_V5
         private void OnShelfSlotClicked(int idx)
         {
             if (idx < 0 || idx >= DailyShelfPlants.Count) return;
+            SoundManager.PlayChooseFlower();
+
             selectedSlot = idx;
             txtNoteBox.Text = DailyShelfPlants[idx].PlayerNote;
             isShelfOpen = false;

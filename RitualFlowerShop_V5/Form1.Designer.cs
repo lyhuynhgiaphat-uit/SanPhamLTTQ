@@ -45,7 +45,6 @@ namespace RitualFlowerShop_V5
             base.Dispose(disposing);
         }
 
-      
         private Button CreateSideToolBtn(string text, Point loc, int size, Action onClick)
         {
             Button b = new Button

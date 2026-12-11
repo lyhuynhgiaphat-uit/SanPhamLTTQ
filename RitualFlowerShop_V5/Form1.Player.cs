@@ -65,6 +65,7 @@ namespace RitualFlowerShop_V5
                     break;
             }
 
+            SoundManager.PlayDebuff();
             InvalidateAllGameplayCanvases();
             return msg;
         }

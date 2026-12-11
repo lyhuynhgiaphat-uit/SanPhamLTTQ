@@ -18,23 +18,18 @@ namespace RitualFlowerShop_V5
         private List<SubItemDef> SubItems;
         private List<string> PermanentQuillNotes = new List<string>();
         private List<SavedLetter> DeskLetters = new List<SavedLetter>();
-
-        private Timer uiMainTimer;
+        private List<string> Day1SatisfiedCustomers = new List<string>();
 
         private DayPhase currentPhase = DayPhase.PrepTime;
         private bool isSessionActive = false;
-
-        private string lastDebugSnapshot = "";
-        private bool isUserScrollingDebug = false;
 
         private const int MAX_DEMO_DAYS = 3;
         private int activeSaveSlot = 1;
         private int currentDay = 1;
         private int customerIndex = 0;
         private int totalCustomersServed = 0;
-        private int maxPrepareTime = 180;
-        private int maxWaitingTime = 150;
-        private int timeLeft ;
+        private int totalCustomersEncountered = 0;
+        private int timeLeft = 180;
         private int testDelayCounter = 0;
         private bool pendingAnswerCorrect = false;
         private PlantDef pendingChosenPlant = null;
@@ -73,11 +68,9 @@ namespace RitualFlowerShop_V5
         private Stopwatch paintStopwatch = new Stopwatch();
         private Process currentProc = Process.GetCurrentProcess();
 
-        
         public Form1()
         {
             InitializeComponent();
-            IntializeStats();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
 
@@ -87,15 +80,6 @@ namespace RitualFlowerShop_V5
             PopulateAdminAndDebugControls();
             PopulateSettingsControls();
             ShowStartScreen();
-        }
-
-        private void IntializeStats()
-        {
-            this.uiMainTimer = new Timer(this.components) { Interval = 1000 };
-            this.uiMainTimer.Tick += UiMainTimer_Tick;
-            customerTimer.Enabled = true;
-            customerTimer.SetTime(maxWaitingTime);
-            customerTimer.SetDelta(this.uiMainTimer.Interval);
         }
 
         private void SetupHighQualityGraphics(Graphics g)
@@ -119,6 +103,15 @@ namespace RitualFlowerShop_V5
                 lastPaintCountSnapshot = totalPaintCalls;
                 lastPerfSampleTime = now;
             }
+        }
+
+        private void InvalidateAllGameplayCanvases()
+        {
+            picWorkbench.Invalidate();
+            picCustomerWindow.Invalidate();
+            picPlayerCard.Invalidate();
+            picBookCanvas.Invalidate();
+            pnlTopStatus.Invalidate();
         }
 
         private void AutoSaveGame(string reasonBanner = null)
@@ -150,6 +143,8 @@ namespace RitualFlowerShop_V5
                     $"Phase={phaseToSave}",
                     $"CustomerIndex={customerIndex}",
                     $"TotalServed={totalCustomersServed}",
+                    $"TotalEncountered={totalCustomersEncountered}",
+                    $"Day1Satisfied={string.Join(";", Day1SatisfiedCustomers)}",
                     $"TimeLeft={Math.Max(30, timeLeft)}",
                     $"Coins={coins}",
                     $"DailyMistakes={dailyMistakes}",
@@ -188,11 +183,13 @@ namespace RitualFlowerShop_V5
             activeSaveSlot = slot;
             coins = 15;
             totalCustomersServed = 0;
+            totalCustomersEncountered = 0;
             day3GiftOpened = false;
             AllEncyclopediaPlants = GameDatabase.GetAllPlants();
             SubItems = GameDatabase.GetDefaultSubItems();
             PermanentQuillNotes.Clear();
             DeskLetters.Clear();
+            Day1SatisfiedCustomers.Clear();
 
             pnlStartScreen.Visible = false;
             StartNewDay(1);
@@ -216,6 +213,7 @@ namespace RitualFlowerShop_V5
                 SubItems = GameDatabase.GetDefaultSubItems();
                 PermanentQuillNotes.Clear();
                 DeskLetters.Clear();
+                Day1SatisfiedCustomers.Clear();
                 DailyShelfPlants.Clear();
                 DailyCustomers.Clear();
                 smellSoundDebuffOrder.Clear();
@@ -231,8 +229,11 @@ namespace RitualFlowerShop_V5
 
                 customerIndex = dict.ContainsKey("CustomerIndex") ? int.Parse(dict["CustomerIndex"]) : 0;
                 totalCustomersServed = dict.ContainsKey("TotalServed") ? int.Parse(dict["TotalServed"]) : 0;
-                timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : maxWaitingTime;
-                customerTimer.SetCurrentTime(timeLeft);
+                totalCustomersEncountered = dict.ContainsKey("TotalEncountered") ? int.Parse(dict["TotalEncountered"]) : totalCustomersServed;
+                if (dict.ContainsKey("Day1Satisfied") && !string.IsNullOrEmpty(dict["Day1Satisfied"]))
+                    Day1SatisfiedCustomers.AddRange(dict["Day1Satisfied"].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
+
+                timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : 150;
                 coins = dict.ContainsKey("Coins") ? int.Parse(dict["Coins"]) : 15;
                 dailyMistakes = dict.ContainsKey("DailyMistakes") ? int.Parse(dict["DailyMistakes"]) : 0;
                 eyeDebuffLevel = dict.ContainsKey("EyeDebuffLevel") ? int.Parse(dict["EyeDebuffLevel"]) : 0;
@@ -388,18 +389,46 @@ namespace RitualFlowerShop_V5
                 isSessionActive = false;
                 uiMainTimer.Stop();
                 currentDay = MAX_DEMO_DAYS;
+
+                int erosionScore = eyeDebuffLevel + (debuffNoSmell ? 1 : 0) + (debuffNoSound ? 1 : 0) + (debuffNoTouch ? 1 : 0) + (debuffLangVisual ? 1 : 0);
+                double successRate = totalCustomersEncountered > 0 ? (double)totalCustomersServed / totalCustomersEncountered : 1.0;
+
+                string endingTitle;
+                string endingStory;
+
+                if (erosionScore >= 4)
+                {
+                    endingTitle = "KẾT CỤC 2: CÁI BÓNG SAU QUẦY GỖ (BAD ENDING)";
+                    endingStory =
+                        "Bình minh ngày thứ tư ló rạng, nhưng ánh sáng không còn chạm tới đôi mắt mờ đục của bạn. Giác quan bị màn sương biên giới bào mòn gần như trọn vẹn.\n\n" +
+                        "Người chủ tiệm cũ đẩy cửa bước vào, ánh mắt lướt qua quầy gỗ mà không hề nhận ra bạn. Bạn đã hòa làm một với làn sương lạnh lẽo, lặng lẽ đứng sau khung cửa kính chờ đợi vị khách đầu tiên của đêm tiếp theo...";
+                }
+                else if (successRate >= 0.85 && erosionScore < 2)
+                {
+                    endingTitle = "KẾT CỤC 1: NGƯỜI KẾ TỤC TỈNH TÁO (GOOD ENDING)";
+                    endingStory =
+                        "Sương đêm tan dần nhường chỗ cho nắng sớm ngày thứ tư. Tiếng chuông cửa khẽ rung lên — người chủ tiệm cũ trở về, ánh mắt dừng lại thật lâu trên gương mặt vẹn nguyên và tỉnh táo của bạn.\n\n" +
+                        "\"Ba đêm sương biên giới không lấy đi được ký ức hay nhân dạng của cậu. Cậu xứng đáng trở thành người kế tục thực sự.\"\n" +
+                        "Ông đặt lên quầy chiếc chìa khóa đồng dẫn vào căn phòng bí mật phía sau tiệm...";
+                }
+                else
+                {
+                    endingTitle = "KẾT CỤC 3: NGƯỜI TRÔNG TIỆM SỐNG SÓT (NORMAL ENDING)";
+                    endingStory =
+                        "Ba đêm thử việc cuối cùng cũng khép lại khi tiếng gà gáy vang lên ngoài bìa rừng. Dù màn sương đã kịp lấy đi một vài mảnh ký ức và giác quan, bạn vẫn giữ được nhân dạng của chính mình cho tới lúc chủ tiệm quay về.\n\n" +
+                        "\"Cậu đã làm tốt lắm, cậu trẻ. Nghỉ ngơi đi, đêm nay tiệm sẽ đóng cửa để xua tan sương độc...\"";
+                }
+
                 AutoSaveGame($"[Hoàn thành V5 - Slot #{activeSaveSlot}]");
 
                 MessageBox.Show(
-                    "Sương đêm tan dần nhường chỗ cho ánh sáng nhợt nhạt của bình minh ngày thứ tư. Tiếng chuông cửa khẽ rung lên — người chủ tiệm cũ đã trở về, ánh mắt dừng lại thật lâu trên gương mặt vẹn nguyên và tỉnh táo của bạn.\n\n" +
-                    "\"Ba đêm sương biên giới không lấy đi được ký ức hay nhân dạng của cậu. Cậu đã vượt qua kỳ thử việc rồi. Từ đêm mai, những ngăn tủ khóa kín phía sau tiệm và cuốn Dược Điển thật sự sẽ mở ra...\"\n\n" +
-                    $"=== TỔNG KẾT PHIÊN BẢN V5 (3 ĐÊM THỬ VIỆC) ===\n" +
+                    $"{endingStory}\n\n" +
+                    $"=== TỔNG KẾT 3 ĐÊM THỬ VIỆC ===\n" +
                     $"• Ô Lưu Trữ: V5 Slot #{activeSaveSlot}\n" +
-                    $"• Số Xu tích lũy: {coins} Xu\n" +
-                    $"• Số vị khách phục vụ thành công: {totalCustomersServed} khách\n" +
-                    $"• Ghi chú vĩnh viễn đã chép: {PermanentQuillNotes.Count} dòng\n\n" +
-                    "Nhấn OK để quay về Màn Hình Chính.",
-                    "Hoàn Thành Bản Demo V5 — Vượt Qua 3 Đêm Thử Việc");
+                    $"• Tỷ lệ phục vụ đúng: {totalCustomersServed}/{totalCustomersEncountered} khách ({successRate * 100:F0}%)\n" +
+                    $"• Mức xói mòn giác quan cuối cùng: {erosionScore}/7 nấc\n" +
+                    $"• Số Xu tích lũy: {coins} Xu | Ghi chú Bút Lông: {PermanentQuillNotes.Count} dòng",
+                    endingTitle);
 
                 ShowStartScreen();
                 return;
@@ -469,11 +498,31 @@ namespace RitualFlowerShop_V5
                 DailyCustomers.Add(GameDatabase.CreateCustomer(prof.Name, targetPlantsForCustomers[i], prof.Coat));
             }
 
+            if (currentDay == 3 && Day1SatisfiedCustomers.Count > 0)
+            {
+                var returningCust = DailyCustomers.FirstOrDefault(c => Day1SatisfiedCustomers.Contains(c.Name));
+                if (returningCust != null)
+                {
+                    var mint = SubItems.FirstOrDefault(x => x.Id == "MintDrops");
+                    if (mint != null)
+                    {
+                        mint.IsOwned = true;
+                        mint.StockCount += 1;
+                        RefreshItemButtons();
+                    }
+                    MessageBox.Show(
+                        $"Trong màn sương Đêm 3, một bóng người quen thuộc bước tới quầy — chính là {returningCust.Name} mà bạn đã giúp đỡ ở Đêm 1!\n\n" +
+                        "\"Cảm ơn cậu vì chậu hoa đêm hôm trước. Vùng biên giới đêm nay sương độc lắm, cầm lấy lọ Thuốc Nhỏ Bạc Hà này để giữ đôi mắt sáng nhé!\"\n\n" +
+                        "[Nhận quà tri ân: +1 Thuốc Nhỏ Bạc Hà]",
+                        "Khách Quen Quay Lại");
+                }
+            }
+
             ClearWorkbenchSelection("Bàn làm việc đang trống. Mở tủ CÂY bên trái để chọn chậu đặt lên khăn vải.");
             RefreshShelfSlotTexts();
 
             currentPhase = DayPhase.PrepTime;
-            timeLeft = maxPrepareTime;
+            timeLeft = 180;
             btnSkipPrep.Visible = true;
             btnPackageAction.Enabled = false;
             btnPackageAction.Text = "CHỜ\nKHÁCH";
@@ -489,13 +538,12 @@ namespace RitualFlowerShop_V5
 
         private void UiMainTimer_Tick(object sender, EventArgs e)
         {
-
             if (!isSessionActive || pnlStartScreen.Visible || pnlSettingsOverlay.Visible)
             {
                 uiMainTimer.Stop();
                 return;
             }
-            
+
             if (currentPhase == DayPhase.PrepTime)
             {
                 timeLeft--;
@@ -506,14 +554,14 @@ namespace RitualFlowerShop_V5
             else if (currentPhase == DayPhase.CustomerWaiting)
             {
                 timeLeft--;
-                picCustomerTimer.Invalidate();
                 pnlTopStatus.Invalidate();
-                
+                picCustomerWindow.Invalidate(); // Cập nhật đồng hồ tròn trên đầu khách mỗi giây
                 UpdateLiveDebugInfo();
                 if (timeLeft <= 0)
                 {
                     uiMainTimer.Stop();
-                    customerTimer.Enabled = false;
+                    totalCustomersEncountered++;
+                    SoundManager.PlayFail();
                     TriggerRitualBacklash("Hết giờ! Vị khách rời đi vì chờ quá lâu.");
                     if (!isSessionActive) return;
 
@@ -528,7 +576,6 @@ namespace RitualFlowerShop_V5
             else if (currentPhase == DayPhase.Testing5Sec)
             {
                 testDelayCounter--;
-                customerTimer.Enabled = false;
                 picCustomerWindow.Invalidate();
                 pnlTopStatus.Invalidate();
                 UpdateLiveDebugInfo();
@@ -536,14 +583,23 @@ namespace RitualFlowerShop_V5
                 if (testDelayCounter <= 0)
                 {
                     uiMainTimer.Stop();
-                    string taxMsg = ApplyPerceptualTaxByDay();
+                    totalCustomersEncountered++;
 
                     if (pendingAnswerCorrect)
                     {
+                        SoundManager.PlaySuccess();
+                        string taxMsg = ApplyPerceptualTaxByDay();
                         int reward = timeLeft >= 110 ? 20 : (timeLeft >= 60 ? 15 : 12);
                         string speedNote = timeLeft >= 110 ? " (Thưởng phục vụ thần tốc)" : (timeLeft >= 60 ? " (Thưởng phục vụ nhanh)" : "");
                         coins += reward;
                         totalCustomersServed++;
+
+                        if (customerIndex < DailyCustomers.Count)
+                        {
+                            string currentCustName = DailyCustomers[customerIndex].Name;
+                            if (currentDay == 1 && !Day1SatisfiedCustomers.Contains(currentCustName))
+                                Day1SatisfiedCustomers.Add(currentCustName);
+                        }
 
                         currentPhase = DayPhase.CustomerWaiting;
                         picCustomerWindow.Invalidate();
@@ -554,6 +610,8 @@ namespace RitualFlowerShop_V5
                     }
                     else
                     {
+                        SoundManager.PlayFail();
+                        string taxMsg = ApplyPerceptualTaxByDay();
                         picCustomerWindow.Invalidate();
                         TriggerRitualBacklash(
                             $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.\n" +
@@ -567,9 +625,7 @@ namespace RitualFlowerShop_V5
                     AutoSaveGame();
                     StartCustomerPhase();
                     if (isSessionActive && currentPhase != DayPhase.MerchantEvening)
-                    {
-                        uiMainTimer.Start();          
-                    }
+                        uiMainTimer.Start();
                 }
             }
         }
