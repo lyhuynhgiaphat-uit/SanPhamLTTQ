@@ -1,0 +1,65 @@
+[
+  {
+    "Id": "PrismLens",
+    "Name": "Kính Lọc Quang Phổ",
+    "HoverShortTip": "Soi thấu màu sắc và hình dáng thật của chậu hoa đang đặt trên bàn (Hồi: 2 lượt khách).",
+    "MerchantPitch": "Thấu kính mài từ pha lê biên giới, giúp nhìn xuyên qua lớp sương nhiễu thị giác.",
+    "Price": 0,
+    "IsOwned": true,
+    "IsConsumable": false,
+    "CooldownMax": 2,
+    "CurrentCooldown": 0
+  },
+  {
+    "Id": "QuillPen",
+    "Name": "Bút Lông Ngỗng",
+    "HoverShortTip": "Chép ghi chú vĩnh viễn vào trang cuối Dược Điển (1 lần/ngày).",
+    "MerchantPitch": "Mực từ lông ngỗng này không bao giờ bị bóng tối trong Dược Điển nuốt mất.",
+    "Price": 0,
+    "IsOwned": true,
+    "IsConsumable": false,
+    "DailyChargesMax": 1,
+    "DailyChargesLeft": 1
+  },
+  {
+    "Id": "MintDrops",
+    "Name": "Thuốc Nhỏ Bạc Hà",
+    "HoverShortTip": "Tạm thời thông mũi (khứu giác) hoặc thông tai (thính giác) cho chậu hoa hiện tại.",
+    "MerchantPitch": "Chiết xuất bạc hà núi tuyết, chỉ một giọt là đánh thức khứu giác hoặc thính giác đang tê liệt.",
+    "Price": 10,
+    "IsOwned": false,
+    "IsConsumable": true,
+    "StockCount": 0
+  },
+  {
+    "Id": "MedicatedOil",
+    "Name": "Dầu Gió Thảo Mộc",
+    "HoverShortTip": "Làm ấm đầu ngón tay, tạm thời hồi phục xúc giác cho chậu hoa hiện tại.",
+    "MerchantPitch": "Thoa lên đầu ngón tay để xua tan cơn tê cóng, giúp cậu cảm nhận lại từng thớ lá.",
+    "Price": 10,
+    "IsOwned": false,
+    "IsConsumable": true,
+    "StockCount": 0
+  },
+  {
+    "Id": "BlottingPaper",
+    "Name": "Giấy Thấm Mực Cổ",
+    "HoverShortTip": "Hút sạch vết mực đen ăn mòn chữ trên trang Dược Điển đang mở.",
+    "MerchantPitch": "Loại giấy bổi cổ xưa hút sạch thứ mực đen trào ngược trong cuốn Dược Điển.",
+    "Price": 14,
+    "IsOwned": false,
+    "IsConsumable": true,
+    "StockCount": 0
+  },
+  {
+    "Id": "BrassChime",
+    "Name": "Chuông Gió Đồng Thau",
+    "HoverShortTip": "Xua tan sự đứt quãng trong lời khách nói, nhưng khiến cảnh vật nhạt màu đi (1 lần/ngày).",
+    "MerchantPitch": "Tiếng chuông đồng xua tan sự hỗn loạn ngôn từ, nhưng đổi lại thế giới quanh cậu sẽ phai nhạt sắc màu.",
+    "Price": 0,
+    "IsOwned": false,
+    "IsConsumable": false,
+    "DailyChargesMax": 1,
+    "DailyChargesLeft": 1
+  }
+]
