@@ -18,6 +18,7 @@ namespace RitualFlowerShop_V5
         {
             if (!isBookOpen)
             {
+                SoundManager.PlayPageFlip();
                 isBookOpen = true;
                 bookSpread = 0;
                 UpdateBookButtons();
@@ -38,6 +39,7 @@ namespace RitualFlowerShop_V5
                     Rectangle rowRect = new Rectangle(isLeft ? 28 : midX + 20, 56 + row * 29, midX - 52, 25);
                     if (rowRect.Contains(e.Location))
                     {
+                        SoundManager.PlayPageFlip();
                         bookSpread = (i / 2) + 1;
                         UpdateBookButtons();
                         picBookCanvas.Invalidate();
@@ -49,6 +51,7 @@ namespace RitualFlowerShop_V5
                 Rectangle noteShortcut = new Rectangle(midX + 20, 226, midX - 52, 22);
                 if (noteShortcut.Contains(e.Location))
                 {
+                    SoundManager.PlayPageFlip();
                     bookSpread = 7;
                     UpdateBookButtons();
                     picBookCanvas.Invalidate();
@@ -62,6 +65,7 @@ namespace RitualFlowerShop_V5
                     Rectangle lr = new Rectangle(midX + 24, 58 + i * 32, midX - 54, 26);
                     if (lr.Contains(e.Location))
                     {
+                        SoundManager.PlayPageFlip();
                         MessageBox.Show(DeskLetters[i].Content, DeskLetters[i].Title);
                         return;
                     }

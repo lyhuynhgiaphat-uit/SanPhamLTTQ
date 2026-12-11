@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
@@ -32,18 +33,18 @@ namespace RitualFlowerShop_V5
             tempPrismBoost = tempSmellBoost = tempSoundBoost = tempOilBoost = false;
 
             currentPhase = DayPhase.CustomerWaiting;
-            timeLeft = maxWaitingTime;
-            customerTimer.Enabled = true;
-            customerTimer.SetTime(timeLeft);
+            timeLeft = 150;
             btnPackageAction.Enabled = true;
             btnPackageAction.Text = "ĐÓNG\nGÓI";
             UpdateWorkbenchControlsVisibility();
             InvalidateAllGameplayCanvases();
+            SoundManager.PlayCustomer();
             UpdateLiveDebugInfo(force: true);
         }
 
-        private void BtnDoorLetter_Click(object sender, System.EventArgs e)
+        private void BtnDoorLetter_Click(object sender, EventArgs e)
         {
+            SoundManager.PlayPageFlip();
             if (currentDay == 1)
             {
                 string title = "Lá Thư Của Chủ Tiệm Cũ (Đêm 1)";
@@ -166,11 +167,17 @@ namespace RitualFlowerShop_V5
                 DrawCharacterSilhouette(g, w / 2, 166, coat, false);
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
+                // Vẽ đồng hồ tròn đếm ngược rút dần theo chiều kim đồng hồ trên đầu khách
+                if (currentPhase == DayPhase.CustomerWaiting)
+                {
+                    DrawCustomerRadialTimer(g, w / 2, 42, 46);
+                }
+
                 if (isHoveringCustomer)
                 {
                     using (Pen hoverPen = new Pen(Color.FromArgb(160, 215, 185, 110), 1.5f) { DashStyle = DashStyle.Dash })
                         g.DrawRectangle(hoverPen, rectCustomerHoverZone);
-                    g.DrawString("[Click để quan sát dáng vẻ khách]", GdiCache.Consolas8Bold, Brushes.Gold, w / 2 - 102, 68);
+                    g.DrawString("[Click để quan sát dáng vẻ khách]", GdiCache.Consolas8Bold, Brushes.Gold, w / 2 - 102, 72);
                 }
 
                 Rectangle speech = new Rectangle(18, h - 116, w - 36, 102);
@@ -193,9 +200,39 @@ namespace RitualFlowerShop_V5
             EndPerfMeasure();
         }
 
+        private void DrawCustomerRadialTimer(Graphics g, int centerX, int centerY, int diameter)
+        {
+            const float MAX_WAIT = 150f;
+            float ratio = Math.Max(0f, Math.Min(1f, timeLeft / MAX_WAIT));
+            float sweepAngle = 360f * ratio;
+            float startAngle = -90f + (360f - sweepAngle);
+
+            Rectangle rect = new Rectangle(centerX - diameter / 2, centerY - diameter / 2, diameter, diameter);
+
+            using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(165, 18, 16, 22)))
+                g.FillEllipse(bgBrush, rect);
+
+            Color pieColor = timeLeft > 60 ? Color.FromArgb(220, 212, 168, 78)
+                           : (timeLeft > 30 ? Color.FromArgb(230, 230, 130, 50)
+                                            : Color.FromArgb(240, 215, 55, 55));
+
+            if (sweepAngle > 0.5f)
+            {
+                using (SolidBrush pieBrush = new SolidBrush(pieColor))
+                    g.FillPie(pieBrush, rect, startAngle, sweepAngle);
+            }
+
+            using (Pen rimPen = new Pen(Color.FromArgb(220, 185, 135, 70), 2f))
+                g.DrawEllipse(rimPen, rect);
+
+            string secText = $"{timeLeft}s";
+            SizeF sz = g.MeasureString(secText, GdiCache.Consolas8Bold);
+            g.DrawString(secText, GdiCache.Consolas8Bold, Brushes.White,
+                centerX - sz.Width / 2f, centerY - sz.Height / 2f);
+        }
+
         private void DrawShopCounterDesk(Graphics g, int w, int h, int topY)
         {
-            // Mặt bàn gỗ nhô ra phía người chơi (tạo chiều sâu phối cảnh)
             Point[] deskTopPts =
             {
                 new Point(0, topY),
@@ -207,19 +244,16 @@ namespace RitualFlowerShop_V5
             using (SolidBrush topBrush = new SolidBrush(topWood))
                 g.FillPolygon(topBrush, deskTopPts);
 
-            // Thân quầy gỗ bên dưới che kín phần thân hở của khách
             Rectangle frontRect = new Rectangle(0, topY + 14, w, h - (topY + 14));
             Color bodyTop = dimColorPenalty ? Color.FromArgb(36, 34, 32) : Color.FromArgb(54, 34, 22);
             Color bodyBot = dimColorPenalty ? Color.FromArgb(22, 20, 20) : Color.FromArgb(30, 18, 12);
             using (LinearGradientBrush bodyBrush = new LinearGradientBrush(frontRect, bodyTop, bodyBot, LinearGradientMode.Vertical))
                 g.FillRectangle(bodyBrush, frontRect);
 
-            // Đường viền chỉ vàng & nẹp gỗ phân tách mặt bàn với thân quầy
             g.DrawLine(GdiCache.SillEdgePen, 0, topY, w, topY);
             using (Pen trimPen = new Pen(dimColorPenalty ? Color.Gray : Color.FromArgb(148, 112, 64), 2f))
                 g.DrawLine(trimPen, 0, topY + 14, w, topY + 14);
 
-            // Đĩa đồng & cây nến nhỏ đặt bên góc trái mặt quầy tạo không khí tiệm đêm
             int candleX = 62;
             int candleBaseY = topY + 7;
 
@@ -237,16 +271,13 @@ namespace RitualFlowerShop_V5
                 }
             }
 
-            // Đĩa hứng sáp
             g.FillEllipse(Brushes.DarkGoldenrod, candleX - 13, candleBaseY - 3, 26, 6);
             g.DrawEllipse(Pens.Black, candleX - 13, candleBaseY - 3, 26, 6);
 
-            // Thân nến
             using (SolidBrush waxBrush = new SolidBrush(dimColorPenalty ? Color.LightGray : Color.FromArgb(238, 226, 198)))
                 g.FillRectangle(waxBrush, candleX - 4, candleBaseY - 19, 8, 17);
             g.DrawRectangle(Pens.Black, candleX - 4, candleBaseY - 19, 8, 17);
 
-            // Ngọn lửa nến
             Point[] flame =
             {
                 new Point(candleX, candleBaseY - 29),

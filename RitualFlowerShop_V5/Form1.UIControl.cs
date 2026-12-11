@@ -12,10 +12,13 @@ namespace RitualFlowerShop_V5
 {
     public partial class Form1
     {
+        private Timer uiMainTimer;
+        private bool isUserScrollingDebug = false;
+        private string lastDebugSnapshot = "";
+
         private ToolTip mainToolTip;
-        private CustomerTimer customerTimer = new CustomerTimer(0,0);
+        private CustomerTimer customerTimer = new CustomerTimer(0, 0);
         private PictureBox picCustomerTimer;
-        
 
         private BufferedPanel pnlStartScreen;
         private BufferedPanel pnlSaveSelectBox;
@@ -56,19 +59,15 @@ namespace RitualFlowerShop_V5
         private Button btnBookToc;
         private Button btnBookNext;
         private Button btnBookClose;
-        private void InvalidateAllGameplayCanvases()
-        {
-            picWorkbench.Invalidate();
-            picCustomerWindow.Invalidate();
-            picPlayerCard.Invalidate();
-            picBookCanvas.Invalidate();
-            pnlTopStatus.Invalidate();
-        }
+
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
             this.mainToolTip = new ToolTip(this.components);
 
+            this.uiMainTimer = new Timer(this.components);
+            this.uiMainTimer.Interval = 1000;
+            this.uiMainTimer.Tick += UiMainTimer_Tick;
 
             this.SuspendLayout();
 
@@ -282,17 +281,16 @@ namespace RitualFlowerShop_V5
                 BorderStyle = BorderStyle.FixedSingle
             };
 
-
-            customerTimer.Radius = 50;
+            customerTimer.Radius = 46;
             picCustomerTimer = new PictureBox
             {
-                Location = new Point(253, 40),
-                Size = new Size((int)customerTimer.Radius, (int)customerTimer.Radius),
-                BackColor = Color.Transparent
+                Location = new Point((554 - 46) / 2, 16),
+                Size = new Size(46, 46),
+                BackColor = Color.Transparent,
+                Visible = false
             };
             picCustomerTimer.Paint += customerTimer.OnPaint;
             this.picCustomerWindow.Controls.Add(picCustomerTimer);
-            
 
             this.picCustomerWindow.Paint += PicCustomerWindow_Paint;
             this.picCustomerWindow.MouseClick += PicCustomerWindow_MouseClick;
@@ -329,9 +327,9 @@ namespace RitualFlowerShop_V5
             this.btnBookClose = new Button { Text = "Gấp sách", Location = new Point(345, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(95, 45, 40), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
             this.btnBookNext = new Button { Text = "Lật sau >", Location = new Point(555, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
 
-            this.btnBookPrev.Click += (s, e) => { if (bookSpread > 0) { bookSpread--; picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
-            this.btnBookToc.Click += (s, e) => { bookSpread = 0; picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
-            this.btnBookNext.Click += (s, e) => { if (bookSpread < 7) { bookSpread++; picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
+            this.btnBookPrev.Click += (s, e) => { if (bookSpread > 0) { SoundManager.PlayPageFlip(); bookSpread--; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
+            this.btnBookToc.Click += (s, e) => { SoundManager.PlayPageFlip(); bookSpread = 0; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
+            this.btnBookNext.Click += (s, e) => { if (bookSpread < 7) { SoundManager.PlayPageFlip(); bookSpread++; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
             this.btnBookClose.Click += (s, e) => { isBookOpen = false; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
 
             this.picBookCanvas.Controls.AddRange(new Control[] { this.btnBookPrev, this.btnBookToc, this.btnBookClose, this.btnBookNext });
@@ -470,8 +468,8 @@ namespace RitualFlowerShop_V5
 
             this.pnlSettingsOverlay = new BufferedPanel
             {
-                Location = new Point(450, 165),
-                Size = new Size(380, 355),
+                Location = new Point(450, 145),
+                Size = new Size(380, 410),
                 BackColor = Color.FromArgb(24, 20, 26),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false
@@ -479,7 +477,6 @@ namespace RitualFlowerShop_V5
             this.Controls.Add(this.pnlSettingsOverlay);
 
             this.KeyDown += Form1_KeyDown;
-           
 
             this.ResumeLayout(false);
         }
