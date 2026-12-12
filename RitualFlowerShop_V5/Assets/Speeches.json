@@ -1,0 +1,98 @@
+{
+    "DangTieu": {
+        "Id": "DangTieu",
+        "naturalSpeech": "\"Tôi cứ trằn trọc mãi... Có một cái tên rất quan trọng đã tuột khỏi trí nhớ, cậu có loài hoa nào dẫn lối cho ký ức lạc lối quay về không?\"",
+        "corruptedSpeech": "\"Tôi cứ trằn trọc mãi... Có một cái tên rất quan trọng đã tuột khỏi [...], cậu có loài hoa nào [...] cho ký ức lạc lối quay về không?\"",
+        "chimeDirectSpeech": "\"Làm ơn bán cho tôi một chậu Hoa Đăng Tiêu Bạc, tôi cần nó để dẫn lối tìm lại cái tên đã lạc mất trong ký ức.\"",
+        "statusDesc": "Ánh mắt lơ đễnh, thỉnh thoảng lẩm bẩm một cái tên cũ như đang cố níu giữ điều gì sắp quên.",
+        "itemDesc": "Một chiếc lồng đèn giấy đã tắt lửa và tấm ảnh chân dung mờ nhòe."
+    },
+    "ChuongMu": {
+        "Id": "ChuongMu",
+        "naturalSpeech": "\"Cơn đau ở vai hành hạ tôi suốt từ chập tối tới giờ... Cậu có loài cây nào giúp gây mê tạm thời để tôi dễ thở hơn chút không?\"",
+        "corruptedSpeech": "\"Cơn đau ở vai hành hạ tôi suốt từ chập tối tới giờ... Cậu có loài cây nào giúp [...] tạm thời để tôi [...] hơn chút không?\"",
+        "chimeDirectSpeech": "\"Làm ơn lấy giúp tôi Hoa Chuông Mù, tôi cần nó để gây mê tạm thời và xoa dịu cơn đau này.\"",
+        "statusDesc": "Trán lấm tấm mồ hôi lạnh, tay ôm chặt lấy bả vai đang run lên từng cơn.",
+        "itemDesc": "Cuộn băng vải thấm máu khô và một bình nước nhỏ."
+    },
+    "NgaiTro": {
+        "Id": "NgaiTro",
+        "naturalSpeech": "\"Từ lúc đi ngang qua khu rừng cháy, tôi cứ cảm thấy có bóng người lặng lẽ bám theo sau lưng... Cậu có loài hoa nào giúp thanh tẩy ám ảnh không?\"",
+        "corruptedSpeech": "\"Từ lúc đi ngang qua khu rừng cháy, tôi cứ cảm thấy có [...] bám theo sau lưng... Cậu có loài hoa nào giúp [...] ám ảnh không?\"",
+        "chimeDirectSpeech": "\"Hãy bán cho tôi Hoa Ngải Tro, tôi cần nó để thanh tẩy ám ảnh và xua đi thứ đang bám theo mình.\"",
+        "statusDesc": "Liên tục ngoái nhìn ra sau lưng với vẻ hoảng hốt, dưới gấu áo dính đầy tro bụi.",
+        "itemDesc": "Một lá bùa giấy đã cháy xém một góc."
+    },
+    "TuyetMu": {
+        "Id": "TuyetMu",
+        "naturalSpeech": "\"Người nhà tôi nhiễm sương lạnh ngoài ải nên đang sốt cao phát cuồng... Ở đây có loài cây nào hạ được cơn sốt hàn khí đó không?\"",
+        "corruptedSpeech": "\"Người nhà tôi nhiễm sương lạnh ngoài ải nên đang [...] phát cuồng... Ở đây có loài cây nào hạ được cơn sốt [...] đó không?\"",
+        "chimeDirectSpeech": "\"Cậu lấy giúp tôi Hoa Tuyết Mù nhé, tôi cần nó để hạ cơn sốt hàn khí cho người nhà đang nằm đợi.\"",
+        "statusDesc": "Hai gò má đỏ bừng vì sốt cao nhưng hàm răng lại đánh vào nhau lập cập vì rét.",
+        "itemDesc": "Chiếc khăn choàng len ướt đẫm sương đêm."
+    },
+    "GaiMatMeo": {
+        "Id": "GaiMatMeo",
+        "naturalSpeech": "\"Có kẻ đang dùng lời đường mật và ảo giác để lừa gạt cả nhà tôi... Cậu có loài cây nào giúp tôi nhìn thấu được lời dối trá không?\"",
+        "corruptedSpeech": "\"Có kẻ đang dùng lời đường mật và [...] để lừa gạt cả nhà tôi... Cậu có loài cây nào giúp tôi [...] được lời dối trá không?\"",
+        "chimeDirectSpeech": "\"Tôi cần tìm Hoa Gai Mắt Mèo, xin cậu hãy gói cho tôi một chậu để nhìn thấu lời dối trá kia.\"",
+        "statusDesc": "Ánh mắt sắc lạnh nhưng đầy nghi kỵ, liên tục bóp chặt thái dương như đang chống lại ảo ảnh.",
+        "itemDesc": "Một chiếc gương đồng nhỏ bị nứt đôi và túi tiền da."
+    },
+    "HongDai": {
+        "Id": "HongDai",
+        "naturalSpeech": "\"Đã mấy tuần nay tôi thức trắng đêm, đầu óc kiệt quệ mà vẫn không sao chợp mắt được... Cậu có loài hoa nào giúp ngủ sâu không mộng mị không?\"",
+        "corruptedSpeech": "\"Đã mấy tuần nay tôi thức trắng đêm, đầu óc kiệt quệ mà vẫn không sao chợp mắt được... Cậu có loài hoa nào giúp [...] không [...] không?\"",
+        "chimeDirectSpeech": "\"Xin cậu bán cho tôi Hoa Hồng Dại Độc, tôi chỉ mong có được một giấc ngủ sâu không mộng mị đêm nay.\"",
+        "statusDesc": "Quầng mắt thâm sâu trũng xuống, bước đi lảo đảo vì nhiều đêm liền không chợp mắt.",
+        "itemDesc": "Một chiếc gối nhỏ thêu hoa văn cũ kỹ."
+    },
+    "VongUu": {
+        "Id": "VongUu",
+        "naturalSpeech": "\"Có một chuyện buồn cứ đè nặng trong lòng khiến tôi không sống nổi nữa... Cậu có loài cây nào giúp cắt đứt nỗi đau buồn này không?\"",
+        "corruptedSpeech": "\"Có một chuyện buồn cứ đè nặng trong lòng khiến tôi không sống nổi nữa... Cậu có loài cây nào giúp [...] nỗi [...] này không?\"",
+        "chimeDirectSpeech": "\"Làm ơn đưa cho tôi Hoa Vong Ưu, tôi muốn dùng nó để cắt đứt nỗi đau buồn này mãi mãi.\"",
+        "statusDesc": "Đôi vai trĩu nặng, giọng nói khản đặc như vừa trải qua một mất mát không thể nguôi ngoai.",
+        "itemDesc": "Một chiếc nhẫn bạc cũ bọc trong mảnh lụa đen."
+    },
+    "LeBiec": {
+        "Id": "LeBiec",
+        "naturalSpeech": "\"Lồng ngực tôi cứ nghẹn ứ lại mà không sao khóc nổi... Cậu có loài hoa nào giúp khơi gợi nước mắt để tôi nhẹ lòng đi một chút không?\"",
+        "corruptedSpeech": "\"Lồng ngực tôi cứ nghẹn ứ lại mà không sao [...] nổi... Cậu có loài hoa nào giúp khơi gợi [...] để tôi nhẹ lòng đi một chút không?\"",
+        "chimeDirectSpeech": "\"Cậu gói cho tôi một chậu Hoa Lệ Biếc nhé, tôi cần nó để khơi gợi nước mắt và trút bỏ nỗi uất ức này.\"",
+        "statusDesc": "Gương mặt cứng đờ vô cảm, lồng ngực phập phồng nghẹn ứ nhưng khóe mắt khô khốc.",
+        "itemDesc": "Một bức thư chưa từng được gửi đi."
+    },
+    "ThuyTinh": {
+        "Id": "ThuyTinh",
+        "naturalSpeech": "\"Tôi chỉ muốn nói thêm với người đã khuất một câu thôi... Ở tiệm cậu có loài hoa nào giúp kết nối với linh hồn không?\"",
+        "corruptedSpeech": "\"Tôi chỉ muốn nói thêm với người đã khuất một câu thôi... Ở tiệm cậu có loài hoa nào giúp [...] với [...] không?\"",
+        "chimeDirectSpeech": "\"Xin cậu lấy giúp tôi Hoa Thủy Tinh Thảo, tôi cần nó để kết nối linh hồn và trò chuyện với người đã khuất.\"",
+        "statusDesc": "Vẻ mặt bình thản lạ thường, ánh nhìn hướng về khoảng không bên cạnh như đang đi cùng ai đó.",
+        "itemDesc": "Một chiếc đồng hồ quả quýt đã ngừng chạy."
+    },
+    "BangTam": {
+        "Id": "BangTam",
+        "naturalSpeech": "\"Tim tôi đập loạn lên vì sợ hãi từ nãy tới giờ, tay chân chẳng thể làm chủ nổi... Cậu có loài cây nào giúp giữ bình tĩnh tuyệt đối không?\"",
+        "corruptedSpeech": "\"Tim tôi đập loạn lên vì [...] từ nãy tới giờ, tay chân chẳng thể làm chủ nổi... Cậu có loài cây nào giúp giữ [...] tuyệt đối không?\"",
+        "chimeDirectSpeech": "\"Làm ơn bán cho tôi Hoa Băng Tâm, tôi cần nó để giữ bình tĩnh tuyệt đối trước nỗi sợ này.\"",
+        "statusDesc": "Hơi thở gấp gáp, bàn tay run rẩy bám chặt lấy mép bậu cửa sổ.",
+        "itemDesc": "Một chùm chìa khóa sắt leng keng."
+    },
+    "TanTro": {
+        "Id": "TanTro",
+        "naturalSpeech": "\"Cái lạnh vùng biên giới rút cạn hơi sức của bạn đồng hành tôi rồi... Cậu có loài hoa nào giúp hồi sinh hơi ấm cho người kiệt sức không?\"",
+        "corruptedSpeech": "\"Cái lạnh vùng biên giới rút cạn hơi sức của bạn đồng hành tôi rồi... Cậu có loài hoa nào giúp [...] hơi ấm cho người [...] không?\"",
+        "chimeDirectSpeech": "\"Cậu lấy nhanh giúp tôi Hoa Tàn Tro Đỏ, tôi cần nó để hồi sinh hơi ấm cứu người đang kiệt sức ngoài kia.\"",
+        "statusDesc": "Môi tím tái, quần áo phủ một lớp băng mỏng như vừa vượt qua dãy núi tuyết.",
+        "itemDesc": "Một hộp diêm ẩm ướt và chiếc bi đông rỗng."
+    },
+    "HuyetDu": {
+        "Id": "HuyetDu",
+        "naturalSpeech": "\"Vết thương sâu ở tay tôi mãi không chịu khép miệng... Cậu có loài cây nào giúp cầm máu nhanh chóng không?\"",
+        "corruptedSpeech": "\"Vết thương sâu ở tay tôi mãi không chịu khép miệng... Cậu có loài cây nào giúp [...] nhanh chóng không?\"",
+        "chimeDirectSpeech": "\"Xin cậu bán cho tôi Hoa Huyết Dụ Rừng, tôi cần nó để cầm máu vết thương sâu trên tay.\"",
+        "statusDesc": "Cánh tay phải quấn chặt lớp vải thô đang rỉ máu tươi.",
+        "itemDesc": "Một chiếc búa rèn nhỏ đeo bên thắt lưng."
+    }
+}

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿/*
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace RitualFlowerShop_V5
@@ -208,3 +209,4 @@ namespace RitualFlowerShop_V5
         }
     }
 }
+*/
