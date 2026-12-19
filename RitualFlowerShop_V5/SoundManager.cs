@@ -28,7 +28,10 @@ namespace RitualFlowerShop_V5
                 mciSendString($"open \"{fullPath}\" type mpegvideo alias {alias}", null, 0, IntPtr.Zero);
                 mciSendString($"play {alias}", null, 0, IntPtr.Zero);
             }
-            catch { }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         public static void PlayShelf() => PlayMp3("sfx_shelf.mp3");

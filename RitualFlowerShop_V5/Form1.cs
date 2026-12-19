@@ -588,10 +588,9 @@ namespace RitualFlowerShop_V5
                     if (pendingAnswerCorrect)
                     {
                         SoundManager.PlaySuccess();
-                        string taxMsg = ApplyPerceptualTaxByDay();
                         int reward = timeLeft >= 110 ? 20 : (timeLeft >= 60 ? 15 : 12);
                         string speedNote = timeLeft >= 110 ? " (Thưởng phục vụ thần tốc)" : (timeLeft >= 60 ? " (Thưởng phục vụ nhanh)" : "");
-                        coins += reward;
+                        coins += reward;                   
                         totalCustomersServed++;
 
                         if (customerIndex < DailyCustomers.Count)
@@ -604,9 +603,12 @@ namespace RitualFlowerShop_V5
                         currentPhase = DayPhase.CustomerWaiting;
                         picCustomerWindow.Invalidate();
                         MessageBox.Show(
-                            $"Nghi thức thành công! Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).\n\n" +
-                            $"Thuế Nhận Thức: {taxMsg}",
+                            $"Nghi thức thành công! Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).\n\n" 
+                            ,
                             "Hoàn Thành Nghi Lễ");
+
+                        string taxMsg = ApplyPerceptualTaxByDay();
+                        MessageBox.Show($"Thuế Nhận Thức: {taxMsg}");
                     }
                     else
                     {
