@@ -1,6 +1,6 @@
 [
   {
-    "Id": "DangTieu",
+    "Id": "DangTieuBac",
     "Name": "Hoa Đăng Tiêu Bạc",
     "Purpose": "Dẫn lối tìm lại ký ức bị thất lạc.",
     "LookDesc": "Cánh hoa trắng bạc mỏng như giấy, đặt trong chậu đất nung đỏ.",
@@ -75,7 +75,7 @@
     "PotType": "terracotta"
   },
   {
-    "Id": "HongDai",
+    "Id": "HongDaiDoc",
     "Name": "Hoa Hồng Dại Độc",
     "Purpose": "Đưa người mất ngủ vào giấc ngủ sâu không mộng mị.",
     "LookDesc": "Đóa hồng đỏ thẫm nhiều lớp cánh dày, trồng trong chậu đá đen thô.",
@@ -120,7 +120,7 @@
     "PotType": "terracotta"
   },
   {
-    "Id": "ThuyTinh",
+    "Id": "ThuyTinhThao",
     "Name": "Hoa Thủy Tinh Thảo",
     "Purpose": "Kết nối linh hồn để gửi lời nhắn tới người đã khuất.",
     "LookDesc": "Cánh hoa trong suốt phản chiếu ánh đèn, đặt trong chậu sứ xám lạnh.",
@@ -150,7 +150,7 @@
     "PotType": "stone"
   },
   {
-    "Id": "TanTro",
+    "Id": "TanTroDo",
     "Name": "Hoa Tàn Tro Đỏ",
     "Purpose": "Hồi sinh hơi ấm cơ thể cho người kiệt sức vì giá rét.",
     "LookDesc": "Cánh hoa đỏ cam rực lên như than hồng, trồng trong chậu đất nung đỏ.",
@@ -165,7 +165,7 @@
     "PotType": "terracotta"
   },
   {
-    "Id": "HuyetDu",
+    "Id": "HuyetDuRung",
     "Name": "Hoa Huyết Dụ Rừng",
     "Purpose": "Cầm máu nhanh chóng và khép miệng vết thương sâu.",
     "LookDesc": "Lá và hoa đỏ tươi sắc cạnh, trồng trong chậu đá đen thô.",

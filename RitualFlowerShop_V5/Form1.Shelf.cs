@@ -1,4 +1,6 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
+using System.IO;
 
 namespace RitualFlowerShop_V5
 {
@@ -56,16 +58,36 @@ namespace RitualFlowerShop_V5
 
         private void DrawMiniPotOnShelf(Graphics g, int idx, int w, int h)
         {
-            if (idx >= DailyShelfPlants.Count) return;
-            SetupHighQualityGraphics(g);
+            if (idx < 0 || idx >= DailyShelfPlants.Count) return;
             int shelfEye = GetEffectiveEyeLevel(false);
+
+            var def = DailyShelfPlants[idx].Def;
+            if (def != null && GameDatabase.TryGetPlantSprite(def.Id, out Image sprite))
+            {
+                int size = Math.Min(w, h) - 34;
+                if (size < 16) size = 16;
+                int x = (w - size) / 2;
+                int y = h - size - 24;
+                GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
+
+                if (shelfEye >= 3)
+                {
+                    using (var veil = new SolidBrush(Color.FromArgb(135, 20, 20, 24)))
+                    {
+                        g.FillRectangle(veil, x, y, size, size);
+                    }
+                }
+                return;
+            }
 
             if (shelfEye >= 3)
             {
                 g.DrawString("?", GdiCache.Consolas14Bold, Brushes.DimGray, w / 2 - 10, h / 2 - 22);
                 return;
             }
-            DrawDetailedPlant(g, DailyShelfPlants[idx].Def, w / 2, h - 26, 0.72f, shelfEye);
+
+            SetupHighQualityGraphics(g);
+            DrawDetailedPlant(g, def, w / 2, h - 26, 0.72f, shelfEye);
         }
     }
 }

@@ -58,6 +58,45 @@ namespace RitualFlowerShop_V5
             UpdateLiveDebugInfo(force: true);
         }
 
+        private void DrawWorkbenchPlantSprite(Graphics g, PlantDef def, int centerX, int bottomY, float scale, int eyeLevel)
+        {
+            if (def != null && GameDatabase.TryGetPlantSprite(def.Id, out Image sprite) && sprite != null)
+            {
+                int targetHeight = (int)(165 * scale);
+                if (targetHeight < 48) targetHeight = 48;
+
+                float ratio = (float)sprite.Width / Math.Max(1, sprite.Height);
+                int drawH = targetHeight;
+                int drawW = (int)(drawH * ratio);
+
+                int maxW = 240;
+                if (drawW > maxW)
+                {
+                    drawW = maxW;
+                    drawH = (int)(drawW / Math.Max(0.01f, ratio));
+                }
+
+                int x = centerX - drawW / 2;
+                int y = bottomY - drawH;
+                Rectangle destRect = new Rectangle(x, y, drawW, drawH);
+
+                g.FillEllipse(GdiCache.Shadow90, centerX - drawW / 3, 318, (drawW * 2) / 3, 14);
+                GameDatabase.DrawPixelImage(g, sprite, destRect);
+
+                if (eyeLevel >= 2 || dimColorPenalty)
+                {
+                    using (var veil = new SolidBrush(Color.FromArgb(110, 45, 45, 50)))
+                    {
+                        g.FillRectangle(veil, destRect);
+                    }
+                }
+                return;
+            }
+
+            SetupHighQualityGraphics(g);
+            DrawDetailedPlant(g, def, centerX, bottomY, scale, eyeLevel);
+        }
+
         private void PicWorkbench_Paint(object sender, PaintEventArgs e)
         {
             BeginPerfMeasure();
@@ -114,7 +153,7 @@ namespace RitualFlowerShop_V5
                 }
                 else
                 {
-                    DrawDetailedPlant(g, inst.Def, 277, 290, 1.38f, effectiveEye);
+                    DrawWorkbenchPlantSprite(g, inst.Def, 277, 352, 1.15f, effectiveEye);
                 }
 
                 string slotTag = $"CHẬU #{selectedSlot + 1}";
