@@ -58,7 +58,7 @@ namespace RitualFlowerShop_V5
                 {
                     string nameNoExt = Path.GetFileNameWithoutExtension(file);
                     string normKey = NormalizePlantKey(nameNoExt);
-                    Image img = LoadImageUnlocked(file);
+                    Image img = LoadImageUnlocked(file, 256);
 
                     PlantSpriteCache[nameNoExt] = img;
                     if (!string.IsNullOrEmpty(normKey))
@@ -71,16 +71,31 @@ namespace RitualFlowerShop_V5
             {
                 string path = Path.Combine(witchDir, $"witch_phase{phase}.png");
                 if (File.Exists(path))
-                    WitchPhaseCache[phase] = LoadImageUnlocked(path);
+                    WitchPhaseCache[phase] = LoadImageUnlocked(path, 512);
             }
         }
 
-        private static Image LoadImageUnlocked(string path)
+        private static Image LoadImageUnlocked(string path, int maxSize = 256)
         {
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (var temp = Image.FromStream(fs))
             {
-                return new Bitmap(temp);
+                if (temp.Width <= maxSize && temp.Height <= maxSize)
+                    return new Bitmap(temp);
+
+                float ratio = Math.Min((float)maxSize / temp.Width, (float)maxSize / temp.Height);
+                int w = Math.Max(1, (int)(temp.Width * ratio));
+                int h = Math.Max(1, (int)(temp.Height * ratio));
+
+                Bitmap resized = new Bitmap(w, h);
+                using (Graphics g = Graphics.FromImage(resized))
+                {
+                    g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                    g.PixelOffsetMode = PixelOffsetMode.Half;
+                    g.SmoothingMode = SmoothingMode.None;
+                    g.DrawImage(temp, 0, 0, w, h);
+                }
+                return resized;
             }
         }
 
@@ -101,9 +116,7 @@ namespace RitualFlowerShop_V5
         {
             EnsureSpritesLoaded();
             if (WitchPhaseCache.TryGetValue(phase, out img))
-            {
                 return img != null;
-            }
             img = null;
             return false;
         }
@@ -128,16 +141,12 @@ namespace RitualFlowerShop_V5
 
         public static void DisposeSprites()
         {
-            foreach (var pair in PlantSpriteCache)
-            {
-                pair.Value?.Dispose();
-            }
+            foreach (var img in new HashSet<Image>(PlantSpriteCache.Values))
+                img?.Dispose();
             PlantSpriteCache.Clear();
 
             foreach (var pair in WitchPhaseCache)
-            {
                 pair.Value?.Dispose();
-            }
             WitchPhaseCache.Clear();
             spritesLoaded = false;
         }

@@ -74,6 +74,9 @@ namespace RitualFlowerShop_V5
             this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
 
+            GameDatabase.EnsureSpritesLoaded();
+            SoundManager.PreloadAll();
+
             AllEncyclopediaPlants = GameDatabase.GetAllPlants();
             SubItems = GameDatabase.GetDefaultSubItems();
 
@@ -555,7 +558,7 @@ namespace RitualFlowerShop_V5
             {
                 timeLeft--;
                 pnlTopStatus.Invalidate();
-                picCustomerWindow.Invalidate(); // Cập nhật đồng hồ tròn trên đầu khách mỗi giây
+                picCustomerWindow.Invalidate();
                 UpdateLiveDebugInfo();
                 if (timeLeft <= 0)
                 {
@@ -590,7 +593,7 @@ namespace RitualFlowerShop_V5
                         SoundManager.PlaySuccess();
                         int reward = timeLeft >= 110 ? 20 : (timeLeft >= 60 ? 15 : 12);
                         string speedNote = timeLeft >= 110 ? " (Thưởng phục vụ thần tốc)" : (timeLeft >= 60 ? " (Thưởng phục vụ nhanh)" : "");
-                        coins += reward;                   
+                        coins += reward;
                         totalCustomersServed++;
 
                         if (customerIndex < DailyCustomers.Count)
@@ -603,8 +606,7 @@ namespace RitualFlowerShop_V5
                         currentPhase = DayPhase.CustomerWaiting;
                         picCustomerWindow.Invalidate();
                         MessageBox.Show(
-                            $"Nghi thức thành công! Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).\n\n" 
-                            ,
+                            $"Nghi thức thành công! Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).\n\n",
                             "Hoàn Thành Nghi Lễ");
 
                         string taxMsg = ApplyPerceptualTaxByDay();

@@ -41,6 +41,8 @@ namespace RitualFlowerShop_V5
                 uiMainTimer?.Dispose();
                 mainToolTip?.Dispose();
                 components?.Dispose();
+                GameDatabase.DisposeSprites();
+                SoundManager.DisposeAll();
             }
             base.Dispose(disposing);
         }

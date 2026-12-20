@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Drawing;
-using System.IO;
 
 namespace RitualFlowerShop_V5
 {
@@ -44,16 +43,19 @@ namespace RitualFlowerShop_V5
         private void RefreshShelfSlotTexts()
         {
             int shelfEye = GetEffectiveEyeLevel(false);
+            pnlShelfOverlay.SuspendLayout();
             for (int i = 0; i < shelfSlotButtons.Count; i++)
             {
                 if (i < DailyShelfPlants.Count)
                 {
                     var inst = DailyShelfPlants[i];
                     string tag = string.IsNullOrWhiteSpace(inst.PlayerNote) ? $"Chậu #{i + 1}" : $"#{i + 1}: {inst.PlayerNote}";
-                    shelfSlotButtons[i].Text = shelfEye >= 3 ? $"Chậu #{i + 1} [Mờ]" : tag;
-                    shelfSlotButtons[i].Invalidate();
+                    string newText = shelfEye >= 3 ? $"Chậu #{i + 1} [Mờ]" : tag;
+                    if (shelfSlotButtons[i].Text != newText)
+                        shelfSlotButtons[i].Text = newText;
                 }
             }
+            pnlShelfOverlay.ResumeLayout(true);
         }
 
         private void DrawMiniPotOnShelf(Graphics g, int idx, int w, int h)
