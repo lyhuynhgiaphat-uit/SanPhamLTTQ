@@ -222,6 +222,8 @@ namespace RitualFlowerShop_V5
                 DailyShelfPlants.Clear();
                 DailyCustomers.Clear();
                 smellSoundDebuffOrder.Clear();
+                ClearSpeechOverride();
+                isGameOverMistakesPending = false;
 
                 var dict = SaveManager.ParseSaveDictionary(path);
 
@@ -388,6 +390,9 @@ namespace RitualFlowerShop_V5
 
         private void StartNewDay(int day)
         {
+            ClearSpeechOverride();
+            isGameOverMistakesPending = false;
+
             if (day > MAX_DEMO_DAYS)
             {
                 isSessionActive = false;
@@ -535,6 +540,7 @@ namespace RitualFlowerShop_V5
 
         private void AdvanceAfterCustomerResolved()
         {
+            ClearSpeechOverride();
             ClearWorkbenchSelection("Đã gói và trao chậu hoa xong. Bàn làm việc trống.");
             customerIndex++;
 
@@ -571,6 +577,9 @@ namespace RitualFlowerShop_V5
                 return;
             }
 
+            if (isWaitingClickToAdvance)
+                return;
+
             if (currentPhase == DayPhase.PrepTime)
             {
                 timeLeft--;
@@ -591,9 +600,6 @@ namespace RitualFlowerShop_V5
                     totalCustomersEncountered++;
                     SoundManager.PlayFail();
                     TriggerRitualBacklash("Hết giờ! Vị khách rời đi vì chờ quá lâu.");
-                    if (!isSessionActive) return;
-
-                    AdvanceAfterCustomerResolved();
                 }
             }
             else if (currentPhase == DayPhase.Testing5Sec)
@@ -608,12 +614,13 @@ namespace RitualFlowerShop_V5
                     uiMainTimer.Stop();
                     totalCustomersEncountered++;
                     bool isLastCustomer = (customerIndex >= DailyCustomers.Count - 1);
+                    currentPhase = DayPhase.CustomerWaiting;
 
                     if (pendingAnswerCorrect)
                     {
                         SoundManager.PlaySuccess();
                         int reward = timeLeft >= 110 ? 20 : (timeLeft >= 60 ? 15 : 12);
-                        string speedNote = timeLeft >= 110 ? " (Thưởng phục vụ thần tốc)" : (timeLeft >= 60 ? " (Thưởng phục vụ nhanh)" : "");
+                        string speedNote = timeLeft >= 110 ? " (thần tốc)" : (timeLeft >= 60 ? " (nhanh)" : "");
                         coins += reward;
                         totalCustomersServed++;
 
@@ -624,40 +631,27 @@ namespace RitualFlowerShop_V5
                                 Day1SatisfiedCustomers.Add(currentCustName);
                         }
 
-                        currentPhase = DayPhase.CustomerWaiting;
-                        picCustomerWindow.Invalidate();
-                        MessageBox.Show(
-                            $"Nghi thức thành công! Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).\n\n",
-                            "Hoàn Thành Nghi Lễ");
-
+                        string body = $"Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).";
                         if (!isLastCustomer)
                         {
                             string taxMsg = ApplyPerceptualTaxByDay();
-                            MessageBox.Show($"Thuế Nhận Thức: {taxMsg}");
+                            body += $"\nThuế Nhận Thức: {taxMsg}";
                         }
+
+                        ShowInSpeechBox("HOÀN THÀNH NGHI LỄ", body, Color.DarkGreen, waitForClickToAdvance: true);
                     }
                     else
                     {
                         SoundManager.PlayFail();
-                        picCustomerWindow.Invalidate();
-
+                        string reason = $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.";
                         if (!isLastCustomer)
                         {
                             string taxMsg = ApplyPerceptualTaxByDay();
-                            TriggerRitualBacklash(
-                                $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.\n" +
-                                $"Thuế Nhận Thức: {taxMsg}");
+                            reason += $"\nThuế Nhận Thức: {taxMsg}";
                         }
-                        else
-                        {
-                            TriggerRitualBacklash(
-                                $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.");
-                        }
+
+                        TriggerRitualBacklash(reason);
                     }
-
-                    if (!isSessionActive) return;
-
-                    AdvanceAfterCustomerResolved();
                 }
             }
         }

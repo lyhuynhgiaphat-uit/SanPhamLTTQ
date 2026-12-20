@@ -94,20 +94,23 @@ namespace RitualFlowerShop_V5
         private void TriggerRitualBacklash(string reason)
         {
             dailyMistakes++;
-            MessageBox.Show(
-                $"{reason}\n\nCảnh báo phản phệ trong đêm: {dailyMistakes}/{MAX_DAILY_MISTAKES} lần.",
-                "Phản Phệ Nghi Lễ",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
-
             if (dailyMistakes >= MAX_DAILY_MISTAKES)
             {
                 uiMainTimer.Stop();
-                MessageBox.Show(
-                    "Ba lần liên tiếp sai lệch nghi thức đã khiến màn sương biên giới tràn ngập căn tiệm. Ký ức của bạn tan biến hoàn toàn...\n\nHãy thử lại ngày hôm nay.",
-                    "Nhân Dạng Tan Biến");
-                StartNewDay(currentDay);
+                isGameOverMistakesPending = true;
+                ShowInSpeechBox(
+                    "NHÂN DẠNG TAN BIẾN",
+                    $"{reason}\nBa lần sai lệch nghi thức khiến màn sương tràn ngập tiệm... Chơi lại ngày {currentDay}.",
+                    Color.DarkRed,
+                    waitForClickToAdvance: true);
+                return;
             }
+
+            ShowInSpeechBox(
+                $"PHẢN PHỆ NGHI LỄ ({dailyMistakes}/{MAX_DAILY_MISTAKES})",
+                reason,
+                Color.Firebrick,
+                waitForClickToAdvance: true);
         }
 
         private void PicPlayerCard_MouseMove(object sender, MouseEventArgs e)
