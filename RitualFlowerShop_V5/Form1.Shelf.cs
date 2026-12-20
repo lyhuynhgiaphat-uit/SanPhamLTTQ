@@ -10,13 +10,13 @@ namespace RitualFlowerShop_V5
             if (currentPhase == DayPhase.MerchantEvening) return;
             isShelfOpen = !isShelfOpen;
             pnlShelfOverlay.Visible = isShelfOpen;
-            SoundManager.PlayShelf();
             if (isShelfOpen)
             {
+                SoundManager.PlayShelf();
                 RefreshShelfSlotTexts();
                 pnlShelfOverlay.BringToFront();
             }
-                UpdateLiveDebugInfo(force: true);
+            UpdateLiveDebugInfo(force: true);
         }
 
         private void OnShelfSlotClicked(int idx)
@@ -34,7 +34,7 @@ namespace RitualFlowerShop_V5
             tempSoundBoost = false;
             tempOilBoost = false;
 
-            currentInspectNote = $"Đã đặt [Chậu #{idx + 1}] lên khăn vải. Dùng XEM / NGỬI / CHẠM / NGHE để kiểm tra.";
+            currentInspectNote = $"Đã đặt [Chậu #{idx + 1}] lên khăn vải. So sánh hình dáng với Dược Điển và dùng NGỬI / CHẠM / NGHE.";
             UpdateWorkbenchControlsVisibility();
             picWorkbench.Invalidate();
             UpdateLiveDebugInfo(force: true);
@@ -50,7 +50,7 @@ namespace RitualFlowerShop_V5
                 {
                     var inst = DailyShelfPlants[i];
                     string tag = string.IsNullOrWhiteSpace(inst.PlayerNote) ? $"Chậu #{i + 1}" : $"#{i + 1}: {inst.PlayerNote}";
-                    string newText = shelfEye >= 3 ? $"Chậu #{i + 1} [Mờ]" : tag;
+                    string newText = shelfEye >= 2 ? $"Chậu #{i + 1} [Mờ]" : tag;
                     if (shelfSlotButtons[i].Text != newText)
                         shelfSlotButtons[i].Text = newText;
                 }
@@ -72,9 +72,16 @@ namespace RitualFlowerShop_V5
                 int y = h - size - 24;
                 GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
 
-                if (shelfEye >= 3)
+                if (shelfEye >= 2)
                 {
                     using (var veil = new SolidBrush(Color.FromArgb(135, 20, 20, 24)))
+                    {
+                        g.FillRectangle(veil, x, y, size, size);
+                    }
+                }
+                else if (shelfEye >= 1 || dimColorPenalty)
+                {
+                    using (var veil = new SolidBrush(Color.FromArgb(120, 45, 45, 50)))
                     {
                         g.FillRectangle(veil, x, y, size, size);
                     }
@@ -82,7 +89,7 @@ namespace RitualFlowerShop_V5
                 return;
             }
 
-            if (shelfEye >= 3)
+            if (shelfEye >= 2)
             {
                 g.DrawString("?", GdiCache.Consolas14Bold, Brushes.DimGray, w / 2 - 10, h / 2 - 22);
                 return;

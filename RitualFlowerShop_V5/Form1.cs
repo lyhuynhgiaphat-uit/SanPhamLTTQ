@@ -39,6 +39,7 @@ namespace RitualFlowerShop_V5
         private bool isBookOpen = false;
         private int bookSpread = 0;
         private string currentInspectNote = "";
+        private bool hasOpenedDailyLetter = false;
 
         private int dailyMistakes = 0;
         private const int MAX_DAILY_MISTAKES = 3;
@@ -159,6 +160,7 @@ namespace RitualFlowerShop_V5
                     $"DimColorPenalty={dimColorPenalty}",
                     $"SmellSoundOrder={string.Join(",", smellSoundDebuffOrder)}",
                     $"Day3Gift={day3GiftOpened}",
+                    $"HasOpenedDailyLetter={hasOpenedDailyLetter}",
                     $"DoorLetterVisible={btnDoorLetter != null && btnDoorLetter.Visible}",
                     $"CorruptedPlants={string.Join(",", AllEncyclopediaPlants.Where(p => p.IsTextCorrupted).Select(p => p.Id))}",
                     $"Shelf={string.Join(";", shelfSerialized)}",
@@ -239,13 +241,14 @@ namespace RitualFlowerShop_V5
                 timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : 150;
                 coins = dict.ContainsKey("Coins") ? int.Parse(dict["Coins"]) : 15;
                 dailyMistakes = dict.ContainsKey("DailyMistakes") ? int.Parse(dict["DailyMistakes"]) : 0;
-                eyeDebuffLevel = dict.ContainsKey("EyeDebuffLevel") ? int.Parse(dict["EyeDebuffLevel"]) : 0;
+                eyeDebuffLevel = dict.ContainsKey("EyeDebuffLevel") ? Math.Min(2, int.Parse(dict["EyeDebuffLevel"])) : 0;
                 debuffNoSmell = dict.ContainsKey("DebuffNoSmell") && bool.Parse(dict["DebuffNoSmell"]);
                 debuffNoSound = dict.ContainsKey("DebuffNoSound") && bool.Parse(dict["DebuffNoSound"]);
                 debuffNoTouch = dict.ContainsKey("DebuffNoTouch") && bool.Parse(dict["DebuffNoTouch"]);
                 debuffLangVisual = dict.ContainsKey("DebuffLangVisual") && bool.Parse(dict["DebuffLangVisual"]);
                 dimColorPenalty = dict.ContainsKey("DimColorPenalty") && bool.Parse(dict["DimColorPenalty"]);
                 day3GiftOpened = dict.ContainsKey("Day3Gift") && bool.Parse(dict["Day3Gift"]);
+                hasOpenedDailyLetter = dict.ContainsKey("HasOpenedDailyLetter") ? bool.Parse(dict["HasOpenedDailyLetter"]) : true;
 
                 if (dict.ContainsKey("SmellSoundOrder") && !string.IsNullOrEmpty(dict["SmellSoundOrder"]))
                     smellSoundDebuffOrder.AddRange(dict["SmellSoundOrder"].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
@@ -343,13 +346,7 @@ namespace RitualFlowerShop_V5
                 pnlMerchantShopOverlay.Visible = false;
                 ClearWorkbenchSelection("Đã khôi phục tiến độ. Mở tủ CÂY để chọn chậu.");
 
-                bool showDoor = dict.ContainsKey("DoorLetterVisible") && bool.Parse(dict["DoorLetterVisible"]);
-                btnDoorLetter.Visible = showDoor && currentPhase != DayPhase.MerchantEvening;
-                if (btnDoorLetter.Visible)
-                {
-                    btnDoorLetter.Text = (currentDay == 3 && !day3GiftOpened) ? "Hộp quà & Thư đính kèm" : "Thư dán ở cửa";
-                    btnDoorLetter.BackColor = (currentDay == 3 && !day3GiftOpened) ? Color.FromArgb(215, 165, 95) : Color.FromArgb(235, 215, 165);
-                }
+                btnDoorLetter.Visible = false;
 
                 RefreshItemButtons();
                 RefreshShelfSlotTexts();
@@ -365,6 +362,10 @@ namespace RitualFlowerShop_V5
                 {
                     btnSleepAction.Visible = false;
                     btnSkipPrep.Visible = (currentPhase == DayPhase.PrepTime);
+                    btnSkipPrep.Enabled = hasOpenedDailyLetter;
+                    btnSkipPrep.Text = !hasOpenedDailyLetter
+                        ? "Hãy đọc thư trước"
+                        : (customerIndex == 0 ? "Đón khách đầu tiên" : $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}");
                     btnPackageAction.Enabled = (currentPhase == DayPhase.CustomerWaiting);
                     btnPackageAction.Text = (currentPhase == DayPhase.CustomerWaiting) ? "ĐÓNG\nGÓI" : "CHỜ\nKHÁCH";
 
@@ -429,7 +430,7 @@ namespace RitualFlowerShop_V5
                     $"=== TỔNG KẾT 3 ĐÊM THỬ VIỆC ===\n" +
                     $"• Ô Lưu Trữ: V5 Slot #{activeSaveSlot}\n" +
                     $"• Tỷ lệ phục vụ đúng: {totalCustomersServed}/{totalCustomersEncountered} khách ({successRate * 100:F0}%)\n" +
-                    $"• Mức xói mòn giác quan cuối cùng: {erosionScore}/7 nấc\n" +
+                    $"• Mức xói mòn giác quan cuối cùng: {erosionScore}/6 nấc\n" +
                     $"• Số Xu tích lũy: {coins} Xu | Ghi chú Bút Lông: {PermanentQuillNotes.Count} dòng",
                     endingTitle);
 
@@ -451,6 +452,10 @@ namespace RitualFlowerShop_V5
             debuffNoSmell = debuffNoSound = debuffNoTouch = debuffLangVisual = dimColorPenalty = false;
             smellSoundDebuffOrder.Clear();
 
+            PermanentQuillNotes.Clear();
+            foreach (var pl in AllEncyclopediaPlants)
+                pl.IsTextCorrupted = false;
+
             foreach (var item in SubItems)
             {
                 if (item.DailyChargesMax > 0)
@@ -459,21 +464,8 @@ namespace RitualFlowerShop_V5
             }
             RefreshItemButtons();
 
-            btnDoorLetter.Visible = true;
-            if (currentDay == 1 || currentDay == 2)
-            {
-                btnDoorLetter.Text = "Thư dán ở cửa";
-                btnDoorLetter.BackColor = Color.FromArgb(235, 215, 165);
-            }
-            else if (currentDay == 3 && !day3GiftOpened)
-            {
-                btnDoorLetter.Text = "Hộp quà & Thư đính kèm";
-                btnDoorLetter.BackColor = Color.FromArgb(215, 165, 95);
-            }
-            else
-            {
-                btnDoorLetter.Visible = false;
-            }
+            hasOpenedDailyLetter = (currentDay == 3 && day3GiftOpened);
+            btnDoorLetter.Visible = false;
 
             var shelfPool = AllEncyclopediaPlants.OrderBy(x => rng.Next()).Take(8).ToList();
             DailyShelfPlants.Clear();
@@ -521,12 +513,14 @@ namespace RitualFlowerShop_V5
                 }
             }
 
-            ClearWorkbenchSelection("Bàn làm việc đang trống. Mở tủ CÂY bên trái để chọn chậu đặt lên khăn vải.");
+            ClearWorkbenchSelection("Bàn làm việc đang trống. Hãy mở cuộn thư trên bàn khách trước khi đón khách.");
             RefreshShelfSlotTexts();
 
             currentPhase = DayPhase.PrepTime;
             timeLeft = 180;
             btnSkipPrep.Visible = true;
+            btnSkipPrep.Enabled = hasOpenedDailyLetter;
+            btnSkipPrep.Text = hasOpenedDailyLetter ? "Đón khách đầu tiên" : "Hãy đọc thư trước";
             btnPackageAction.Enabled = false;
             btnPackageAction.Text = "CHỜ\nKHÁCH";
 
@@ -537,6 +531,36 @@ namespace RitualFlowerShop_V5
 
             uiMainTimer.Stop();
             uiMainTimer.Start();
+        }
+
+        private void AdvanceAfterCustomerResolved()
+        {
+            ClearWorkbenchSelection("Đã gói và trao chậu hoa xong. Bàn làm việc trống.");
+            customerIndex++;
+
+            if (customerIndex >= DailyCustomers.Count)
+            {
+                if (currentDay >= MAX_DEMO_DAYS)
+                    StartNewDay(currentDay + 1);
+                else
+                    EnterMerchantEvening();
+            }
+            else
+            {
+                currentPhase = DayPhase.PrepTime;
+                timeLeft = 180;
+                btnSkipPrep.Visible = true;
+                btnSkipPrep.Enabled = true;
+                btnSkipPrep.Text = $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}";
+                btnPackageAction.Enabled = false;
+                btnPackageAction.Text = "CHỜ\nKHÁCH";
+                UpdateWorkbenchControlsVisibility();
+                InvalidateAllGameplayCanvases();
+                uiMainTimer.Start();
+            }
+
+            AutoSaveGame();
+            UpdateLiveDebugInfo(force: true);
         }
 
         private void UiMainTimer_Tick(object sender, EventArgs e)
@@ -552,7 +576,8 @@ namespace RitualFlowerShop_V5
                 timeLeft--;
                 pnlTopStatus.Invalidate();
                 UpdateLiveDebugInfo();
-                if (timeLeft <= 0) StartCustomerPhase();
+                if (timeLeft <= 0 && hasOpenedDailyLetter)
+                    StartCustomerPhase();
             }
             else if (currentPhase == DayPhase.CustomerWaiting)
             {
@@ -568,12 +593,7 @@ namespace RitualFlowerShop_V5
                     TriggerRitualBacklash("Hết giờ! Vị khách rời đi vì chờ quá lâu.");
                     if (!isSessionActive) return;
 
-                    ClearWorkbenchSelection("Khách đã rời đi. Bàn làm việc trống — hãy chọn chậu mới cho khách tiếp theo.");
-                    customerIndex++;
-                    AutoSaveGame();
-                    StartCustomerPhase();
-                    if (isSessionActive && currentPhase != DayPhase.MerchantEvening)
-                        uiMainTimer.Start();
+                    AdvanceAfterCustomerResolved();
                 }
             }
             else if (currentPhase == DayPhase.Testing5Sec)
@@ -587,6 +607,7 @@ namespace RitualFlowerShop_V5
                 {
                     uiMainTimer.Stop();
                     totalCustomersEncountered++;
+                    bool isLastCustomer = (customerIndex >= DailyCustomers.Count - 1);
 
                     if (pendingAnswerCorrect)
                     {
@@ -609,27 +630,34 @@ namespace RitualFlowerShop_V5
                             $"Nghi thức thành công! Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).\n\n",
                             "Hoàn Thành Nghi Lễ");
 
-                        string taxMsg = ApplyPerceptualTaxByDay();
-                        MessageBox.Show($"Thuế Nhận Thức: {taxMsg}");
+                        if (!isLastCustomer)
+                        {
+                            string taxMsg = ApplyPerceptualTaxByDay();
+                            MessageBox.Show($"Thuế Nhận Thức: {taxMsg}");
+                        }
                     }
                     else
                     {
                         SoundManager.PlayFail();
-                        string taxMsg = ApplyPerceptualTaxByDay();
                         picCustomerWindow.Invalidate();
-                        TriggerRitualBacklash(
-                            $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.\n" +
-                            $"Thuế Nhận Thức: {taxMsg}");
+
+                        if (!isLastCustomer)
+                        {
+                            string taxMsg = ApplyPerceptualTaxByDay();
+                            TriggerRitualBacklash(
+                                $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.\n" +
+                                $"Thuế Nhận Thức: {taxMsg}");
+                        }
+                        else
+                        {
+                            TriggerRitualBacklash(
+                                $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.");
+                        }
                     }
 
                     if (!isSessionActive) return;
 
-                    ClearWorkbenchSelection("Đã gói và trao chậu hoa xong. Bàn làm việc trống — mở tủ CÂY để chọn chậu mới.");
-                    customerIndex++;
-                    AutoSaveGame();
-                    StartCustomerPhase();
-                    if (isSessionActive && currentPhase != DayPhase.MerchantEvening)
-                        uiMainTimer.Start();
+                    AdvanceAfterCustomerResolved();
                 }
             }
         }

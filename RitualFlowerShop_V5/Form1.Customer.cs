@@ -9,8 +9,16 @@ namespace RitualFlowerShop_V5
     partial class Form1
     {
         private Rectangle rectCustomerHoverZone = new Rectangle(175, 85, 200, 155);
+        private Rectangle rectScrollLetter = new Rectangle((554 - 54) / 2, 232, 54, 18);
         private bool isHoveringCustomer = false;
+        private bool isHoveringScrollLetter = false;
         private bool day3GiftOpened = false;
+
+        private bool IsScrollLetterVisibleOnDesk()
+        {
+            if (currentPhase == DayPhase.MerchantEvening || hasOpenedDailyLetter) return false;
+            return currentDay == 1 || currentDay == 2 || (currentDay == 3 && !day3GiftOpened);
+        }
 
         private void StartCustomerPhase()
         {
@@ -19,7 +27,10 @@ namespace RitualFlowerShop_V5
             btnSkipPrep.Visible = false;
             if (customerIndex >= DailyCustomers.Count)
             {
-                EnterMerchantEvening();
+                if (currentDay >= MAX_DEMO_DAYS)
+                    StartNewDay(currentDay + 1);
+                else
+                    EnterMerchantEvening();
                 return;
             }
 
@@ -44,6 +55,8 @@ namespace RitualFlowerShop_V5
 
         private void BtnDoorLetter_Click(object sender, EventArgs e)
         {
+            if (!IsScrollLetterVisibleOnDesk()) return;
+
             SoundManager.PlayPageFlip();
             if (currentDay == 1)
             {
@@ -52,12 +65,11 @@ namespace RitualFlowerShop_V5
                     "Gửi người trông tiệm mới,\n\n" +
                     "Tôi phải lên vùng biên giới gấp trong 3 ngày. Cậu chỉ cần mở cửa đón khách vào mỗi đêm và chọn đúng chậu hoa trong tủ kính.\n\n" +
                     "Hãy nhớ kỹ quy tắc: Đừng bao giờ gọi thẳng tên cây hay đoán mò trước mặt khách. Mở cuốn Dược Điển dưới bàn, đối chiếu kỹ HÌNH DÁNG, MÙI HƯƠNG, ÂM THANH và XÚC GIÁC của từng chậu hoa rồi mới đóng gói.\n\n" +
-                    "Nếu làm sai nghi thức, sương đêm ngoài kia sẽ lấy đi một phần giác quan của cậu.";
+                    "Nếu làm sai nghi thức, sương đêm ngoài kia sẽ lấy đi giác quan của cậu: đôi mắt sẽ mất màu hoa và chậu trước, sau đó màn sương sẽ che mờ luôn hình dáng.";
 
-                SaveLetterToDesk("Thư Đêm 1", title, content);
+                SaveLetterToDesk("Thư của chủ tiệm cũ", title, content);
                 MessageBox.Show(content + "\n\n(Lá thư đã được cất vào mục Thư Lưu Trữ ở trang cuối Dược Điển)", title);
-                btnDoorLetter.Visible = false;
-                AutoSaveGame();
+                UnlockAfterDailyLetter();
             }
             else if (currentDay == 2)
             {
@@ -67,10 +79,9 @@ namespace RitualFlowerShop_V5
                     "Cẩn thận với chiếc Chuông Gió Đồng Thau của hắn: tiếng chuông ép khách nói thẳng tên loài hoa, nhưng mỗi lần rung chuông sẽ rút cạn sắc màu quanh tiệm.\n\n" +
                     "Đêm nay sương dày hơn, lời khách nói đôi khi sẽ bị đứt quãng. Hãy quan sát kỹ dáng vẻ và vật họ mang theo bên mình.";
 
-                SaveLetterToDesk("Thư Đêm 2", title, content);
+                SaveLetterToDesk("Nhắn về Lão Thương Nhân", title, content);
                 MessageBox.Show(content + "\n\n(Mảnh giấy đã được cất vào mục Thư Lưu Trữ ở trang cuối Dược Điển)", title);
-                btnDoorLetter.Visible = false;
-                AutoSaveGame();
+                UnlockAfterDailyLetter();
             }
             else if (currentDay == 3 && !day3GiftOpened)
             {
@@ -86,11 +97,21 @@ namespace RitualFlowerShop_V5
                     "Tôi để lại cho cậu một lọ Dầu Gió Thảo Mộc phòng khi đầu ngón tay tê cóng vì sương đêm. Hãy giữ vững tỉnh táo cho tới bình minh nhé.\n\n" +
                     "[Nhận được: +1 Dầu Gió Thảo Mộc]";
 
-                SaveLetterToDesk("Thư Đêm 3", title, content);
+                SaveLetterToDesk("Lời dặn cuối & Hộp quà", title, content);
                 MessageBox.Show(content + "\n\n(Lá thư đã được cất vào mục Thư Lưu Trữ ở trang cuối Dược Điển)", title);
-                btnDoorLetter.Visible = false;
-                AutoSaveGame();
+                UnlockAfterDailyLetter();
             }
+        }
+
+        private void UnlockAfterDailyLetter()
+        {
+            hasOpenedDailyLetter = true;
+            isHoveringScrollLetter = false;
+            if (btnDoorLetter != null) btnDoorLetter.Visible = false;
+            btnSkipPrep.Enabled = true;
+            btnSkipPrep.Text = (customerIndex == 0) ? "Đón khách đầu tiên" : $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}";
+            picCustomerWindow.Invalidate();
+            AutoSaveGame();
         }
 
         private void SaveLetterToDesk(string shortLabel, string title, string content)
@@ -102,17 +123,26 @@ namespace RitualFlowerShop_V5
         private void PicCustomerWindow_MouseMove(object sender, MouseEventArgs e)
         {
             bool canInspectCust = (currentPhase == DayPhase.CustomerWaiting || currentPhase == DayPhase.Testing5Sec) && customerIndex < DailyCustomers.Count;
-            bool nowHover = canInspectCust && rectCustomerHoverZone.Contains(e.Location);
-            if (nowHover != isHoveringCustomer)
+            bool nowHoverCust = canInspectCust && rectCustomerHoverZone.Contains(e.Location);
+            bool nowHoverScroll = IsScrollLetterVisibleOnDesk() && rectScrollLetter.Contains(e.Location);
+
+            if (nowHoverCust != isHoveringCustomer || nowHoverScroll != isHoveringScrollLetter)
             {
-                isHoveringCustomer = nowHover;
-                picCustomerWindow.Cursor = nowHover ? Cursors.Hand : Cursors.Default;
+                isHoveringCustomer = nowHoverCust;
+                isHoveringScrollLetter = nowHoverScroll;
+                picCustomerWindow.Cursor = (nowHoverCust || nowHoverScroll) ? Cursors.Hand : Cursors.Default;
                 picCustomerWindow.Invalidate();
             }
         }
 
         private void PicCustomerWindow_MouseClick(object sender, MouseEventArgs e)
         {
+            if (IsScrollLetterVisibleOnDesk() && rectScrollLetter.Contains(e.Location))
+            {
+                BtnDoorLetter_Click(sender, e);
+                return;
+            }
+
             if (isHoveringCustomer && (currentPhase == DayPhase.CustomerWaiting || currentPhase == DayPhase.Testing5Sec) && customerIndex < DailyCustomers.Count)
             {
                 var c = DailyCustomers[customerIndex];
@@ -167,7 +197,6 @@ namespace RitualFlowerShop_V5
                 DrawCharacterSilhouette(g, w / 2, 166, coat, false);
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
-                // Vẽ đồng hồ tròn đếm ngược rút dần theo chiều kim đồng hồ trên đầu khách
                 if (currentPhase == DayPhase.CustomerWaiting)
                 {
                     DrawCustomerRadialTimer(g, w / 2, 42, 46);
@@ -194,10 +223,73 @@ namespace RitualFlowerShop_V5
             else
             {
                 DrawShopCounterDesk(g, w, h, counterTopY);
-                g.DrawString("Ngoài khung cửa chỉ có màn sương biên giới tĩnh lặng...", GdiCache.Segoe95Italic, Brushes.LightSlateGray, 115, 155);
+
+                string ambientText = (currentDay == 1 && !hasOpenedDailyLetter)
+                    ? "Đây là ngày đầu nhận việc...\nNgoài khung cửa chỉ có màn sương biên giới tĩnh lặng.\nBạn chú ý thấy có một cuộn thư trên bàn."
+                    : (IsScrollLetterVisibleOnDesk()
+                        ? "Ngoài khung cửa chỉ có màn sương biên giới tĩnh lặng...\nTrên mặt bàn lại xuất hiện một cuộn thư mới."
+                        : "Ngoài khung cửa chỉ có màn sương biên giới tĩnh lặng...");
+
+                using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    g.DrawString(ambientText, GdiCache.Segoe95Italic, Brushes.LightSlateGray, new RectangleF(24, 118, w - 48, 88), sf);
+                }
+            }
+
+            if (IsScrollLetterVisibleOnDesk())
+            {
+                DrawScrollLetterOnDesk(g, rectScrollLetter, isHoveringScrollLetter);
             }
 
             EndPerfMeasure();
+        }
+
+        private void DrawScrollLetterOnDesk(Graphics g, Rectangle rect, bool isHovered)
+        {
+            int x = rect.X, y = rect.Y, w = rect.Width, h = rect.Height;
+
+            if (isHovered)
+            {
+                using (GraphicsPath glow = new GraphicsPath())
+                {
+                    glow.AddEllipse(x - 10, y - 6, w + 20, h + 12);
+                    using (PathGradientBrush pgb = new PathGradientBrush(glow))
+                    {
+                        pgb.CenterColor = Color.FromArgb(85, 255, 215, 110);
+                        pgb.SurroundColors = new[] { Color.FromArgb(0, 255, 215, 110) };
+                        g.FillPath(pgb, glow);
+                    }
+                }
+            }
+
+            using (SolidBrush shadow = new SolidBrush(Color.FromArgb(115, 0, 0, 0)))
+                g.FillEllipse(shadow, x + 2, y + h - 5, w - 4, 6);
+
+            Rectangle body = new Rectangle(x + 5, y + 3, w - 10, h - 6);
+            Color paperLight = dimColorPenalty ? Color.FromArgb(205, 205, 205) : Color.FromArgb(236, 218, 178);
+            Color paperDark = dimColorPenalty ? Color.FromArgb(145, 145, 145) : Color.FromArgb(196, 170, 126);
+            using (LinearGradientBrush pb = new LinearGradientBrush(body, paperLight, paperDark, LinearGradientMode.Vertical))
+                g.FillRectangle(pb, body);
+
+            using (SolidBrush rollEnd = new SolidBrush(paperDark))
+            {
+                g.FillEllipse(rollEnd, x + 2, y + 3, 6, h - 6);
+                g.FillEllipse(rollEnd, x + w - 8, y + 3, 6, h - 6);
+            }
+            using (Pen outline = new Pen(Color.FromArgb(72, 48, 30), 1f))
+            {
+                g.DrawRectangle(outline, body);
+                g.DrawEllipse(outline, x + 2, y + 3, 6, h - 6);
+                g.DrawEllipse(outline, x + w - 8, y + 3, 6, h - 6);
+            }
+
+            Color ribbonCol = (currentDay == 3 && !day3GiftOpened)
+                ? Color.FromArgb(195, 142, 48)
+                : Color.FromArgb(158, 42, 42);
+            using (SolidBrush rb = new SolidBrush(ribbonCol))
+                g.FillRectangle(rb, x + w / 2 - 3, y + 2, 6, h - 4);
+            using (Pen rPen = new Pen(Color.FromArgb(90, 20, 20), 1f))
+                g.DrawRectangle(rPen, x + w / 2 - 3, y + 2, 6, h - 4);
         }
 
         private void DrawCustomerRadialTimer(Graphics g, int centerX, int centerY, int diameter)
@@ -233,18 +325,20 @@ namespace RitualFlowerShop_V5
 
         private void DrawShopCounterDesk(Graphics g, int w, int h, int topY)
         {
+            // Mặt bàn gỗ rộng hơn (26px) để cuộn thư và đế nến nằm lọt hoàn toàn bên trong
+            int topDepth = 26;
             Point[] deskTopPts =
             {
                 new Point(0, topY),
                 new Point(w, topY),
-                new Point(w, topY + 14),
-                new Point(0, topY + 14)
+                new Point(w, topY + topDepth),
+                new Point(0, topY + topDepth)
             };
             Color topWood = dimColorPenalty ? Color.FromArgb(52, 48, 46) : Color.FromArgb(86, 56, 36);
             using (SolidBrush topBrush = new SolidBrush(topWood))
                 g.FillPolygon(topBrush, deskTopPts);
 
-            Rectangle frontRect = new Rectangle(0, topY + 14, w, h - (topY + 14));
+            Rectangle frontRect = new Rectangle(0, topY + topDepth, w, h - (topY + topDepth));
             Color bodyTop = dimColorPenalty ? Color.FromArgb(36, 34, 32) : Color.FromArgb(54, 34, 22);
             Color bodyBot = dimColorPenalty ? Color.FromArgb(22, 20, 20) : Color.FromArgb(30, 18, 12);
             using (LinearGradientBrush bodyBrush = new LinearGradientBrush(frontRect, bodyTop, bodyBot, LinearGradientMode.Vertical))
@@ -252,10 +346,10 @@ namespace RitualFlowerShop_V5
 
             g.DrawLine(GdiCache.SillEdgePen, 0, topY, w, topY);
             using (Pen trimPen = new Pen(dimColorPenalty ? Color.Gray : Color.FromArgb(148, 112, 64), 2f))
-                g.DrawLine(trimPen, 0, topY + 14, w, topY + 14);
+                g.DrawLine(trimPen, 0, topY + topDepth, w, topY + topDepth);
 
             int candleX = 62;
-            int candleBaseY = topY + 7;
+            int candleBaseY = topY + 14;
 
             if (!dimColorPenalty)
             {

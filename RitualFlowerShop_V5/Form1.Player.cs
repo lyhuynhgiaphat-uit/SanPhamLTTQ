@@ -20,14 +20,34 @@ namespace RitualFlowerShop_V5
         private string ApplyPerceptualTaxByDay()
         {
             List<string> candidates = new List<string>();
-            if (eyeDebuffLevel < 3) candidates.Add("eye");
-            if (!debuffNoSmell) candidates.Add("smell");
-            if (!debuffNoSound) candidates.Add("sound");
-            if (!debuffNoTouch) candidates.Add("touch");
-            if (!debuffLangVisual) candidates.Add("lang");
+
+            if (currentDay == 1)
+            {
+                if (eyeDebuffLevel < 2) candidates.Add("eye");
+            }
+            else if (currentDay == 2)
+            {
+                if (!debuffNoSmell) candidates.Add("smell");
+                if (!debuffNoSound) candidates.Add("sound");
+                if (!debuffNoTouch) candidates.Add("touch");
+            }
+            else
+            {
+                if (!debuffLangVisual) candidates.Add("lang");
+                if (eyeDebuffLevel < 2) candidates.Add("eye");
+                if (!debuffNoSmell) candidates.Add("smell");
+                if (!debuffNoSound) candidates.Add("sound");
+                if (!debuffNoTouch) candidates.Add("touch");
+            }
 
             if (candidates.Count == 0)
+            {
+                if (currentDay == 1)
+                    return "Thị giác đã suy giảm tối đa cho Đêm 1.";
+                if (currentDay == 2)
+                    return "Các giác quan (Mũi, Tai, Tay) đã suy giảm tối đa cho Đêm 2.";
                 return "Giác quan đã chạm ngưỡng suy kiệt tối đa.";
+            }
 
             string chosen = candidates[rng.Next(candidates.Count)];
             string msg;
@@ -35,10 +55,11 @@ namespace RitualFlowerShop_V5
             switch (chosen)
             {
                 case "eye":
-                    eyeDebuffLevel++;
+                    eyeDebuffLevel = Math.Min(2, eyeDebuffLevel + 1);
                     RefreshShelfSlotTexts();
-                    msg = eyeDebuffLevel == 1 ? "Thị giác suy giảm nấc 1 (Mất màu sắc hoa)."
-                        : (eyeDebuffLevel == 2 ? "Thị giác suy giảm nấc 2 (Mất cả màu chậu)." : "Thị giác suy giảm nấc 3 (Sương mù che hình dáng).");
+                    msg = eyeDebuffLevel == 1
+                        ? "Thị giác suy giảm nấc 1 (Mất màu sắc hoa & chậu)."
+                        : "Thị giác suy giảm nấc 2 (Sương mù che hình dáng).";
                     break;
                 case "smell":
                     debuffNoSmell = true;
@@ -121,7 +142,7 @@ namespace RitualFlowerShop_V5
             using (SolidBrush faceB = new SolidBrush(Color.FromArgb(skinAlpha, 214, 190, 166)))
                 g.FillEllipse(faceB, mcx - 22, mcy - 22, 44, 50);
 
-            if (eyeDebuffLevel >= 3)
+            if (eyeDebuffLevel >= 2)
             {
                 g.DrawLine(Pens.DarkRed, mcx - 12, mcy - 2, mcx - 4, mcy - 2);
                 g.DrawLine(Pens.DarkRed, mcx + 4, mcy - 2, mcx + 12, mcy - 2);
@@ -150,7 +171,8 @@ namespace RitualFlowerShop_V5
             int sx = 142, sy = 92;
             g.DrawString($"Sai phạm: {dailyMistakes}/{MAX_DAILY_MISTAKES}", GdiCache.Consolas9Bold, dailyMistakes >= 2 ? Brushes.OrangeRed : Brushes.Wheat, sx, sy);
 
-            DrawSenseStatusBadge(g, sx, sy + 24, "Mắt", eyeDebuffLevel > 0, eyeDebuffLevel == 0 ? "Rõ" : $"Mờ -{eyeDebuffLevel}");
+            string eyeStatus = eyeDebuffLevel == 0 ? "Rõ" : (eyeDebuffLevel == 1 ? "Mù màu" : "Che mờ");
+            DrawSenseStatusBadge(g, sx, sy + 24, "Mắt", eyeDebuffLevel > 0, eyeStatus);
             DrawSenseStatusBadge(g, sx, sy + 52, "Mũi", debuffNoSmell, debuffNoSmell ? "Mất mùi" : "Tốt");
             DrawSenseStatusBadge(g, sx, sy + 80, "Tai", debuffNoSound, debuffNoSound ? "Ù đặc" : "Tốt");
             DrawSenseStatusBadge(g, sx, sy + 108, "Tay", debuffNoTouch, debuffNoTouch ? "Tê cóng" : "Tốt");

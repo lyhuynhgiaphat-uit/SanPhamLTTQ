@@ -392,10 +392,10 @@ namespace RitualFlowerShop_V5
                 UpdateLiveDebugInfo(force: true);
             };
 
-            Button bEyeStep = new Button { Text = "Tăng +1 nấc giảm thị giác (Mắt 0->3)", Location = new Point(10, 145), Size = new Size(315, 28), BackColor = Color.Indigo, ForeColor = Color.White };
+            Button bEyeStep = new Button { Text = "Tăng +1 nấc giảm thị giác (Mắt 0->2)", Location = new Point(10, 145), Size = new Size(315, 28), BackColor = Color.Indigo, ForeColor = Color.White };
             bEyeStep.Click += (s, e) =>
             {
-                eyeDebuffLevel = (eyeDebuffLevel + 1) % 4;
+                eyeDebuffLevel = (eyeDebuffLevel + 1) % 3;
                 RefreshShelfSlotTexts();
                 picPlayerCard.Invalidate();
                 picWorkbench.Invalidate();
@@ -520,7 +520,7 @@ namespace RitualFlowerShop_V5
                 $"• Bàn làm việc : {tablePlant}\r\n" +
                 $"• Khách hiện tại: {activeCustStr}\r\n\r\n" +
                 $"=== [3] THUẾ NHẬN THỨC & BOOST TẠM THỜI ===\r\n" +
-                $"• Thị giác (Mắt): RawLevel={eyeDebuffLevel}/3 | Effective(Bàn)={GetEffectiveEyeLevel(true)}/3 | Effective(Tủ)={GetEffectiveEyeLevel(false)}/3\r\n" +
+                $"• Thị giác (Mắt): RawLevel={eyeDebuffLevel}/2 | Effective(Bàn)={GetEffectiveEyeLevel(true)}/2 | Effective(Tủ)={GetEffectiveEyeLevel(false)}/2\r\n" +
                 $"• Giác quan khác: ÙTai={debuffNoSound} | MấtMũi={debuffNoSmell} | TêTay={debuffNoTouch} | NhòeSách={debuffLangVisual} | PhaiMàu={dimColorPenalty}\r\n" +
                 $"• Thứ tự Mũi/Tai: {(smellSoundDebuffOrder.Count > 0 ? string.Join(" -> ", smellSoundDebuffOrder) : "Trống")}\r\n" +
                 $"• Boost hiện tại: Prism={tempPrismBoost} | Smell={tempSmellBoost} | Sound={tempSoundBoost} | Oil={tempOilBoost}\r\n" +

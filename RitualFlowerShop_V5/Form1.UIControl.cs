@@ -17,8 +17,6 @@ namespace RitualFlowerShop_V5
         private string lastDebugSnapshot = "";
 
         private ToolTip mainToolTip;
-        private CustomerTimer customerTimer = new CustomerTimer(0, 0);
-        private PictureBox picCustomerTimer;
 
         private BufferedPanel pnlStartScreen;
         private BufferedPanel pnlSaveSelectBox;
@@ -43,7 +41,6 @@ namespace RitualFlowerShop_V5
         private Label lblShelfTitle;
 
         private Button btnToolShelf;
-        private Button btnToolLook;
         private Button btnToolSmell;
         private Button btnToolTouch;
         private Button btnToolListen;
@@ -97,16 +94,26 @@ namespace RitualFlowerShop_V5
 
             this.btnSkipPrep = new Button
             {
-                Text = "Mở cửa đón khách",
+                Text = "Hãy đọc thư trước",
                 Location = new Point(925, 3),
                 Size = new Size(185, 28),
                 BackColor = Color.FromArgb(65, 95, 70),
                 ForeColor = Color.White,
                 Font = GdiCache.Consolas9Bold,
                 FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                Enabled = false
             };
-            this.btnSkipPrep.Click += (s, e) => { if (currentPhase == DayPhase.PrepTime) StartCustomerPhase(); };
+            this.btnSkipPrep.Click += (s, e) =>
+            {
+                if (!hasOpenedDailyLetter)
+                {
+                    MessageBox.Show("Hãy mở cuộn thư trên bàn trước khi đón khách!", "Chưa Đọc Thư");
+                    return;
+                }
+                if (currentPhase == DayPhase.PrepTime)
+                    StartCustomerPhase();
+            };
 
             this.btnOpenSettings = new Button
             {
@@ -126,13 +133,12 @@ namespace RitualFlowerShop_V5
             this.pnlTopStatus.Paint += PnlTopStatus_Paint;
             this.Controls.Add(this.pnlTopStatus);
 
-            int toolX = 12, toolY = 48, toolSize = 68, toolGap = 8;
+            int toolX = 12, toolY = 48, toolSize = 68, toolGap = 12;
             this.btnToolShelf = CreateSideToolBtn("CÂY", new Point(toolX, toolY), toolSize, () => ToggleShelfOverlay());
-            this.btnToolLook = CreateSideToolBtn("XEM", new Point(toolX, toolY + (toolSize + toolGap) * 1), toolSize, () => PerformInspect("look"));
-            this.btnToolSmell = CreateSideToolBtn("NGỬI", new Point(toolX, toolY + (toolSize + toolGap) * 2), toolSize, () => PerformInspect("smell"));
-            this.btnToolTouch = CreateSideToolBtn("CHẠM", new Point(toolX, toolY + (toolSize + toolGap) * 3), toolSize, () => PerformInspect("touch"));
-            this.btnToolListen = CreateSideToolBtn("NGHE", new Point(toolX, toolY + (toolSize + toolGap) * 4), toolSize, () => PerformInspect("listen"));
-            this.Controls.AddRange(new Control[] { this.btnToolShelf, this.btnToolLook, this.btnToolSmell, this.btnToolTouch, this.btnToolListen });
+            this.btnToolSmell = CreateSideToolBtn("NGỬI", new Point(toolX, toolY + (toolSize + toolGap) * 1), toolSize, () => PerformInspect("smell"));
+            this.btnToolTouch = CreateSideToolBtn("CHẠM", new Point(toolX, toolY + (toolSize + toolGap) * 2), toolSize, () => PerformInspect("touch"));
+            this.btnToolListen = CreateSideToolBtn("NGHE", new Point(toolX, toolY + (toolSize + toolGap) * 3), toolSize, () => PerformInspect("listen"));
+            this.Controls.AddRange(new Control[] { this.btnToolShelf, this.btnToolSmell, this.btnToolTouch, this.btnToolListen });
 
             this.picWorkbench = new PictureBox
             {
@@ -237,7 +243,7 @@ namespace RitualFlowerShop_V5
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
             };
-            this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false;SoundManager.PlayShelf(); UpdateLiveDebugInfo(); };
+            this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false; UpdateLiveDebugInfo(); };
             this.pnlShelfOverlay.Controls.AddRange(new Control[] { this.lblShelfTitle, this.btnCloseShelf });
 
             for (int i = 0; i < 8; i++)
@@ -281,34 +287,17 @@ namespace RitualFlowerShop_V5
                 BorderStyle = BorderStyle.FixedSingle
             };
 
-            customerTimer.Radius = 46;
-            picCustomerTimer = new PictureBox
-            {
-                Location = new Point((554 - 46) / 2, 16),
-                Size = new Size(46, 46),
-                BackColor = Color.Transparent,
-                Visible = false
-            };
-            picCustomerTimer.Paint += customerTimer.OnPaint;
-            this.picCustomerWindow.Controls.Add(picCustomerTimer);
-
             this.picCustomerWindow.Paint += PicCustomerWindow_Paint;
             this.picCustomerWindow.MouseClick += PicCustomerWindow_MouseClick;
             this.picCustomerWindow.MouseMove += PicCustomerWindow_MouseMove;
 
             this.btnDoorLetter = new Button
             {
-                Text = "Thư dán ở cửa",
-                Location = new Point(16, 14),
-                Size = new Size(185, 34),
-                BackColor = Color.FromArgb(228, 212, 178),
-                ForeColor = Color.FromArgb(45, 28, 18),
-                Font = GdiCache.Consolas95Bold,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
+                Text = "",
+                Location = new Point((554 - 54) / 2, 232),
+                Size = new Size(54, 18),
+                Visible = false
             };
-            this.btnDoorLetter.FlatAppearance.BorderColor = Color.SaddleBrown;
-            this.btnDoorLetter.Click += BtnDoorLetter_Click;
             this.picCustomerWindow.Controls.Add(this.btnDoorLetter);
             this.Controls.Add(this.picCustomerWindow);
 
@@ -330,7 +319,7 @@ namespace RitualFlowerShop_V5
             this.btnBookPrev.Click += (s, e) => { if (bookSpread > 0) { SoundManager.PlayPageFlip(); bookSpread--; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
             this.btnBookToc.Click += (s, e) => { SoundManager.PlayPageFlip(); bookSpread = 0; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
             this.btnBookNext.Click += (s, e) => { if (bookSpread < 7) { SoundManager.PlayPageFlip(); bookSpread++; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
-            this.btnBookClose.Click += (s, e) => { isBookOpen = false; UpdateBookButtons(); picBookCanvas.Invalidate();SoundManager.PlayPageFlip(); UpdateLiveDebugInfo(); };
+            this.btnBookClose.Click += (s, e) => { isBookOpen = false; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
 
             this.picBookCanvas.Controls.AddRange(new Control[] { this.btnBookPrev, this.btnBookToc, this.btnBookClose, this.btnBookNext });
             this.Controls.Add(this.picBookCanvas);

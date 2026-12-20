@@ -1,31 +1,10 @@
 ﻿using System.Drawing;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
 {
     partial class Form1
     {
-        private static readonly Regex PlantColorRegex = new Regex(@"\b(trắng ngà|trắng bạc|trắng đục|vàng nhạt|vàng|xám tro|đỏ thẫm|đỏ tươi|đỏ cam|đỏ san hô|đỏ|xanh lam|trong suốt|cháy đen)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex PotColorRegex = new Regex(@"\b(đất nung đỏ|đất nung|sứ xám lạnh|sứ xám|đá đen thô|đá đen)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-        private string GetVisualInspectText(PlantDef plant, int effectiveEye)
-        {
-            if (effectiveEye <= 0)
-                return $"[XEM]: {plant.LookDesc}";
-
-            if (effectiveEye >= 3)
-                return "[MÙ HÌNH DÁNG]: Làn sương nhiễu đặc quánh che khuất hoàn toàn hình dáng lẫn màu sắc của cây! (Dùng Kính Lọc Quang Phổ)";
-
-            string text = PlantColorRegex.Replace(plant.LookDesc, "[xám mờ]");
-
-            if (effectiveEye == 1)
-                return $"[XEM - MẤT MÀU CÂY]: {text}";
-
-            text = PotColorRegex.Replace(text, "[chậu xám]");
-            return $"[XEM - MẤT MÀU CÂY & CHẬU]: {text}";
-        }
-
         private void PerformInspect(string sense)
         {
             if (currentPhase == DayPhase.MerchantEvening) return;
@@ -39,10 +18,6 @@ namespace RitualFlowerShop_V5
 
             switch (sense)
             {
-                case "look":
-                    int effectiveEye = GetEffectiveEyeLevel(true);
-                    currentInspectNote = GetVisualInspectText(plant, effectiveEye);
-                    break;
                 case "smell":
                     bool isNoseBlocked = debuffNoSmell && !tempSmellBoost;
                     currentInspectNote = isNoseBlocked
