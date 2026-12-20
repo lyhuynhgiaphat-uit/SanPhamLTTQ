@@ -9,10 +9,10 @@ namespace RitualFlowerShop_V5
         {
             if (currentPhase == DayPhase.MerchantEvening) return;
             isShelfOpen = !isShelfOpen;
+            SoundManager.PlayShelf();
             pnlShelfOverlay.Visible = isShelfOpen;
             if (isShelfOpen)
-            {
-                SoundManager.PlayShelf();
+            {         
                 RefreshShelfSlotTexts();
                 pnlShelfOverlay.BringToFront();
             }

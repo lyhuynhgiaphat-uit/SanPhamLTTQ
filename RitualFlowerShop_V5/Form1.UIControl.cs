@@ -243,7 +243,7 @@ namespace RitualFlowerShop_V5
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
             };
-            this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false; UpdateLiveDebugInfo(); };
+            this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false;SoundManager.PlayShelf(); UpdateLiveDebugInfo(); };
             this.pnlShelfOverlay.Controls.AddRange(new Control[] { this.lblShelfTitle, this.btnCloseShelf });
 
             for (int i = 0; i < 8; i++)
@@ -319,7 +319,7 @@ namespace RitualFlowerShop_V5
             this.btnBookPrev.Click += (s, e) => { if (bookSpread > 0) { SoundManager.PlayPageFlip(); bookSpread--; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
             this.btnBookToc.Click += (s, e) => { SoundManager.PlayPageFlip(); bookSpread = 0; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
             this.btnBookNext.Click += (s, e) => { if (bookSpread < 7) { SoundManager.PlayPageFlip(); bookSpread++; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
-            this.btnBookClose.Click += (s, e) => { isBookOpen = false; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
+            this.btnBookClose.Click += (s, e) => { isBookOpen = false; UpdateBookButtons(); SoundManager.PlayPageFlip(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
 
             this.picBookCanvas.Controls.AddRange(new Control[] { this.btnBookPrev, this.btnBookToc, this.btnBookClose, this.btnBookNext });
             this.Controls.Add(this.picBookCanvas);
