@@ -11,13 +11,13 @@ namespace RitualFlowerShop_V5
             if (currentPhase == DayPhase.MerchantEvening) return;
             isShelfOpen = !isShelfOpen;
             pnlShelfOverlay.Visible = isShelfOpen;
+            SoundManager.PlayShelf();
             if (isShelfOpen)
             {
-                SoundManager.PlayShelf();
                 RefreshShelfSlotTexts();
                 pnlShelfOverlay.BringToFront();
             }
-            UpdateLiveDebugInfo(force: true);
+                UpdateLiveDebugInfo(force: true);
         }
 
         private void OnShelfSlotClicked(int idx)
