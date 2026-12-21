@@ -32,6 +32,7 @@ namespace RitualFlowerShop_V5
         private GamePanel pnlMerchantShopOverlay;
         private GamePanel pnlShelfOverlay;
         private GamePanel pnlItemsBox;
+        private Overlay pnlDebuff;
 
         private TextBox txtLiveDebugConsole;
 
@@ -501,6 +502,17 @@ namespace RitualFlowerShop_V5
             this.Controls.Add(this.pnlSettingsOverlay);
 
             this.KeyDown += Form1_KeyDown;
+
+
+
+            this.pnlDebuff = new Overlay
+            {
+                Location = new Point(0, 0),
+                Size = ClientSize
+            };
+            this.pnlDebuff.Paint += DrawDebuffIcon;
+            this.Controls.Add(pnlDebuff);
+
             this.ResumeLayout(false);
         }
     }

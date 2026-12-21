@@ -127,6 +127,9 @@
     <Compile Include="GameModelClass\GamePanel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="GameModelClass\Overlay.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="GameModelClass\SavedLetters.cs" />
     <Compile Include="GameModelClass\SubItem.cs" />
     <Compile Include="GameModelClass\CustomerTimer.cs" />

@@ -10,6 +10,7 @@ namespace RitualFlowerShop_V5
     {
         private Rectangle rectMirrorBox = new Rectangle(14, 38, 116, 152);
         private Rectangle rectCoinBox = new Rectangle(142, 38, 154, 46);
+        string chosenSense;
 
         private int GetEffectiveEyeLevel(bool isOnWorkbench)
         {
@@ -49,10 +50,10 @@ namespace RitualFlowerShop_V5
                 return "Giác quan đã chạm ngưỡng suy kiệt tối đa.";
             }
 
-            string chosen = candidates[rng.Next(candidates.Count)];
+            chosenSense = candidates[rng.Next(candidates.Count)];
             string msg;
 
-            switch (chosen)
+            switch (chosenSense)
             {
                 case "eye":
                     eyeDebuffLevel = Math.Min(2, eyeDebuffLevel + 1);
@@ -87,7 +88,8 @@ namespace RitualFlowerShop_V5
             }
 
             SoundManager.PlayDebuff();
-            DebuffPopUp(2);
+            this.Invalidate();
+            DebuffPopUp(time_debufficon);
             InvalidateAllGameplayCanvases();
             return msg;
         }

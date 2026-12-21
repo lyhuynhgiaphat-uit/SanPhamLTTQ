@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RitualFlowerShop_V5;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -29,6 +30,7 @@ namespace RitualFlowerShop_V5
         private GameBox picCustomerWindow;
         private GameBox picBookCanvas;
         private GameBox picPlayerCard;
+
 
         private List<Button> shelfSlotButtons = new List<Button>();
         private List<GameButton> itemSlotButtons = new List<GameButton>();

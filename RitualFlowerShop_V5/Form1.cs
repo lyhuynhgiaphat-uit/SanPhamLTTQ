@@ -6,6 +6,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -51,6 +52,7 @@ namespace RitualFlowerShop_V5
         private bool debuffNoTouch = false;
         private bool debuffLangVisual = false;
         private bool dimColorPenalty = false;
+        private float time_debufficon = 2;
 
         private List<string> smellSoundDebuffOrder = new List<string>();
 
@@ -109,6 +111,7 @@ namespace RitualFlowerShop_V5
             }
         }
 
+        
         private void InvalidateAllGameplayCanvases()
         {
             picWorkbench.Invalidate();

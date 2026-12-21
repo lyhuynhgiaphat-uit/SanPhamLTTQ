@@ -26,7 +26,6 @@ namespace RitualFlowerShop_V5
             if (_saturation ==1)
             {
                 base.OnPaint(e);
-                Debug.WriteLine("normal");
                 return;
             }
            
@@ -35,7 +34,7 @@ namespace RitualFlowerShop_V5
                 _buffer?.Dispose();
                 _buffer = new Bitmap(Width, Height);
             }
-            Debug.WriteLine("saturation");
+
             using (var g = Graphics.FromImage(_buffer))
             {
                 g.Clear(BackColor);
