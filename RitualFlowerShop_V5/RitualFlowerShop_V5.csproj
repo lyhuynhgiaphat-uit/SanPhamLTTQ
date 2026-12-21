@@ -77,6 +77,15 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Form1.Debuffs.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GameModelClass\GameBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GameModelClass\GameButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="GameDatabase.cs" />
     <Compile Include="Form1.Book.cs">
       <SubType>Form</SubType>
@@ -109,7 +118,13 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Assets\GameDatabase%28Archived%29.cs" />
-    <Compile Include="GameModelClass\BufferedPanel.cs">
+    <Compile Include="GameModelClass\GameTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GameModelClass\GameLabel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GameModelClass\GamePanel.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="GameModelClass\SavedLetters.cs" />
@@ -120,6 +135,9 @@
     <Compile Include="GdiCache.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SaturationAdjustment.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="SaveManager.cs" />
     <Compile Include="SoundManager.cs" />
     <Compile Include="SpriteAssets.cs" />

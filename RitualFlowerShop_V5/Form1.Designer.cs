@@ -25,13 +25,13 @@ namespace RitualFlowerShop_V5
 
         private System.ComponentModel.IContainer components = null;
 
-        private PictureBox picWorkbench;
-        private PictureBox picCustomerWindow;
-        private PictureBox picBookCanvas;
-        private PictureBox picPlayerCard;
+        private GameBox picWorkbench;
+        private GameBox picCustomerWindow;
+        private GameBox picBookCanvas;
+        private GameBox picPlayerCard;
 
         private List<Button> shelfSlotButtons = new List<Button>();
-        private List<Button> itemSlotButtons = new List<Button>();
+        private List<GameButton> itemSlotButtons = new List<GameButton>();
 
         protected override void Dispose(bool disposing)
         {
@@ -47,9 +47,9 @@ namespace RitualFlowerShop_V5
             base.Dispose(disposing);
         }
 
-        private Button CreateSideToolBtn(string text, Point loc, int size, Action onClick)
+        private GameButton CreateSideToolBtn(string text, Point loc, int size, Action onClick)
         {
-            Button b = new Button
+            GameButton b = new GameButton
             {
                 Text = text,
                 Location = loc,

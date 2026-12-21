@@ -87,6 +87,7 @@ namespace RitualFlowerShop_V5
             }
 
             SoundManager.PlayDebuff();
+            DebuffPopUp(2);
             InvalidateAllGameplayCanvases();
             return msg;
         }

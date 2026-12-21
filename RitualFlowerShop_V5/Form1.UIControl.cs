@@ -18,45 +18,80 @@ namespace RitualFlowerShop_V5
 
         private ToolTip mainToolTip;
 
-        private BufferedPanel pnlStartScreen;
-        private BufferedPanel pnlSaveSelectBox;
-        private BufferedPanel pnlSettingsOverlay;
+        private GamePanel pnlStartScreen;
+        private GamePanel pnlSaveSelectBox;
+        private GamePanel pnlSettingsOverlay;
         private Button btnStartOpenSaves;
         private Button btnStartQuickContinue;
         private Button btnStartExit;
-        private Label lblAutoSaveBanner;
+        private GameLabel lblAutoSaveBanner;
 
-        private BufferedPanel pnlTopStatus;
-        private BufferedPanel pnlAdminPanel;
-        private BufferedPanel pnlLiveDebugPanel;
-        private BufferedPanel pnlMerchantShopOverlay;
-        private BufferedPanel pnlShelfOverlay;
-        private BufferedPanel pnlItemsBox;
+        private GamePanel pnlTopStatus;
+        private GamePanel pnlAdminPanel;
+        private GamePanel pnlLiveDebugPanel;
+        private GamePanel pnlMerchantShopOverlay;
+        private GamePanel pnlShelfOverlay;
+        private GamePanel pnlItemsBox;
 
         private TextBox txtLiveDebugConsole;
 
-        private TextBox txtNoteBox;
-        private Label lblNoteTag;
-        private Label lblItemHeader;
-        private Label lblShelfTitle;
+        private GameTextBox txtNoteBox;
+        private GameLabel lblNoteTag;
+        private GameLabel lblItemHeader;
+        private GameLabel lblShelfTitle;
 
-        private Button btnToolShelf;
-        private Button btnToolSmell;
-        private Button btnToolTouch;
-        private Button btnToolListen;
+        private GameButton btnToolShelf;
+        private GameButton btnToolSmell;
+        private GameButton btnToolTouch;
+        private GameButton btnToolListen;
 
-        private Button btnPackageAction;
+        private GameButton btnPackageAction;
         private Button btnSleepAction;
-        private Button btnSkipPrep;
-        private Button btnOpenSettings;
+        private GameButton btnSkipPrep;
+        private GameButton btnOpenSettings;
         private Button btnDoorLetter;
         private Button btnCloseShelf;
 
-        private Button btnBookPrev;
-        private Button btnBookToc;
-        private Button btnBookNext;
-        private Button btnBookClose;
+        private GameButton btnBookPrev;
+        private GameButton btnBookToc;
+        private GameButton btnBookNext;
+        private GameButton btnBookClose;
 
+        private void SetSaturation(float val)
+        {
+            picBookCanvas.Saturation = val;
+            picCustomerWindow.Saturation = val;
+            picPlayerCard.Saturation = val;
+            picWorkbench.Saturation = val;
+            pnlItemsBox.Saturation = val;
+            pnlTopStatus.Saturation = val;
+
+            btnOpenSettings.Saturation = val;
+            btnToolListen.Saturation = val;
+            btnToolShelf.Saturation = val;
+            btnToolSmell.Saturation = val;
+            btnToolTouch.Saturation = val;
+            btnSkipPrep.Saturation = val;
+            btnPackageAction.Saturation = val;
+
+            btnBookClose.Saturation = val;
+            btnBookNext.Saturation = val;
+            btnBookPrev.Saturation = val;
+            btnBookToc.Saturation = val;
+
+            lblItemHeader.Saturation = val;
+            lblNoteTag.Saturation = val;
+            lblShelfTitle.Saturation = val;
+            lblAutoSaveBanner.Saturation = val;
+
+            txtNoteBox.Saturation = val;
+
+            foreach(GameButton item in itemSlotButtons)
+            {
+                item.Saturation = val;
+            }
+
+        }
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
@@ -76,14 +111,14 @@ namespace RitualFlowerShop_V5
             this.BackColor = Color.FromArgb(18, 15, 18);
             this.KeyPreview = true;
 
-            this.pnlTopStatus = new BufferedPanel
+            this.pnlTopStatus = new GamePanel
             {
                 Location = new Point(10, 6),
                 Size = new Size(1244, 34),
                 BackColor = Color.FromArgb(26, 22, 26)
             };
 
-            this.lblAutoSaveBanner = new Label
+            this.lblAutoSaveBanner = new GameLabel
             {
                 Text = "[Auto-Save V5 Sẵn Sàng]",
                 Location = new Point(12, 9),
@@ -92,7 +127,7 @@ namespace RitualFlowerShop_V5
                 Font = GdiCache.Consolas85Italic
             };
 
-            this.btnSkipPrep = new Button
+            this.btnSkipPrep = new GameButton
             {
                 Text = "Hãy đọc thư trước",
                 Location = new Point(925, 3),
@@ -115,7 +150,7 @@ namespace RitualFlowerShop_V5
                     StartCustomerPhase();
             };
 
-            this.btnOpenSettings = new Button
+            this.btnOpenSettings = new GameButton
             {
                 Text = "CÀI ĐẶT",
                 Location = new Point(1120, 3),
@@ -140,7 +175,7 @@ namespace RitualFlowerShop_V5
             this.btnToolListen = CreateSideToolBtn("NGHE", new Point(toolX, toolY + (toolSize + toolGap) * 3), toolSize, () => PerformInspect("listen"));
             this.Controls.AddRange(new Control[] { this.btnToolShelf, this.btnToolSmell, this.btnToolTouch, this.btnToolListen });
 
-            this.picWorkbench = new PictureBox
+            this.picWorkbench = new GameBox
             {
                 Location = new Point(88, 48),
                 Size = new Size(600, 370),
@@ -149,7 +184,7 @@ namespace RitualFlowerShop_V5
             };
             this.picWorkbench.Paint += PicWorkbench_Paint;
 
-            this.lblNoteTag = new Label
+            this.lblNoteTag = new GameLabel
             {
                 Text = "GHI CHÚ CHẬU:",
                 Location = new Point(458, 145),
@@ -159,7 +194,7 @@ namespace RitualFlowerShop_V5
                 Font = GdiCache.Consolas85Bold
             };
 
-            this.txtNoteBox = new TextBox
+            this.txtNoteBox = new GameTextBox
             {
                 Location = new Point(458, 165),
                 Size = new Size(128, 85),
@@ -179,7 +214,7 @@ namespace RitualFlowerShop_V5
                 }
             };
 
-            this.btnPackageAction = new Button
+            this.btnPackageAction = new GameButton
             {
                 Text = "ĐÓNG\nGÓI",
                 Location = new Point(458, 262),
@@ -216,7 +251,7 @@ namespace RitualFlowerShop_V5
             this.picWorkbench.Controls.AddRange(new Control[] { this.lblNoteTag, this.txtNoteBox, this.btnPackageAction, this.btnSleepAction });
             this.Controls.Add(this.picWorkbench);
 
-            this.pnlShelfOverlay = new BufferedPanel
+            this.pnlShelfOverlay = new GamePanel
             {
                 Location = new Point(98, 58),
                 Size = new Size(580, 350),
@@ -225,7 +260,7 @@ namespace RitualFlowerShop_V5
                 Visible = false
             };
 
-            this.lblShelfTitle = new Label
+            this.lblShelfTitle = new GameLabel
             {
                 Text = "TỦ KÍNH CHỨA HOA (Chọn chậu đặt lên bàn)",
                 Location = new Point(14, 10),
@@ -269,7 +304,7 @@ namespace RitualFlowerShop_V5
             }
             this.Controls.Add(this.pnlShelfOverlay);
 
-            this.pnlMerchantShopOverlay = new BufferedPanel
+            this.pnlMerchantShopOverlay = new GamePanel
             {
                 Location = new Point(88, 48),
                 Size = new Size(600, 370),
@@ -279,7 +314,7 @@ namespace RitualFlowerShop_V5
             };
             this.Controls.Add(this.pnlMerchantShopOverlay);
 
-            this.picCustomerWindow = new PictureBox
+            this.picCustomerWindow = new GameBox
             {
                 Location = new Point(700, 48),
                 Size = new Size(554, 370),
@@ -301,7 +336,7 @@ namespace RitualFlowerShop_V5
             this.picCustomerWindow.Controls.Add(this.btnDoorLetter);
             this.Controls.Add(this.picCustomerWindow);
 
-            this.picBookCanvas = new PictureBox
+            this.picBookCanvas = new GameBox
             {
                 Location = new Point(12, 430),
                 Size = new Size(676, 285),
@@ -311,10 +346,10 @@ namespace RitualFlowerShop_V5
             this.picBookCanvas.Paint += PicBookCanvas_Paint;
             this.picBookCanvas.MouseClick += PicBookCanvas_MouseClick;
 
-            this.btnBookPrev = new Button { Text = "< Lật trước", Location = new Point(16, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
-            this.btnBookToc = new Button { Text = "Mục Lục", Location = new Point(220, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(85, 62, 42), ForeColor = Color.Gold, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
-            this.btnBookClose = new Button { Text = "Gấp sách", Location = new Point(345, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(95, 45, 40), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
-            this.btnBookNext = new Button { Text = "Lật sau >", Location = new Point(555, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookPrev = new GameButton { Text = "< Lật trước", Location = new Point(16, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookToc = new GameButton { Text = "Mục Lục", Location = new Point(220, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(85, 62, 42), ForeColor = Color.Gold, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookClose = new GameButton { Text = "Gấp sách", Location = new Point(345, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(95, 45, 40), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookNext = new GameButton { Text = "Lật sau >", Location = new Point(555, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
 
             this.btnBookPrev.Click += (s, e) => { if (bookSpread > 0) { SoundManager.PlayPageFlip(); bookSpread--; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
             this.btnBookToc.Click += (s, e) => { SoundManager.PlayPageFlip(); bookSpread = 0; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
@@ -324,7 +359,7 @@ namespace RitualFlowerShop_V5
             this.picBookCanvas.Controls.AddRange(new Control[] { this.btnBookPrev, this.btnBookToc, this.btnBookClose, this.btnBookNext });
             this.Controls.Add(this.picBookCanvas);
 
-            this.picPlayerCard = new PictureBox
+            this.picPlayerCard = new GameBox
             {
                 Location = new Point(700, 430),
                 Size = new Size(310, 285),
@@ -335,20 +370,20 @@ namespace RitualFlowerShop_V5
             this.picPlayerCard.MouseMove += PicPlayerCard_MouseMove;
             this.Controls.Add(this.picPlayerCard);
 
-            this.pnlItemsBox = new BufferedPanel
+            this.pnlItemsBox = new GamePanel
             {
                 Location = new Point(1022, 430),
                 Size = new Size(232, 285),
                 BackColor = Color.FromArgb(28, 24, 30),
                 BorderStyle = BorderStyle.FixedSingle
             };
-            this.lblItemHeader = new Label { Text = "VẬT PHẨM HỖ TRỢ", Location = new Point(12, 6), AutoSize = true, ForeColor = Color.FromArgb(212, 163, 89), Font = GdiCache.Consolas95Bold };
+            this.lblItemHeader = new GameLabel { Text = "VẬT PHẨM HỖ TRỢ", Location = new Point(12, 6), AutoSize = true, ForeColor = Color.FromArgb(212, 163, 89), Font = GdiCache.Consolas95Bold };
             this.pnlItemsBox.Controls.Add(this.lblItemHeader);
 
             for (int i = 0; i < 6; i++)
             {
                 int idx = i;
-                Button btnIt = new Button
+                GameButton btnIt = new GameButton
                 {
                     Location = new Point(10, 28 + i * 41),
                     Size = new Size(210, 37),
@@ -367,8 +402,8 @@ namespace RitualFlowerShop_V5
             }
             this.Controls.Add(this.pnlItemsBox);
 
-            this.pnlAdminPanel = new BufferedPanel { Size = new Size(340, 270), Location = new Point(470, 50), BackColor = Color.FromArgb(20, 20, 28), BorderStyle = BorderStyle.FixedSingle, Visible = false };
-            this.pnlLiveDebugPanel = new BufferedPanel { Size = new Size(495, 535), Location = new Point(760, 46), BackColor = Color.FromArgb(14, 20, 18), BorderStyle = BorderStyle.FixedSingle, Visible = false };
+            this.pnlAdminPanel = new GamePanel { Size = new Size(340, 270), Location = new Point(470, 50), BackColor = Color.FromArgb(20, 20, 28), BorderStyle = BorderStyle.FixedSingle, Visible = false };
+            this.pnlLiveDebugPanel = new GamePanel { Size = new Size(495, 535), Location = new Point(760, 46), BackColor = Color.FromArgb(14, 20, 18), BorderStyle = BorderStyle.FixedSingle, Visible = false };
             this.txtLiveDebugConsole = new TextBox
             {
                 Location = new Point(10, 32),
@@ -389,7 +424,7 @@ namespace RitualFlowerShop_V5
             this.Controls.Add(this.pnlAdminPanel);
             this.Controls.Add(this.pnlLiveDebugPanel);
 
-            this.pnlStartScreen = new BufferedPanel
+            this.pnlStartScreen = new GamePanel
             {
                 Location = new Point(0, 0),
                 Size = new Size(1280, 765),
@@ -443,7 +478,7 @@ namespace RitualFlowerShop_V5
             this.btnStartExit.FlatAppearance.BorderColor = Color.IndianRed;
             this.btnStartExit.Click += (s, e) => Application.Exit();
 
-            this.pnlSaveSelectBox = new BufferedPanel
+            this.pnlSaveSelectBox = new GamePanel
             {
                 Location = new Point(340, 225),
                 Size = new Size(580, 385),
@@ -455,7 +490,7 @@ namespace RitualFlowerShop_V5
             this.pnlStartScreen.Controls.AddRange(new Control[] { this.btnStartOpenSaves, this.btnStartQuickContinue, this.btnStartExit, this.pnlSaveSelectBox });
             this.Controls.Add(this.pnlStartScreen);
 
-            this.pnlSettingsOverlay = new BufferedPanel
+            this.pnlSettingsOverlay = new GamePanel
             {
                 Location = new Point(450, 145),
                 Size = new Size(380, 410),
@@ -466,7 +501,6 @@ namespace RitualFlowerShop_V5
             this.Controls.Add(this.pnlSettingsOverlay);
 
             this.KeyDown += Form1_KeyDown;
-
             this.ResumeLayout(false);
         }
     }
