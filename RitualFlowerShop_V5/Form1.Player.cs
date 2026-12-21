@@ -134,31 +134,46 @@ namespace RitualFlowerShop_V5
 
             using (SolidBrush mirrorBg = new SolidBrush(Color.FromArgb(42, 48, 56)))
                 g.FillRectangle(mirrorBg, rectMirrorBox);
-            g.DrawRectangle(GdiCache.MirrorFramePen, rectMirrorBox);
-
-            int mcx = rectMirrorBox.X + rectMirrorBox.Width / 2;
-            int mcy = rectMirrorBox.Y + 72;
 
             int erosionScore = eyeDebuffLevel + (debuffNoSmell ? 1 : 0) + (debuffNoSound ? 1 : 0) + (debuffNoTouch ? 1 : 0) + (debuffLangVisual ? 1 : 0);
-            int skinAlpha = Math.Max(65, 255 - erosionScore * 28);
+            int witchPhase = Math.Max(1, Math.Min(4, 1 + erosionScore / 2));
 
-            using (SolidBrush bodyB = new SolidBrush(Color.FromArgb(skinAlpha, 68, 76, 88)))
-                g.FillPie(bodyB, mcx - 42, mcy + 24, 84, 70, 180, 180);
+            Rectangle mirrorInner = new Rectangle(
+                rectMirrorBox.X + 2,
+                rectMirrorBox.Y + 2,
+                rectMirrorBox.Width - 4,
+                rectMirrorBox.Height - 4);
 
-            using (SolidBrush faceB = new SolidBrush(Color.FromArgb(skinAlpha, 214, 190, 166)))
-                g.FillEllipse(faceB, mcx - 22, mcy - 22, 44, 50);
-
-            if (eyeDebuffLevel >= 2)
+            if (GameDatabase.TryGetWitchPhase(witchPhase, out Image witchImg))
             {
-                g.DrawLine(Pens.DarkRed, mcx - 12, mcy - 2, mcx - 4, mcy - 2);
-                g.DrawLine(Pens.DarkRed, mcx + 4, mcy - 2, mcx + 12, mcy - 2);
+                GameDatabase.DrawPixelImage(g, witchImg, mirrorInner);
             }
             else
             {
-                Brush eyeB = eyeDebuffLevel > 0 ? Brushes.LightGray : Brushes.Black;
-                g.FillEllipse(eyeB, mcx - 10, mcy - 5, 5, 5);
-                g.FillEllipse(eyeB, mcx + 5, mcy - 5, 5, 5);
+                int mcx = rectMirrorBox.X + rectMirrorBox.Width / 2;
+                int mcy = rectMirrorBox.Y + 72;
+                int skinAlpha = Math.Max(65, 255 - erosionScore * 28);
+
+                using (SolidBrush bodyB = new SolidBrush(Color.FromArgb(skinAlpha, 68, 76, 88)))
+                    g.FillPie(bodyB, mcx - 42, mcy + 24, 84, 70, 180, 180);
+
+                using (SolidBrush faceB = new SolidBrush(Color.FromArgb(skinAlpha, 214, 190, 166)))
+                    g.FillEllipse(faceB, mcx - 22, mcy - 22, 44, 50);
+
+                if (eyeDebuffLevel >= 2)
+                {
+                    g.DrawLine(Pens.DarkRed, mcx - 12, mcy - 2, mcx - 4, mcy - 2);
+                    g.DrawLine(Pens.DarkRed, mcx + 4, mcy - 2, mcx + 12, mcy - 2);
+                }
+                else
+                {
+                    Brush eyeB = eyeDebuffLevel > 0 ? Brushes.LightGray : Brushes.Black;
+                    g.FillEllipse(eyeB, mcx - 10, mcy - 5, 5, 5);
+                    g.FillEllipse(eyeB, mcx + 5, mcy - 5, 5, 5);
+                }
             }
+
+            g.DrawRectangle(GdiCache.MirrorFramePen, rectMirrorBox);
 
             if (erosionScore >= 3)
             {

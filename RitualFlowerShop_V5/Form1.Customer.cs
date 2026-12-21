@@ -8,13 +8,11 @@ namespace RitualFlowerShop_V5
 {
     partial class Form1
     {
-        private Rectangle rectCustomerHoverZone = new Rectangle(175, 85, 200, 155);
+        private Rectangle rectCustomerHoverZone = new Rectangle(175, 110, 200, 175);
         private Rectangle rectScrollLetter = new Rectangle((554 - 54) / 2, 232, 54, 18);
         private bool isHoveringCustomer = false;
         private bool isHoveringScrollLetter = false;
         private bool day3GiftOpened = false;
-
-        // Trạng thái hiển thị thông báo trực tiếp trong ô thoại khách (thay MessageBox)
         private bool isShowingCustomerInspect = false;
         private bool isWaitingClickToAdvance = false;
         private bool isGameOverMistakesPending = false;
@@ -236,7 +234,19 @@ namespace RitualFlowerShop_V5
             {
                 var c = DailyCustomers[customerIndex];
                 Color coat = dimColorPenalty ? Color.FromArgb(75, 75, 78) : c.CoatColor;
-                DrawCharacterSilhouette(g, w / 2, 166, coat, false);
+
+                string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
+                if (SpriteAssets.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
+                {
+                    int size = 148;
+                    Rectangle dest = new Rectangle(w / 2 - size / 2, counterTopY - size + 10, size, size);
+                    SpriteAssets.DrawPixelImage(g, custImg, dest);
+                }
+                else
+                {
+                    DrawCharacterSilhouette(g, w / 2, 166, coat, false);
+                }
+
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
                 if (currentPhase == DayPhase.CustomerWaiting && !isWaitingClickToAdvance)

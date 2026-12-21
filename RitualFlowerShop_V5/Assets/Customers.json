@@ -1,0 +1,42 @@
+[
+  {
+    "Id": "Boy2",
+    "Name": "Cậu bé vùng sương",
+    "Sprite": "sprt_Boy2.png"
+  },
+  {
+    "Id": "Elder2",
+    "Name": "Lão khách biên giới",
+    "Sprite": "sprt_Elder2.png"
+  },
+  {
+    "Id": "Girl2",
+    "Name": "Bé gái áo mỏng",
+    "Sprite": "sprt_Girl2.png"
+  },
+  {
+    "Id": "Granny2",
+    "Name": "Bà lão đeo tràng hạt",
+    "Sprite": "sprt_Granny2.png"
+  },
+  {
+    "Id": "HoodedGuest2",
+    "Name": "Khách trùm khăn",
+    "Sprite": "sprt_HoodedGuest2.png"
+  },
+  {
+    "Id": "HoodedLady2",
+    "Name": "Thiếu phụ áo choàng",
+    "Sprite": "sprt_HoodedLady2.png"
+  },
+  {
+    "Id": "MaskedStranger2",
+    "Name": "Kẻ mang mặt nạ",
+    "Sprite": "sprt_MaskedStranger2.png"
+  },
+  {
+    "Id": "VillageGirl2",
+    "Name": "Thôn nữ hái củi",
+    "Sprite": "sprt_VillageGirl2.png"
+  }
+]

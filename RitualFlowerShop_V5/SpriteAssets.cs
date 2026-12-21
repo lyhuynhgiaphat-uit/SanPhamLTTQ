@@ -1,19 +1,32 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Text.Json;
 
 namespace RitualFlowerShop_V5
 {
     public static class SpriteAssets
     {
-        private static readonly Dictionary<string, Image> PlantCache = new Dictionary<string, Image>();
+        private static readonly Dictionary<string, Image> PlantCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<int, Image> WitchCache = new Dictionary<int, Image>();
+        private static readonly Dictionary<string, Image> CustomerCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, string> CustomerSpriteMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly List<string> CustomerOrder = new List<string>();
         private static bool initialized = false;
+
+        private static readonly Dictionary<string, string> VietnameseNameToId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Bà Lão Bán Bánh", "Granny" },
+            { "Anh Thợ Rèn", "Elder" },
+            { "Người Phụ Nữ Áo Mưa", "HoodedLady" },
+            { "Người Gác Đèn Biển", "HoodedGuest" },
+            { "Cô Bé Đưa Thư", "Girl" },
+            { "Ông Lão Chèo Đò", "Elder" },
+            { "Kẻ Lữ Hành Che Mặt", "MaskedStranger" },
+            { "Người Thợ Đồng Hồ", "Boy" }
+        };
 
         public static void EnsureLoaded()
         {
@@ -33,18 +46,101 @@ namespace RitualFlowerShop_V5
                 string id = plantIds[i];
                 string path = Path.Combine(baseDir, "Assets", "Plants", $"sprt_{id}.png");
                 if (File.Exists(path))
-                {
                     PlantCache[id] = Image.FromFile(path);
+            }
+
+            string witchDir = Path.Combine(baseDir, "Assets", "Witch");
+            for (int phase = 1; phase <= 4; phase++)
+            {
+                string path = Path.Combine(witchDir, $"sprt_Phase{phase}.png");
+                if (!File.Exists(path))
+                    path = Path.Combine(witchDir, $"sprt_phase{phase}.png");
+                if (!File.Exists(path))
+                    path = Path.Combine(witchDir, $"witch_phase{phase}.png");
+
+                if (File.Exists(path))
+                    WitchCache[phase] = Image.FromFile(path);
+            }
+
+            string customersDir = Path.Combine(baseDir, "Assets", "Customers");
+            string customersJson = Path.Combine(baseDir, "Assets", "Customers.json");
+            CustomerSpriteMap.Clear();
+            CustomerOrder.Clear();
+
+            if (File.Exists(customersJson) && Directory.Exists(customersDir))
+            {
+                try
+                {
+                    string json = File.ReadAllText(customersJson);
+                    var items = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(
+                        json,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                    if (items != null)
+                    {
+                        for (int i = 0; i < items.Count; i++)
+                        {
+                            var item = items[i];
+                            if (item == null) continue;
+
+                            item.TryGetValue("Id", out string id);
+                            item.TryGetValue("Name", out string name);
+                            item.TryGetValue("Sprite", out string spriteFile);
+
+                            if (string.IsNullOrWhiteSpace(id)) continue;
+                            if (string.IsNullOrWhiteSpace(spriteFile)) spriteFile = $"sprt_{id}.png";
+
+                            string rel = spriteFile.Replace('\\', '/').TrimStart('/');
+                            if (rel.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+                                rel = rel.Substring("Assets/".Length);
+                            if (rel.StartsWith("Customers/", StringComparison.OrdinalIgnoreCase))
+                                rel = rel.Substring("Customers/".Length);
+
+                            string path = Path.Combine(customersDir, rel);
+                            if (!File.Exists(path)) continue;
+
+                            if (!CustomerCache.ContainsKey(id))
+                                CustomerCache[id] = Image.FromFile(path);
+
+                            CustomerSpriteMap[id] = id;
+                            if (!string.IsNullOrWhiteSpace(name))
+                                CustomerSpriteMap[name] = id;
+
+                            if (!CustomerOrder.Contains(id))
+                                CustomerOrder.Add(id);
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            if (Directory.Exists(customersDir))
+            {
+                foreach (string file in Directory.GetFiles(customersDir, "*.png"))
+                {
+                    string nameNoExt = Path.GetFileNameWithoutExtension(file);
+                    string id = nameNoExt.StartsWith("sprt_", StringComparison.OrdinalIgnoreCase)
+                        ? nameNoExt.Substring(5)
+                        : nameNoExt;
+
+                    if (!CustomerCache.ContainsKey(id))
+                        CustomerCache[id] = Image.FromFile(file);
+
+                    if (!CustomerCache.ContainsKey(nameNoExt))
+                        CustomerCache[nameNoExt] = CustomerCache[id];
+
+                    if (!CustomerSpriteMap.ContainsKey(id))
+                        CustomerSpriteMap[id] = id;
+
+                    if (!CustomerOrder.Contains(id))
+                        CustomerOrder.Add(id);
                 }
             }
 
-            for (int phase = 1; phase <= 4; phase++)
+            foreach (var kv in VietnameseNameToId)
             {
-                string path = Path.Combine(baseDir, "Assets", "Witch", $"witch_phase{phase}.png");
-                if (File.Exists(path))
-                {
-                    WitchCache[phase] = Image.FromFile(path);
-                }
+                if (CustomerCache.ContainsKey(kv.Value) && !CustomerSpriteMap.ContainsKey(kv.Key))
+                    CustomerSpriteMap[kv.Key] = kv.Value;
             }
         }
 
@@ -52,9 +148,7 @@ namespace RitualFlowerShop_V5
         {
             EnsureLoaded();
             if (!string.IsNullOrEmpty(id) && PlantCache.TryGetValue(id, out img))
-            {
                 return img != null;
-            }
             img = null;
             return false;
         }
@@ -63,10 +157,39 @@ namespace RitualFlowerShop_V5
         {
             EnsureLoaded();
             if (WitchCache.TryGetValue(phase, out img))
-            {
                 return img != null;
-            }
             img = null;
+            return false;
+        }
+
+        public static bool TryGetCustomerSprite(string idOrName, int fallbackIndex, out Image img)
+        {
+            EnsureLoaded();
+            img = null;
+
+            if (!string.IsNullOrWhiteSpace(idOrName))
+            {
+                string key = idOrName.Trim();
+                if (CustomerCache.TryGetValue(key, out img) && img != null)
+                    return true;
+
+                if (CustomerSpriteMap.TryGetValue(key, out string mappedId) &&
+                    CustomerCache.TryGetValue(mappedId, out img) && img != null)
+                    return true;
+
+                if (VietnameseNameToId.TryGetValue(key, out string vnMappedId) &&
+                    CustomerCache.TryGetValue(vnMappedId, out img) && img != null)
+                    return true;
+            }
+
+            if (CustomerOrder.Count > 0)
+            {
+                int idx = Math.Abs(fallbackIndex) % CustomerOrder.Count;
+                string fallbackId = CustomerOrder[idx];
+                if (CustomerCache.TryGetValue(fallbackId, out img) && img != null)
+                    return true;
+            }
+
             return false;
         }
 
@@ -90,17 +213,19 @@ namespace RitualFlowerShop_V5
 
         public static void DisposeAll()
         {
-            foreach (var pair in PlantCache)
-            {
-                pair.Value?.Dispose();
-            }
-            PlantCache.Clear();
+            var unique = new HashSet<Image>();
+            foreach (var pair in PlantCache) if (pair.Value != null) unique.Add(pair.Value);
+            foreach (var pair in WitchCache) if (pair.Value != null) unique.Add(pair.Value);
+            foreach (var pair in CustomerCache) if (pair.Value != null) unique.Add(pair.Value);
 
-            foreach (var pair in WitchCache)
-            {
-                pair.Value?.Dispose();
-            }
+            foreach (var img in unique)
+                img.Dispose();
+
+            PlantCache.Clear();
             WitchCache.Clear();
+            CustomerCache.Clear();
+            CustomerSpriteMap.Clear();
+            CustomerOrder.Clear();
             initialized = false;
         }
     }
