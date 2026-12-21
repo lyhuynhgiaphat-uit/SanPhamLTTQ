@@ -13,6 +13,7 @@ namespace RitualFlowerShop_V5
         private static readonly string assetfolder = Path.Combine(AppContext.BaseDirectory, "Assets");
         private static readonly Dictionary<string, Image> PlantSpriteCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<int, Image> WitchPhaseCache = new Dictionary<int, Image>();
+        private static readonly Dictionary<string, Image> CustomerSpriteCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static bool spritesLoaded = false;
 
         public class ColorArrayConverter : JsonConverter<Color>
@@ -69,9 +70,82 @@ namespace RitualFlowerShop_V5
             string witchDir = Path.Combine(assetfolder, "Witch");
             for (int phase = 1; phase <= 4; phase++)
             {
-                string path = Path.Combine(witchDir, $"witch_phase{phase}.png");
-                if (File.Exists(path))
-                    WitchPhaseCache[phase] = LoadImageUnlocked(path, 512);
+                string[] candidates =
+                {
+                    Path.Combine(witchDir, $"witch_phase{phase}.png"),
+                    Path.Combine(witchDir, $"sprt_Phase{phase}.png"),
+                    Path.Combine(witchDir, $"sprt_phase{phase}.png")
+                };
+
+                foreach (string path in candidates)
+                {
+                    if (File.Exists(path))
+                    {
+                        WitchPhaseCache[phase] = LoadImageUnlocked(path, 512);
+                        break;
+                    }
+                }
+            }
+
+            string customersDir = Path.Combine(assetfolder, "Customers");
+            string customersJson = Path.Combine(assetfolder, "Customers.json");
+            if (File.Exists(customersJson))
+            {
+                string json = File.ReadAllText(customersJson);
+                try
+                {
+                    var map = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+                    if (map != null)
+                    {
+                        foreach (var kv in map)
+                        {
+                            string fullPath = Path.IsPathRooted(kv.Value)
+                                ? kv.Value
+                                : Path.Combine(assetfolder, kv.Value.Replace('/', Path.DirectorySeparatorChar));
+                            if (File.Exists(fullPath))
+                                CustomerSpriteCache[kv.Key] = LoadImageUnlocked(fullPath, 384);
+                        }
+                    }
+                }
+                catch
+                {
+                    try
+                    {
+                        var items = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(
+                            json,
+                            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                        if (items != null)
+                        {
+                            foreach (var item in items)
+                            {
+                                if (item == null) continue;
+                                item.TryGetValue("Id", out string id);
+                                item.TryGetValue("Name", out string name);
+                                item.TryGetValue("Sprite", out string spriteFile);
+                                if (string.IsNullOrWhiteSpace(id) && string.IsNullOrWhiteSpace(spriteFile)) continue;
+                                if (string.IsNullOrWhiteSpace(spriteFile)) spriteFile = $"sprt_{id}.png";
+
+                                string fullPath = Path.Combine(customersDir, spriteFile);
+                                if (!File.Exists(fullPath)) continue;
+
+                                Image img = LoadImageUnlocked(fullPath, 384);
+                                if (!string.IsNullOrWhiteSpace(id)) CustomerSpriteCache[id] = img;
+                                if (!string.IsNullOrWhiteSpace(name)) CustomerSpriteCache[name] = img;
+                            }
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            if (Directory.Exists(customersDir))
+            {
+                foreach (string file in Directory.GetFiles(customersDir, "*.png"))
+                {
+                    string key = Path.GetFileNameWithoutExtension(file);
+                    if (!CustomerSpriteCache.ContainsKey(key))
+                        CustomerSpriteCache[key] = LoadImageUnlocked(file, 384);
+                }
             }
         }
 
@@ -121,6 +195,21 @@ namespace RitualFlowerShop_V5
             return false;
         }
 
+        public static bool TryGetCustomerSprite(string key, int fallbackIndex, out Image img)
+        {
+            EnsureSpritesLoaded();
+            img = null;
+
+            if (!string.IsNullOrWhiteSpace(key) && CustomerSpriteCache.TryGetValue(key.Trim(), out img) && img != null)
+                return true;
+
+            string fallbackKey = $"Customer_{fallbackIndex + 1}";
+            if (CustomerSpriteCache.TryGetValue(fallbackKey, out img) && img != null)
+                return true;
+
+            return false;
+        }
+
         public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect)
         {
             if (img == null) return;
@@ -141,13 +230,17 @@ namespace RitualFlowerShop_V5
 
         public static void DisposeSprites()
         {
-            foreach (var img in new HashSet<Image>(PlantSpriteCache.Values))
-                img?.Dispose();
-            PlantSpriteCache.Clear();
+            var uniqueImages = new HashSet<Image>();
+            foreach (var img in PlantSpriteCache.Values) if (img != null) uniqueImages.Add(img);
+            foreach (var img in WitchPhaseCache.Values) if (img != null) uniqueImages.Add(img);
+            foreach (var img in CustomerSpriteCache.Values) if (img != null) uniqueImages.Add(img);
 
-            foreach (var pair in WitchPhaseCache)
-                pair.Value?.Dispose();
+            foreach (var img in uniqueImages)
+                img.Dispose();
+
+            PlantSpriteCache.Clear();
             WitchPhaseCache.Clear();
+            CustomerSpriteCache.Clear();
             spritesLoaded = false;
         }
 
@@ -233,6 +326,7 @@ namespace RitualFlowerShop_V5
 
             return new CustomerDef
             {
+                Id = name,
                 Name = name,
                 RequiredPlantId = plantId,
                 HintPurpose = targetPlant != null ? targetPlant.Purpose : "",
