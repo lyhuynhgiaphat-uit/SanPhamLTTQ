@@ -74,6 +74,7 @@ namespace RitualFlowerShop_V5
         public Form1()
         {
             InitializeComponent();
+            this.InitEndingOverlay();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
 
@@ -111,7 +112,6 @@ namespace RitualFlowerShop_V5
             }
         }
 
-        
         private void InvalidateAllGameplayCanvases()
         {
             picWorkbench.Invalidate();
@@ -402,47 +402,9 @@ namespace RitualFlowerShop_V5
                 uiMainTimer.Stop();
                 currentDay = MAX_DEMO_DAYS;
 
-                int erosionScore = eyeDebuffLevel + (debuffNoSmell ? 1 : 0) + (debuffNoSound ? 1 : 0) + (debuffNoTouch ? 1 : 0) + (debuffLangVisual ? 1 : 0);
-                double successRate = totalCustomersEncountered > 0 ? (double)totalCustomersServed / totalCustomersEncountered : 1.0;
-
-                string endingTitle;
-                string endingStory;
-
-                if (erosionScore >= 4)
-                {
-                    endingTitle = "KẾT CỤC 2: CÁI BÓNG SAU QUẦY GỖ (BAD ENDING)";
-                    endingStory =
-                        "Bình minh ngày thứ tư ló rạng, nhưng ánh sáng không còn chạm tới đôi mắt mờ đục của bạn. Giác quan bị màn sương biên giới bào mòn gần như trọn vẹn.\n\n" +
-                        "Người chủ tiệm cũ đẩy cửa bước vào, ánh mắt lướt qua quầy gỗ mà không hề nhận ra bạn. Bạn đã hòa làm một với làn sương lạnh lẽo, lặng lẽ đứng sau khung cửa kính chờ đợi vị khách đầu tiên của đêm tiếp theo...";
-                }
-                else if (successRate >= 0.85 && erosionScore < 2)
-                {
-                    endingTitle = "KẾT CỤC 1: NGƯỜI KẾ TỤC TỈNH TÁO (GOOD ENDING)";
-                    endingStory =
-                        "Sương đêm tan dần nhường chỗ cho nắng sớm ngày thứ tư. Tiếng chuông cửa khẽ rung lên — người chủ tiệm cũ trở về, ánh mắt dừng lại thật lâu trên gương mặt vẹn nguyên và tỉnh táo của bạn.\n\n" +
-                        "\"Ba đêm sương biên giới không lấy đi được ký ức hay nhân dạng của cậu. Cậu xứng đáng trở thành người kế tục thực sự.\"\n" +
-                        "Ông đặt lên quầy chiếc chìa khóa đồng dẫn vào căn phòng bí mật phía sau tiệm...";
-                }
-                else
-                {
-                    endingTitle = "KẾT CỤC 3: NGƯỜI TRÔNG TIỆM SỐNG SÓT (NORMAL ENDING)";
-                    endingStory =
-                        "Ba đêm thử việc cuối cùng cũng khép lại khi tiếng gà gáy vang lên ngoài bìa rừng. Dù màn sương đã kịp lấy đi một vài mảnh ký ức và giác quan, bạn vẫn giữ được nhân dạng của chính mình cho tới lúc chủ tiệm quay về.\n\n" +
-                        "\"Cậu đã làm tốt lắm, cậu trẻ. Nghỉ ngơi đi, đêm nay tiệm sẽ đóng cửa để xua tan sương độc...\"";
-                }
-
                 AutoSaveGame($"[Hoàn thành V5 - Slot #{activeSaveSlot}]");
-
-                MessageBox.Show(
-                    $"{endingStory}\n\n" +
-                    $"=== TỔNG KẾT 3 ĐÊM THỬ VIỆC ===\n" +
-                    $"• Ô Lưu Trữ: V5 Slot #{activeSaveSlot}\n" +
-                    $"• Tỷ lệ phục vụ đúng: {totalCustomersServed}/{totalCustomersEncountered} khách ({successRate * 100:F0}%)\n" +
-                    $"• Mức xói mòn giác quan cuối cùng: {erosionScore}/6 nấc\n" +
-                    $"• Số Xu tích lũy: {coins} Xu | Ghi chú Bút Lông: {PermanentQuillNotes.Count} dòng",
-                    endingTitle);
-
-                ShowStartScreen();
+                EndingType ending = EvaluateEnding();
+                ShowEndingScreen(ending);
                 return;
             }
 
