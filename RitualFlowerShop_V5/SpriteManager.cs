@@ -28,6 +28,30 @@ namespace RitualFlowerShop_V5
             { "Người Thợ Đồng Hồ", "Boy" }
         };
 
+        private static Image LoadCappedSprite(string path, int maxSize)
+        {
+            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (Image temp = Image.FromStream(fs))
+            {
+                if (temp.Width <= maxSize && temp.Height <= maxSize)
+                    return new Bitmap(temp);
+
+                float ratio = Math.Min((float)maxSize / temp.Width, (float)maxSize / temp.Height);
+                int w = Math.Max(1, (int)(temp.Width * ratio));
+                int h = Math.Max(1, (int)(temp.Height * ratio));
+
+                Bitmap resized = new Bitmap(w, h);
+                using (Graphics g = Graphics.FromImage(resized))
+                {
+                    g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                    g.PixelOffsetMode = PixelOffsetMode.Half;
+                    g.SmoothingMode = SmoothingMode.None;
+                    g.DrawImage(temp, 0, 0, w, h);
+                }
+                return resized;
+            }
+        }
+
         public static void EnsureLoaded()
         {
             if (initialized) return;
@@ -46,7 +70,7 @@ namespace RitualFlowerShop_V5
                 string id = plantIds[i];
                 string path = Path.Combine(baseDir, "Assets", "Plants", $"sprt_{id}.png");
                 if (File.Exists(path))
-                    PlantCache[id] = Image.FromFile(path);
+                    PlantCache[id] = LoadCappedSprite(path, 256);
             }
 
             string witchDir = Path.Combine(baseDir, "Assets", "Witch");
@@ -59,7 +83,7 @@ namespace RitualFlowerShop_V5
                     path = Path.Combine(witchDir, $"witch_phase{phase}.png");
 
                 if (File.Exists(path))
-                    WitchCache[phase] = Image.FromFile(path);
+                    WitchCache[phase] = LoadCappedSprite(path, 512);
             }
 
             string customersDir = Path.Combine(baseDir, "Assets", "Customers");
@@ -100,7 +124,7 @@ namespace RitualFlowerShop_V5
                             if (!File.Exists(path)) continue;
 
                             if (!CustomerCache.ContainsKey(id))
-                                CustomerCache[id] = Image.FromFile(path);
+                                CustomerCache[id] = LoadCappedSprite(path, 384);
 
                             CustomerSpriteMap[id] = id;
                             if (!string.IsNullOrWhiteSpace(name))
@@ -124,7 +148,7 @@ namespace RitualFlowerShop_V5
                         : nameNoExt;
 
                     if (!CustomerCache.ContainsKey(id))
-                        CustomerCache[id] = Image.FromFile(file);
+                        CustomerCache[id] = LoadCappedSprite(file, 384);
 
                     if (!CustomerCache.ContainsKey(nameNoExt))
                         CustomerCache[nameNoExt] = CustomerCache[id];
