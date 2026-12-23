@@ -276,7 +276,7 @@ namespace RitualFlowerShop_V5
             }
         }
 
-        private void DrawCustomerZoomed(Graphics g, Image img, int centerX, int counterTopY, int clipBottomY, int targetHeight = 205, float zoom = 1.25f)
+        private void DrawCustomerZoomed(Graphics g, Image img, int centerX, int counterTopY, int clipBottomY, int targetHeight = 185, float zoom = 1.15f)
         {
             if (img == null || img.Width <= 0 || img.Height <= 0) return;
 
@@ -284,19 +284,27 @@ namespace RitualFlowerShop_V5
             int w = Math.Max(1, (int)Math.Round(img.Width * scale));
             int h = Math.Max(1, (int)Math.Round(img.Height * scale));
             int x = centerX - w / 2;
-            int y = counterTopY - h + 16;
+            int y = counterTopY - h;
 
             Rectangle clipBounds = new Rectangle(0, 0, Math.Max(1, centerX * 2), Math.Max(1, clipBottomY));
             Region prevClip = g.Clip;
 
-            customerZoomClipRegion.MakeEmpty();
-            customerZoomClipRegion.Union(clipBounds);
-            if (prevClip != null)
-                customerZoomClipRegion.Intersect(prevClip);
+            try
+            {
+                customerZoomClipRegion.MakeEmpty();
+                customerZoomClipRegion.Union(clipBounds);
+                if (prevClip != null)
+                    customerZoomClipRegion.Intersect(prevClip);
 
-            g.Clip = customerZoomClipRegion;
-            SpriteManager.DrawPixelImage(g, img, new Rectangle(x, y, w, h));
-            g.Clip = prevClip;
+                g.Clip = customerZoomClipRegion;
+                SpriteManager.DrawPixelImage(g, img, new Rectangle(x, y, w, h));
+            }
+            finally
+            {
+                g.Clip = prevClip;
+                if (prevClip != null)
+                    prevClip.Dispose();
+            }
         }
 
         private Bitmap EnsureCustomerBackdropCache(int w, int h, int counterTopY)
@@ -357,7 +365,7 @@ namespace RitualFlowerShop_V5
                 {
                     if (SpriteManager.TryGetCustomerSprite("Merchant", 0, out Image merchantImg))
                     {
-                        DrawCustomerZoomed(g, merchantImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
+                        DrawCustomerZoomed(g, merchantImg, w / 2, counterTopY, counterTopY, targetHeight: 185, zoom: 1.15f);
                     }
                     else
                     {
@@ -386,7 +394,7 @@ namespace RitualFlowerShop_V5
                     string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
                     if (SpriteManager.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
                     {
-                        DrawCustomerZoomed(g, custImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
+                        DrawCustomerZoomed(g, custImg, w / 2, counterTopY, counterTopY, targetHeight: 185, zoom: 1.15f);
                     }
                     else
                     {
