@@ -87,12 +87,12 @@ namespace RitualFlowerShop_V5
 
             txtNoteBox.Saturation = val;
 
-            foreach(GameButton item in itemSlotButtons)
+            foreach (GameButton item in itemSlotButtons)
             {
                 item.Saturation = val;
             }
-
         }
+
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
@@ -279,7 +279,7 @@ namespace RitualFlowerShop_V5
                 ForeColor = System.Drawing.Color.White,
                 FlatStyle = FlatStyle.Flat
             };
-            this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false;SoundManager.PlayShelf(); UpdateLiveDebugInfo(); };
+            this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false; SoundManager.PlayShelf(); UpdateLiveDebugInfo(); };
             this.pnlShelfOverlay.Controls.AddRange(new Control[] { this.lblShelfTitle, this.btnCloseShelf });
 
             for (int i = 0; i < 8; i++)
@@ -502,8 +502,6 @@ namespace RitualFlowerShop_V5
             this.Controls.Add(this.pnlSettingsOverlay);
 
             this.KeyDown += Form1_KeyDown;
-
-
 
             this.pnlDebuff = new AlphaPanel
             {

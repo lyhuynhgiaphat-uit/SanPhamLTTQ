@@ -15,6 +15,7 @@ namespace RitualFlowerShop_V5
         private static readonly Dictionary<string, Image> PlantSpriteCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<int, Image> WitchPhaseCache = new Dictionary<int, Image>();
         private static readonly Dictionary<string, Image> CustomerSpriteCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private static Book BookAsset = new Book();
         private static bool spritesLoaded = false;
 
         public class ColorArrayConverter : JsonConverter<System.Drawing.Color>
@@ -46,6 +47,24 @@ namespace RitualFlowerShop_V5
             if (k.StartsWith("Hoa", StringComparison.OrdinalIgnoreCase) && k.Length > 3)
                 k = k.Substring(3);
             return k.ToLowerInvariant();
+        }
+
+        private static string ResolveBookAssetPath(string fileName)
+        {
+            string bookDir = Path.Combine(assetfolder, "Book");
+            string[] candidates =
+            {
+                Path.Combine(bookDir, fileName),
+                Path.Combine(assetfolder, fileName)
+            };
+
+            foreach (string path in candidates)
+            {
+                if (File.Exists(path))
+                    return path;
+            }
+
+            return null;
         }
 
         public static void EnsureSpritesLoaded()
@@ -87,6 +106,14 @@ namespace RitualFlowerShop_V5
                     }
                 }
             }
+
+            string outsidePath = ResolveBookAssetPath(BookAsset.OutsideSpriteFile);
+            if (!string.IsNullOrEmpty(outsidePath))
+                BookAsset.OutsideSprite = LoadImageUnlocked(outsidePath, 768);
+
+            string insidePath = ResolveBookAssetPath(BookAsset.InsideSpriteFile);
+            if (!string.IsNullOrEmpty(insidePath))
+                BookAsset.InsideSprite = LoadImageUnlocked(insidePath, 768);
 
             string customersDir = Path.Combine(assetfolder, "Customers");
             string customersJson = Path.Combine(assetfolder, "Customers.json");
@@ -203,6 +230,34 @@ namespace RitualFlowerShop_V5
             return false;
         }
 
+        public static bool TryGetBookOutside(out Image img)
+        {
+            EnsureSpritesLoaded();
+            if (BookAsset.OutsideSprite == null)
+            {
+                string path = ResolveBookAssetPath(BookAsset.OutsideSpriteFile);
+                if (!string.IsNullOrEmpty(path))
+                    BookAsset.OutsideSprite = LoadImageUnlocked(path, 768);
+            }
+
+            img = BookAsset.OutsideSprite;
+            return img != null;
+        }
+
+        public static bool TryGetBookInside(out Image img)
+        {
+            EnsureSpritesLoaded();
+            if (BookAsset.InsideSprite == null)
+            {
+                string path = ResolveBookAssetPath(BookAsset.InsideSpriteFile);
+                if (!string.IsNullOrEmpty(path))
+                    BookAsset.InsideSprite = LoadImageUnlocked(path, 768);
+            }
+
+            img = BookAsset.InsideSprite;
+            return img != null;
+        }
+
         public static bool TryGetCustomerSprite(string key, int fallbackIndex, out Image img)
         {
             EnsureSpritesLoaded();
@@ -218,7 +273,7 @@ namespace RitualFlowerShop_V5
             return false;
         }
 
-        public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect,ImageAttributes attr=null)
+        public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect, ImageAttributes attr = null)
         {
             if (img == null) return;
             InterpolationMode oldInterp = g.InterpolationMode;
@@ -229,7 +284,7 @@ namespace RitualFlowerShop_V5
             g.PixelOffsetMode = PixelOffsetMode.Half;
             g.SmoothingMode = SmoothingMode.None;
 
-            g.DrawImage(img,destRect, 0, 0, img.Width, img.Height,GraphicsUnit.Pixel,attr);
+            g.DrawImage(img, destRect, 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, attr);
 
             g.InterpolationMode = oldInterp;
             g.PixelOffsetMode = oldOffset;
@@ -242,6 +297,8 @@ namespace RitualFlowerShop_V5
             foreach (var img in PlantSpriteCache.Values) if (img != null) uniqueImages.Add(img);
             foreach (var img in WitchPhaseCache.Values) if (img != null) uniqueImages.Add(img);
             foreach (var img in CustomerSpriteCache.Values) if (img != null) uniqueImages.Add(img);
+            if (BookAsset.OutsideSprite != null) uniqueImages.Add(BookAsset.OutsideSprite);
+            if (BookAsset.InsideSprite != null) uniqueImages.Add(BookAsset.InsideSprite);
 
             foreach (var img in uniqueImages)
                 img.Dispose();
@@ -249,6 +306,8 @@ namespace RitualFlowerShop_V5
             PlantSpriteCache.Clear();
             WitchPhaseCache.Clear();
             CustomerSpriteCache.Clear();
+            BookAsset.OutsideSprite = null;
+            BookAsset.InsideSprite = null;
             spritesLoaded = false;
         }
 
