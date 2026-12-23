@@ -236,11 +236,11 @@ namespace RitualFlowerShop_V5
                 Color coat = dimColorPenalty ? Color.FromArgb(75, 75, 78) : c.CoatColor;
 
                 string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
-                if (SpriteAssets.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
+                if (SpriteManager.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
                 {
                     int size = 148;
                     Rectangle dest = new Rectangle(w / 2 - size / 2, counterTopY - size + 10, size, size);
-                    SpriteAssets.DrawPixelImage(g, custImg, dest);
+                    SpriteManager.DrawPixelImage(g, custImg, dest);
                 }
                 else
                 {

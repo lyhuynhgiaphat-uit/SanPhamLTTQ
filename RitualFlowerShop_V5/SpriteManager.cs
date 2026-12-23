@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace RitualFlowerShop_V5
 {
-    public static class SpriteAssets
+    public static class SpriteManager
     {
         private static readonly Dictionary<string, Image> PlantCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<int, Image> WitchCache = new Dictionary<int, Image>();

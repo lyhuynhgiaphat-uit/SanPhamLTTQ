@@ -30,17 +30,17 @@ namespace RitualFlowerShop_V5
             g.TranslateTransform(left, top);
             g.ScaleTransform(size / 100f, size / 100f);
 
-            using (SolidBrush icB = new SolidBrush(Color.OrangeRed))
-            using (Pen pen = new Pen(Color.OrangeRed, 6))    // width is in design units, so it scales too
+            using (SolidBrush icB = new SolidBrush(Color.White))
+            using (Pen slash = new Pen(Color.White, 6))    // width is in design units, so it scales too
             using (Pen whitePen = new Pen(Color.White, 3))
             {
                 if (chosenSense == "eye")
                 {
-                    g.DrawEllipse(pen, 3, 20, 94, 60);           
+                    g.DrawEllipse(whitePen, 3, 20, 94, 60);           
                     g.FillEllipse(icB, 35, 35, 30, 30);
                     if (eyeDebuffLevel == 2)
                     {
-                        g.DrawLine(whitePen, 100, 0, 0, 100);
+                        g.DrawLine(slash, 100, 0, 0, 100);
                     }
                 }
                 else if (chosenSense == "smell")
@@ -50,7 +50,7 @@ namespace RitualFlowerShop_V5
                 }
                 else if (chosenSense == "sound")
                 {
-                    g.DrawArc(pen, 20, 3, 60, 94, -90, 210);
+                    g.DrawArc(whitePen, 20, 3, 60, 94, -90, 210);
                     g.FillEllipse(icB, 42, 42, 16, 16);
                 }
                 else if (chosenSense == "touch")
@@ -62,7 +62,7 @@ namespace RitualFlowerShop_V5
                     return;
                 }
 
-                g.DrawLine(whitePen, 0, 0, 100, 100);           
+                g.DrawLine(slash, 0, 0, 100, 100);           
             }
 
             g.ResetTransform();
