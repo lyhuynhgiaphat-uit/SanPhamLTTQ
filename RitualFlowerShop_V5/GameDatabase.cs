@@ -147,6 +147,13 @@ namespace RitualFlowerShop_V5
                     if (!CustomerSpriteCache.ContainsKey(key))
                         CustomerSpriteCache[key] = LoadImageUnlocked(file, 384);
                 }
+                if (CustomerSpriteCache.TryGetValue("sprt_Merchant", out Image merchantImg) && merchantImg != null)
+                {
+                    if (!CustomerSpriteCache.ContainsKey("Merchant"))
+                        CustomerSpriteCache["Merchant"] = merchantImg;
+                    if (!CustomerSpriteCache.ContainsKey("Lão Thương Nhân"))
+                        CustomerSpriteCache["Lão Thương Nhân"] = merchantImg;
+                }
             }
         }
 
