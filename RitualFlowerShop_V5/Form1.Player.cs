@@ -106,7 +106,7 @@ namespace RitualFlowerShop_V5
             ShowInSpeechBox(
                 $"PHẢN PHỆ NGHI LỄ ({dailyMistakes}/{MAX_DAILY_MISTAKES})",
                 reason,
-                Color.Firebrick,
+                System.Drawing.Color.Firebrick,
                 waitForClickToAdvance: true);
         }
 
@@ -126,7 +126,7 @@ namespace RitualFlowerShop_V5
 
             g.DrawString("GƯƠNG SOI & TRẠNG THÁI", GdiCache.Consolas95Bold, Brushes.Gold, 14, 10);
 
-            using (SolidBrush mirrorBg = new SolidBrush(Color.FromArgb(42, 48, 56)))
+            using (SolidBrush mirrorBg = new SolidBrush(System.Drawing.Color.FromArgb(42, 48, 56)))
                 g.FillRectangle(mirrorBg, rectMirrorBox);
 
             int erosionScore = eyeDebuffLevel + (debuffNoSmell ? 1 : 0) + (debuffNoSound ? 1 : 0) + (debuffNoTouch ? 1 : 0) + (debuffLangVisual ? 1 : 0);
@@ -148,10 +148,10 @@ namespace RitualFlowerShop_V5
                 int mcy = rectMirrorBox.Y + 72;
                 int skinAlpha = Math.Max(65, 255 - erosionScore * 28);
 
-                using (SolidBrush bodyB = new SolidBrush(Color.FromArgb(skinAlpha, 68, 76, 88)))
+                using (SolidBrush bodyB = new SolidBrush(System.Drawing.Color.FromArgb(skinAlpha, 68, 76, 88)))
                     g.FillPie(bodyB, mcx - 42, mcy + 24, 84, 70, 180, 180);
 
-                using (SolidBrush faceB = new SolidBrush(Color.FromArgb(skinAlpha, 214, 190, 166)))
+                using (SolidBrush faceB = new SolidBrush(System.Drawing.Color.FromArgb(skinAlpha, 214, 190, 166)))
                     g.FillEllipse(faceB, mcx - 22, mcy - 22, 44, 50);
 
                 if (eyeDebuffLevel >= 2)
@@ -171,14 +171,14 @@ namespace RitualFlowerShop_V5
 
             if (erosionScore >= 3)
             {
-                using (Pen crackPen = new Pen(Color.FromArgb(140, 210, 220, 230), 1.2f))
+                using (Pen crackPen = new Pen(System.Drawing.Color.FromArgb(140, 210, 220, 230), 1.2f))
                 {
                     g.DrawLine(crackPen, rectMirrorBox.X + 8, rectMirrorBox.Y + 12, rectMirrorBox.X + 36, rectMirrorBox.Y + 48);
                     g.DrawLine(crackPen, rectMirrorBox.Right - 10, rectMirrorBox.Bottom - 18, rectMirrorBox.Right - 42, rectMirrorBox.Bottom - 54);
                 }
             }
 
-            using (SolidBrush coinBg = new SolidBrush(Color.FromArgb(38, 30, 24)))
+            using (SolidBrush coinBg = new SolidBrush(System.Drawing.Color.FromArgb(38, 30, 24)))
                 g.FillRectangle(coinBg, rectCoinBox);
             g.DrawRectangle(GdiCache.CoinBoxPen, rectCoinBox);
             g.DrawString($"XU: {coins}", GdiCache.Consolas13Bold, Brushes.Gold, rectCoinBox.X + 12, rectCoinBox.Y + 11);
@@ -199,8 +199,8 @@ namespace RitualFlowerShop_V5
         private void DrawSenseStatusBadge(Graphics g, int x, int y, string senseName, bool isDebuffed, string statusText)
         {
             Rectangle badgeRect = new Rectangle(x, y, 154, 24);
-            Color bg = isDebuffed ? Color.FromArgb(72, 28, 32) : Color.FromArgb(30, 48, 38);
-            Color border = isDebuffed ? Color.IndianRed : Color.SeaGreen;
+            System.Drawing.Color bg = isDebuffed ? System.Drawing.Color.FromArgb(72, 28, 32) : System.Drawing.Color.FromArgb(30, 48, 38);
+            System.Drawing.Color border = isDebuffed ? System.Drawing.Color.IndianRed : System.Drawing.Color.SeaGreen;
 
             using (SolidBrush bgB = new SolidBrush(bg))
                 g.FillRectangle(bgB, badgeRect);
@@ -208,7 +208,7 @@ namespace RitualFlowerShop_V5
                 g.DrawRectangle(bdP, badgeRect);
 
             Rectangle iconBox = new Rectangle(x + 4, y + 4, 16, 16);
-            using (SolidBrush icB = new SolidBrush(isDebuffed ? Color.OrangeRed : Color.MediumAquamarine))
+            using (SolidBrush icB = new SolidBrush(isDebuffed ? System.Drawing.Color.OrangeRed : System.Drawing.Color.MediumAquamarine))
             {
                 if (senseName == "Mắt")
                 {
