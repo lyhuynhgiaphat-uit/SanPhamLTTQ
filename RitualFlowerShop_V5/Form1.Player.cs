@@ -150,8 +150,9 @@ namespace RitualFlowerShop_V5
             {
                 if (prevClip != null) clipRegion.Intersect(prevClip);
                 g.Clip = clipRegion;
-                GameDatabase.DrawPixelImage(g, img, new Rectangle(drawX, drawY, drawW, drawH));
+                SpriteManager.DrawPixelImage(g, img, new Rectangle(drawX, drawY, drawW, drawH));
                 g.Clip = prevClip;
+                if (prevClip != null) prevClip.Dispose();
             }
         }
 
@@ -180,7 +181,7 @@ namespace RitualFlowerShop_V5
                 rectMirrorBox.Width - 4,
                 rectMirrorBox.Height - 4);
 
-            if (GameDatabase.TryGetWitchPhase(witchPhase, out Image witchImg))
+            if (SpriteManager.TryGetWitchPhase(witchPhase, out Image witchImg))
             {
                 DrawZoomedBottomSprite(g, witchImg, mirrorInner, zoom: 1.32f, bottomOffset: 2);
             }

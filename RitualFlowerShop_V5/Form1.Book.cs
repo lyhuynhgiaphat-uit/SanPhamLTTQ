@@ -83,7 +83,7 @@ namespace RitualFlowerShop_V5
             if (!isBookOpen)
             {
                 Rectangle cover;
-                if (GameDatabase.TryGetBookOutside(out Image outsideImg))
+                if (SpriteManager.TryGetBookOutside(out Image outsideImg))
                 {
                     int pad = 6;
                     float scale = Math.Min((float)(w - pad * 2) / outsideImg.Width, (float)(h - pad * 2) / outsideImg.Height);
@@ -91,7 +91,7 @@ namespace RitualFlowerShop_V5
                     int drawH = Math.Max(1, (int)(outsideImg.Height * scale));
                     cover = new Rectangle((w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
 
-                    GameDatabase.DrawPixelImage(g, outsideImg, cover);
+                    SpriteManager.DrawPixelImage(g, outsideImg, cover);
                 }
                 else
                 {
@@ -120,11 +120,10 @@ namespace RitualFlowerShop_V5
             }
 
             int midX = w / 2;
-            if (GameDatabase.TryGetBookInside(out Image insideImg))
+            if (SpriteManager.TryGetBookInside(out Image insideImg))
             {
-                // Overscan nhẹ để cắt phần viền tối thừa quanh mép ảnh sách mở
                 Rectangle insideBleed = new Rectangle(-12, -8, w + 24, h + 16);
-                GameDatabase.DrawPixelImage(g, insideImg, insideBleed);
+                SpriteManager.DrawPixelImage(g, insideImg, insideBleed);
             }
             else
             {

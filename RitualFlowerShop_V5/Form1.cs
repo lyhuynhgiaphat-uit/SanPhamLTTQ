@@ -83,7 +83,7 @@ namespace RitualFlowerShop_V5
             this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
 
-            GameDatabase.EnsureSpritesLoaded();
+            SpriteManager.EnsureLoaded();
             SoundManager.PreloadAll();
 
             AllEncyclopediaPlants = GameDatabase.GetAllPlants();

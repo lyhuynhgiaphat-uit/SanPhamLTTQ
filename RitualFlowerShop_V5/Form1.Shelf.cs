@@ -13,7 +13,7 @@ namespace RitualFlowerShop_V5
             SoundManager.PlayShelf();
             pnlShelfOverlay.Visible = isShelfOpen;
             if (isShelfOpen)
-            {         
+            {
                 RefreshShelfSlotTexts();
                 pnlShelfOverlay.BringToFront();
             }
@@ -65,26 +65,23 @@ namespace RitualFlowerShop_V5
             int shelfEye = GetEffectiveEyeLevel(false);
 
             var def = DailyShelfPlants[idx].Def;
-            if (def != null && GameDatabase.TryGetPlantSprite(def.Id, out Image sprite))
+            if (def != null && SpriteManager.TryGetPlantSprite(def.Id, out Image sprite))
             {
                 int size = Math.Min(w, h) - 34;
                 if (size < 16) size = 16;
                 int x = (w - size) / 2;
                 int y = h - size - 24;
-                
 
                 if (shelfEye == 1)
                 {
                     using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(135, 20, 20, 100)))
-                    {                      
-                        using (var attrs = new ImageAttributes())
-                        {
-                            attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
-                            GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size), attrs);
-                        }
+                    using (var attrs = new ImageAttributes())
+                    {
+                        attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
+                        SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size), attrs);
                     }
                 }
-                else if (shelfEye >=2)
+                else if (shelfEye >= 2)
                 {
                     using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(255, 45, 45, 50)))
                     {
@@ -93,8 +90,8 @@ namespace RitualFlowerShop_V5
                 }
                 else
                 {
-                    GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
-                }   
+                    SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
+                }
                 return;
             }
 

@@ -59,7 +59,7 @@ namespace RitualFlowerShop_V5
 
         private void DrawWorkbenchPlantSprite(Graphics g, PlantDef def, int centerX, int bottomY, float scale, int eyeLevel)
         {
-            if (def != null && GameDatabase.TryGetPlantSprite(def.Id, out Image sprite) && sprite != null)
+            if (def != null && SpriteManager.TryGetPlantSprite(def.Id, out Image sprite) && sprite != null)
             {
                 int targetHeight = (int)(165 * scale);
                 if (targetHeight < 48) targetHeight = 48;
@@ -80,17 +80,15 @@ namespace RitualFlowerShop_V5
                 Rectangle destRect = new Rectangle(x, y, drawW, drawH);
 
                 g.FillEllipse(GdiCache.Shadow90, centerX - drawW / 3, 318, (drawW * 2) / 3, 14);
-                GameDatabase.DrawPixelImage(g, sprite, destRect);
+                SpriteManager.DrawPixelImage(g, sprite, destRect);
 
                 if (eyeLevel == 1)
                 {
                     using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(135, 20, 20, 100)))
+                    using (var attrs = new ImageAttributes())
                     {
-                        using (var attrs = new ImageAttributes())
-                        {
-                            attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
-                            GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH), attrs);
-                        }
+                        attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
+                        SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH), attrs);
                     }
                 }
                 else if (eyeLevel >= 2)
@@ -102,7 +100,7 @@ namespace RitualFlowerShop_V5
                 }
                 else
                 {
-                    GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH));
+                    SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH));
                 }
                 return;
             }

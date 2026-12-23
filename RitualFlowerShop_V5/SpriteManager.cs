@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Text.Json;
 
@@ -9,11 +10,14 @@ namespace RitualFlowerShop_V5
 {
     public static class SpriteManager
     {
+        private static readonly string assetFolder = Path.Combine(AppContext.BaseDirectory, "Assets");
         private static readonly Dictionary<string, Image> PlantCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<int, Image> WitchCache = new Dictionary<int, Image>();
         private static readonly Dictionary<string, Image> CustomerCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, string> CustomerSpriteMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly List<string> CustomerOrder = new List<string>();
+        private static Image bookOutsideCache = null;
+        private static Image bookInsideCache = null;
         private static bool initialized = false;
 
         private static readonly Dictionary<string, string> VietnameseNameToId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -28,7 +32,7 @@ namespace RitualFlowerShop_V5
             { "Người Thợ Đồng Hồ", "Boy" }
         };
 
-        private static Image LoadCappedSprite(string path, int maxSize)
+        private static Image LoadCapped(string path, int maxSize)
         {
             using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (Image temp = Image.FromStream(fs))
@@ -52,42 +56,78 @@ namespace RitualFlowerShop_V5
             }
         }
 
+        private static string NormalizePlantKey(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+            string k = raw.Trim();
+            if (k.StartsWith("sprt_", StringComparison.OrdinalIgnoreCase))
+                k = k.Substring(5);
+            if (k.StartsWith("Hoa", StringComparison.OrdinalIgnoreCase) && k.Length > 3)
+                k = k.Substring(3);
+            return k.ToLowerInvariant();
+        }
+
+        private static string ResolveBookAssetPath(string fileName)
+        {
+            string bookDir = Path.Combine(assetFolder, "Book");
+            string[] candidates =
+            {
+                Path.Combine(bookDir, fileName),
+                Path.Combine(bookDir, fileName.ToLowerInvariant()),
+                Path.Combine(assetFolder, fileName),
+                Path.Combine(assetFolder, fileName.ToLowerInvariant())
+            };
+
+            foreach (string path in candidates)
+            {
+                if (File.Exists(path))
+                    return path;
+            }
+
+            return null;
+        }
+
         public static void EnsureLoaded()
         {
             if (initialized) return;
             initialized = true;
 
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string[] plantIds =
+            string plantsDir = Path.Combine(assetFolder, "Plants");
+            if (Directory.Exists(plantsDir))
             {
-                "DangTieu", "ChuongMu", "NgaiTro", "TuyetMu",
-                "GaiMatMeo", "HongDai", "VongUu", "LeBiec",
-                "ThuyTinh", "BangTam", "TanTro", "HuyetDu"
-            };
-
-            for (int i = 0; i < plantIds.Length; i++)
-            {
-                string id = plantIds[i];
-                string path = Path.Combine(baseDir, "Assets", "Plants", $"sprt_{id}.png");
-                if (File.Exists(path))
-                    PlantCache[id] = LoadCappedSprite(path, 256);
+                foreach (string file in Directory.GetFiles(plantsDir, "sprt_*.png"))
+                {
+                    string nameNoExt = Path.GetFileNameWithoutExtension(file);
+                    Image img = LoadCapped(file, 256);
+                    PlantCache[nameNoExt] = img;
+                    string normKey = NormalizePlantKey(nameNoExt);
+                    if (!string.IsNullOrEmpty(normKey))
+                        PlantCache[normKey] = img;
+                }
             }
 
-            string witchDir = Path.Combine(baseDir, "Assets", "Witch");
+            string witchDir = Path.Combine(assetFolder, "Witch");
             for (int phase = 1; phase <= 4; phase++)
             {
-                string path = Path.Combine(witchDir, $"sprt_Phase{phase}.png");
-                if (!File.Exists(path))
-                    path = Path.Combine(witchDir, $"sprt_phase{phase}.png");
-                if (!File.Exists(path))
-                    path = Path.Combine(witchDir, $"witch_phase{phase}.png");
+                string[] candidates =
+                {
+                    Path.Combine(witchDir, $"witch_phase{phase}.png"),
+                    Path.Combine(witchDir, $"sprt_Phase{phase}.png"),
+                    Path.Combine(witchDir, $"sprt_phase{phase}.png")
+                };
 
-                if (File.Exists(path))
-                    WitchCache[phase] = LoadCappedSprite(path, 512);
+                foreach (string path in candidates)
+                {
+                    if (File.Exists(path))
+                    {
+                        WitchCache[phase] = LoadCapped(path, 512);
+                        break;
+                    }
+                }
             }
 
-            string customersDir = Path.Combine(baseDir, "Assets", "Customers");
-            string customersJson = Path.Combine(baseDir, "Assets", "Customers.json");
+            string customersDir = Path.Combine(assetFolder, "Customers");
+            string customersJson = Path.Combine(assetFolder, "Customers.json");
             CustomerSpriteMap.Clear();
             CustomerOrder.Clear();
 
@@ -124,7 +164,7 @@ namespace RitualFlowerShop_V5
                             if (!File.Exists(path)) continue;
 
                             if (!CustomerCache.ContainsKey(id))
-                                CustomerCache[id] = LoadCappedSprite(path, 384);
+                                CustomerCache[id] = LoadCapped(path, 384);
 
                             CustomerSpriteMap[id] = id;
                             if (!string.IsNullOrWhiteSpace(name))
@@ -148,7 +188,7 @@ namespace RitualFlowerShop_V5
                         : nameNoExt;
 
                     if (!CustomerCache.ContainsKey(id))
-                        CustomerCache[id] = LoadCappedSprite(file, 384);
+                        CustomerCache[id] = LoadCapped(file, 384);
 
                     if (!CustomerCache.ContainsKey(nameNoExt))
                         CustomerCache[nameNoExt] = CustomerCache[id];
@@ -171,10 +211,11 @@ namespace RitualFlowerShop_V5
         public static bool TryGetPlantSprite(string id, out Image img)
         {
             EnsureLoaded();
-            if (!string.IsNullOrEmpty(id) && PlantCache.TryGetValue(id, out img))
-                return img != null;
             img = null;
-            return false;
+            if (string.IsNullOrWhiteSpace(id)) return false;
+            if (PlantCache.TryGetValue(id, out img) && img != null) return true;
+            string normKey = NormalizePlantKey(id);
+            return PlantCache.TryGetValue(normKey, out img) && img != null;
         }
 
         public static bool TryGetWitchPhase(int phase, out Image img)
@@ -184,6 +225,32 @@ namespace RitualFlowerShop_V5
                 return img != null;
             img = null;
             return false;
+        }
+
+        public static bool TryGetBookOutside(out Image img, string fileName = "sprt_BookOutside.png")
+        {
+            if (bookOutsideCache == null)
+            {
+                string path = ResolveBookAssetPath(fileName);
+                if (!string.IsNullOrEmpty(path))
+                    bookOutsideCache = LoadCapped(path, 768);
+            }
+
+            img = bookOutsideCache;
+            return img != null;
+        }
+
+        public static bool TryGetBookInside(out Image img, string fileName = "sprt_BookInside.png")
+        {
+            if (bookInsideCache == null)
+            {
+                string path = ResolveBookAssetPath(fileName);
+                if (!string.IsNullOrEmpty(path))
+                    bookInsideCache = LoadCapped(path, 768);
+            }
+
+            img = bookInsideCache;
+            return img != null;
         }
 
         public static bool TryGetCustomerSprite(string idOrName, int fallbackIndex, out Image img)
@@ -217,7 +284,7 @@ namespace RitualFlowerShop_V5
             return false;
         }
 
-        public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect)
+        public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect, ImageAttributes attr = null)
         {
             if (img == null) return;
             InterpolationMode oldInterp = g.InterpolationMode;
@@ -228,7 +295,7 @@ namespace RitualFlowerShop_V5
             g.PixelOffsetMode = PixelOffsetMode.Half;
             g.SmoothingMode = SmoothingMode.None;
 
-            g.DrawImage(img, destRect);
+            g.DrawImage(img, destRect, 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, attr);
 
             g.InterpolationMode = oldInterp;
             g.PixelOffsetMode = oldOffset;
@@ -241,6 +308,8 @@ namespace RitualFlowerShop_V5
             foreach (var pair in PlantCache) if (pair.Value != null) unique.Add(pair.Value);
             foreach (var pair in WitchCache) if (pair.Value != null) unique.Add(pair.Value);
             foreach (var pair in CustomerCache) if (pair.Value != null) unique.Add(pair.Value);
+            if (bookOutsideCache != null) unique.Add(bookOutsideCache);
+            if (bookInsideCache != null) unique.Add(bookInsideCache);
 
             foreach (var img in unique)
                 img.Dispose();
@@ -250,6 +319,8 @@ namespace RitualFlowerShop_V5
             CustomerCache.Clear();
             CustomerSpriteMap.Clear();
             CustomerOrder.Clear();
+            bookOutsideCache = null;
+            bookInsideCache = null;
             initialized = false;
         }
     }
