@@ -80,6 +80,9 @@
     <Compile Include="Form1.Debuffs.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Form1.Ending.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="GameModelClass\GameBox.cs">
       <SubType>Component</SubType>
     </Compile>

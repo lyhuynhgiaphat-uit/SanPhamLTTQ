@@ -99,13 +99,7 @@ namespace RitualFlowerShop_V5
             dailyMistakes++;
             if (dailyMistakes >= MAX_DAILY_MISTAKES)
             {
-                uiMainTimer.Stop();
-                isGameOverMistakesPending = true;
-                ShowInSpeechBox(
-                    "NHÂN DẠNG TAN BIẾN",
-                    $"{reason}\nBa lần sai lệch nghi thức khiến màn sương tràn ngập tiệm... Chơi lại ngày {currentDay}.",
-                    Color.DarkRed,
-                    waitForClickToAdvance: true);
+                ShowGameOverScreen(reason);
                 return;
             }
 
