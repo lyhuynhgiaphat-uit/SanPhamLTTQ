@@ -65,7 +65,7 @@ namespace RitualFlowerShop_V5
                 }
 
                 itemSlotButtons[i].Enabled = ready;
-                itemSlotButtons[i].BackColor = ready ? Color.FromArgb(48, 42, 54) : Color.FromArgb(30, 28, 32);
+                itemSlotButtons[i].BackColor = ready ? System.Drawing.Color.FromArgb(48, 42, 54) : System.Drawing.Color.FromArgb(30, 28, 32);
                 itemSlotButtons[i].Invalidate();
 
                 string tip = it.Id == "QuillPen"
@@ -79,26 +79,26 @@ namespace RitualFlowerShop_V5
         {
             if (!it.IsOwned) return;
             Rectangle barBg = new Rectangle(12, btn.Height - 9, btn.Width - 24, 5);
-            using (SolidBrush bgB = new SolidBrush(Color.FromArgb(20, 18, 22)))
+            using (SolidBrush bgB = new SolidBrush(System.Drawing.Color.FromArgb(20, 18, 22)))
                 g.FillRectangle(bgB, barBg);
 
             float ratio = 1f;
-            Color barCol = Color.FromArgb(85, 185, 110);
+            System.Drawing.Color barCol = System.Drawing.Color.FromArgb(85, 185, 110);
 
             if (it.IsConsumable)
             {
                 ratio = it.StockCount > 0 ? 1f : 0f;
-                barCol = it.StockCount > 0 ? Color.FromArgb(185, 155, 75) : Color.DimGray;
+                barCol = it.StockCount > 0 ? System.Drawing.Color.FromArgb(185, 155, 75) : System.Drawing.Color.DimGray;
             }
             else if (it.CooldownMax > 0 && it.CurrentCooldown > 0)
             {
                 ratio = (float)it.CurrentCooldown / it.CooldownMax;
-                barCol = Color.FromArgb(215, 145, 55);
+                barCol = System.Drawing.Color.FromArgb(215, 145, 55);
             }
             else if (it.DailyChargesMax > 0)
             {
                 ratio = (float)it.DailyChargesLeft / it.DailyChargesMax;
-                barCol = ratio > 0 ? Color.FromArgb(90, 165, 220) : Color.DimGray;
+                barCol = ratio > 0 ? System.Drawing.Color.FromArgb(90, 165, 220) : System.Drawing.Color.DimGray;
             }
 
             int fillW = (int)(barBg.Width * ratio);
@@ -216,15 +216,15 @@ namespace RitualFlowerShop_V5
                 FormBorderStyle = FormBorderStyle.FixedDialog,
                 Text = caption,
                 StartPosition = FormStartPosition.CenterParent,
-                BackColor = Color.FromArgb(32, 26, 30),
-                ForeColor = Color.Wheat,
+                BackColor = System.Drawing.Color.FromArgb(32, 26, 30),
+                ForeColor = System.Drawing.Color.Wheat,
                 MaximizeBox = false,
                 MinimizeBox = false
             })
             {
                 Label textLabel = new Label() { Left = 14, Top = 14, Width = 380, Height = 35, Text = text, Font = GdiCache.Segoe9Regular };
-                TextBox textBox = new TextBox() { Left = 14, Top = 54, Width = 375, BackColor = Color.FromArgb(235, 224, 198), ForeColor = Color.Black, Font = GdiCache.Consolas95Regular };
-                Button confirmation = new Button() { Text = "Chép vào sổ", Left = 270, Width = 118, Top = 88, Height = 30, BackColor = Color.FromArgb(52, 105, 68), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
+                TextBox textBox = new TextBox() { Left = 14, Top = 54, Width = 375, BackColor = System.Drawing.Color.FromArgb(235, 224, 198), ForeColor = System.Drawing.Color.Black, Font = GdiCache.Consolas95Regular };
+                Button confirmation = new Button() { Text = "Chép vào sổ", Left = 270, Width = 118, Top = 88, Height = 30, BackColor = System.Drawing.Color.FromArgb(52, 105, 68), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
                 prompt.Controls.AddRange(new Control[] { textLabel, textBox, confirmation });
                 prompt.AcceptButton = confirmation;
                 return prompt.ShowDialog(this) == DialogResult.OK ? textBox.Text : "";

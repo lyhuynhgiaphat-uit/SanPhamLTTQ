@@ -44,26 +44,13 @@ namespace RitualFlowerShop_V5
 
             using (var attrs = new ImageAttributes())
             {
-                attrs.SetColorMatrix(MakeSaturationMatrix(_saturation));
+                attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(_saturation));
                 e.Graphics.DrawImage(_buffer, ClientRectangle,
                                      0, 0, _buffer.Width, _buffer.Height,
                                      GraphicsUnit.Pixel, attrs);
             }
         }
 
-        private static ColorMatrix MakeSaturationMatrix(float s)
-        {
-            const float lr = 0.3086f, lg = 0.6094f, lb = 0.0820f;
-            float sr = (1 - s) * lr, sg = (1 - s) * lg, sb = (1 - s) * lb;
-            return new ColorMatrix(new float[][]
-            {
-            new float[] { sr + s, sr,     sr,     0, 0 },
-            new float[] { sg,     sg + s, sg,     0, 0 },
-            new float[] { sb,     sb,     sb + s, 0, 0 },
-            new float[] { 0,      0,      0,      1, 0 },
-            new float[] { 0,      0,      0,      0, 1 }
-            });
-        }
 
         protected override void Dispose(bool disposing)
         {

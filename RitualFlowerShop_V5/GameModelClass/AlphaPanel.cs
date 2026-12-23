@@ -2,10 +2,10 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-public class Overlay : Panel
+public class AlphaPanel : Panel
 {
 
-    public Overlay()
+    public AlphaPanel()
     {
         SetStyle(ControlStyles.SupportsTransparentBackColor |
              ControlStyles.UserPaint |

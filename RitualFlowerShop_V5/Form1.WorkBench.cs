@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -81,14 +82,29 @@ namespace RitualFlowerShop_V5
                 g.FillEllipse(GdiCache.Shadow90, centerX - drawW / 3, 318, (drawW * 2) / 3, 14);
                 GameDatabase.DrawPixelImage(g, sprite, destRect);
 
-                if (eyeLevel >= 2 || dimColorPenalty)
+                if (eyeLevel == 1)
                 {
-                    using (var veil = new SolidBrush(Color.FromArgb(110, 45, 45, 50)))
+                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(135, 20, 20, 100)))
                     {
-                        g.FillRectangle(veil, destRect);
+                        using (var attrs = new ImageAttributes())
+                        {
+                            attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
+                            GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH), attrs);
+                        }
                     }
                 }
-                return;
+                else if (eyeLevel >= 2)
+                {
+                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(255, 45, 45, 50)))
+                    {
+                        g.FillRectangle(veil, x, y, drawW, drawH);
+                    }
+                }
+                else
+                {
+                    GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH));
+                }
+            return;
             }
 
             SetupHighQualityGraphics(g);
@@ -102,12 +118,12 @@ namespace RitualFlowerShop_V5
             SetupHighQualityGraphics(g);
             int w = picWorkbench.Width, h = picWorkbench.Height;
 
-            Color woodTop = dimColorPenalty ? Color.FromArgb(34, 30, 28) : Color.FromArgb(52, 34, 24);
-            Color woodBot = dimColorPenalty ? Color.FromArgb(24, 22, 20) : Color.FromArgb(32, 20, 14);
+            System.Drawing.Color woodTop = dimColorPenalty ? System.Drawing.Color.FromArgb(34, 30, 28) : System.Drawing.Color.FromArgb(52, 34, 24);
+            System.Drawing.Color woodBot = dimColorPenalty ? System.Drawing.Color.FromArgb(24, 22, 20) : System.Drawing.Color.FromArgb(32, 20, 14);
             using (LinearGradientBrush woodBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), woodTop, woodBot, LinearGradientMode.Vertical))
                 g.FillRectangle(woodBrush, 0, 0, w, h);
 
-            using (Pen grainPen = new Pen(Color.FromArgb(24, 15, 10), 1.5f))
+            using (Pen grainPen = new Pen(System.Drawing.Color.FromArgb(24, 15, 10), 1.5f))
             {
                 for (int y = 26; y < h; y += 34)
                     g.DrawBezier(grainPen, 0, y, w * 0.33f, y - 5, w * 0.66f, y + 6, w, y - 2);
@@ -116,7 +132,7 @@ namespace RitualFlowerShop_V5
             if (currentPhase == DayPhase.MerchantEvening)
             {
                 Rectangle nightBox = new Rectangle(125, 36, 350, 96);
-                using (SolidBrush nightBg = new SolidBrush(Color.FromArgb(24, 22, 28)))
+                using (SolidBrush nightBg = new SolidBrush(System.Drawing.Color.FromArgb(24, 22, 28)))
                     g.FillRectangle(nightBg, nightBox);
                 g.DrawRectangle(GdiCache.BorderGold1, nightBox);
                 g.DrawString("BÀN LÀM VIỆC ĐÃ THU DỌN", GdiCache.Consolas11Bold, Brushes.Gold, 195, 52);
@@ -142,8 +158,8 @@ namespace RitualFlowerShop_V5
                         fogPath.AddEllipse(195, 130, 165, 210);
                         using (PathGradientBrush pgb = new PathGradientBrush(fogPath))
                         {
-                            pgb.CenterColor = Color.FromArgb(215, 95, 95, 102);
-                            pgb.SurroundColors = new[] { Color.FromArgb(0, 95, 95, 102) };
+                            pgb.CenterColor = System.Drawing.Color.FromArgb(215, 95, 95, 102);
+                            pgb.SurroundColors = new[] { System.Drawing.Color.FromArgb(0, 95, 95, 102) };
                             g.FillPath(pgb, fogPath);
                         }
                     }
@@ -163,7 +179,7 @@ namespace RitualFlowerShop_V5
             }
 
             Rectangle noteStripRect = new Rectangle(12, 10, w - 24, 48);
-            using (SolidBrush stripBg = new SolidBrush(Color.FromArgb(228, 216, 190)))
+            using (SolidBrush stripBg = new SolidBrush(System.Drawing.Color.FromArgb(228, 216, 190)))
                 g.FillRectangle(stripBg, noteStripRect);
             g.DrawRectangle(GdiCache.BorderGold1, noteStripRect);
             g.DrawString(currentInspectNote, GdiCache.Segoe86Bold, GdiCache.InkDark, new RectangleF(noteStripRect.X + 8, noteStripRect.Y + 6, noteStripRect.Width - 16, noteStripRect.Height - 10));
@@ -172,20 +188,20 @@ namespace RitualFlowerShop_V5
 
         private void DrawDetailedPlant(Graphics g, PlantDef p, int cx, int baseY, float scale, int eyeLevel)
         {
-            Color col = p.FlowerColor;
+            System.Drawing.Color col = p.FlowerColor;
             if (eyeLevel >= 1 || dimColorPenalty)
             {
                 int gray = (int)(col.R * 0.3 + col.G * 0.59 + col.B * 0.11);
-                col = Color.FromArgb(gray, gray, gray);
+                col = System.Drawing.Color.FromArgb(gray, gray, gray);
             }
 
-            Color potCol = p.PotType == "terracotta" ? Color.FromArgb(168, 78, 48)
-                : (p.PotType == "porcelain" ? Color.FromArgb(158, 166, 174) : Color.FromArgb(52, 52, 58));
+            System.Drawing.Color potCol = p.PotType == "terracotta" ? System.Drawing.Color.FromArgb(168, 78, 48)
+                : (p.PotType == "porcelain" ? System.Drawing.Color.FromArgb(158, 166, 174) : System.Drawing.Color.FromArgb(52, 52, 58));
 
             if (eyeLevel >= 2 || dimColorPenalty)
             {
                 int pg = (int)(potCol.R * 0.3 + potCol.G * 0.59 + potCol.B * 0.11);
-                potCol = Color.FromArgb(pg, pg, pg);
+                potCol = System.Drawing.Color.FromArgb(pg, pg, pg);
             }
 
             int pw = (int)(54 * scale), ph = (int)(44 * scale);
@@ -204,7 +220,7 @@ namespace RitualFlowerShop_V5
             g.FillRectangle(Brushes.Black, cx - pw / 2 - 3, baseY - ph - 4, pw + 6, (int)(6 * scale));
 
             int stemTopY = baseY - ph - (int)(62 * scale);
-            using (Pen stemPen = new Pen(eyeLevel >= 1 ? Color.DimGray : Color.FromArgb(54, 88, 46), 3.2f * scale))
+            using (Pen stemPen = new Pen(eyeLevel >= 1 ? System.Drawing.Color.DimGray : System.Drawing.Color.FromArgb(54, 88, 46), 3.2f * scale))
                 g.DrawLine(stemPen, cx, baseY - ph, cx, stemTopY + 10);
 
             using (SolidBrush fb = new SolidBrush(col))

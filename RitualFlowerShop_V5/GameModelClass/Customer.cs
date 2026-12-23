@@ -17,6 +17,6 @@ namespace RitualFlowerShop_V5
         public bool IsDialogueRestored { get; set; }
         public string InspectStatus { get; set; }
         public string CarriedItem { get; set; }
-        public Color CoatColor { get; set; }
+        public System.Drawing.Color CoatColor { get; set; }
     }
 }

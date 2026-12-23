@@ -32,7 +32,7 @@ namespace RitualFlowerShop_V5
         private GamePanel pnlMerchantShopOverlay;
         private GamePanel pnlShelfOverlay;
         private GamePanel pnlItemsBox;
-        private Overlay pnlDebuff;
+        private AlphaPanel pnlDebuff;
 
         private TextBox txtLiveDebugConsole;
 
@@ -109,14 +109,14 @@ namespace RitualFlowerShop_V5
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.BackColor = Color.FromArgb(18, 15, 18);
+            this.BackColor = System.Drawing.Color.FromArgb(18, 15, 18);
             this.KeyPreview = true;
 
             this.pnlTopStatus = new GamePanel
             {
                 Location = new Point(10, 6),
                 Size = new Size(1244, 34),
-                BackColor = Color.FromArgb(26, 22, 26)
+                BackColor = System.Drawing.Color.FromArgb(26, 22, 26)
             };
 
             this.lblAutoSaveBanner = new GameLabel
@@ -124,7 +124,7 @@ namespace RitualFlowerShop_V5
                 Text = "[Auto-Save V5 Sẵn Sàng]",
                 Location = new Point(12, 9),
                 AutoSize = true,
-                ForeColor = Color.MediumAquamarine,
+                ForeColor = System.Drawing.Color.MediumAquamarine,
                 Font = GdiCache.Consolas85Italic
             };
 
@@ -133,8 +133,8 @@ namespace RitualFlowerShop_V5
                 Text = "Hãy đọc thư trước",
                 Location = new Point(925, 3),
                 Size = new Size(185, 28),
-                BackColor = Color.FromArgb(65, 95, 70),
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.FromArgb(65, 95, 70),
+                ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas9Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
@@ -156,13 +156,13 @@ namespace RitualFlowerShop_V5
                 Text = "CÀI ĐẶT",
                 Location = new Point(1120, 3),
                 Size = new Size(112, 28),
-                BackColor = Color.FromArgb(68, 52, 62),
-                ForeColor = Color.Gold,
+                BackColor = System.Drawing.Color.FromArgb(68, 52, 62),
+                ForeColor = System.Drawing.Color.Gold,
                 Font = GdiCache.Consolas9Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            this.btnOpenSettings.FlatAppearance.BorderColor = Color.FromArgb(145, 110, 65);
+            this.btnOpenSettings.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(145, 110, 65);
             this.btnOpenSettings.Click += (s, e) => OpenSettingsMenu();
 
             this.pnlTopStatus.Controls.AddRange(new Control[] { this.lblAutoSaveBanner, this.btnSkipPrep, this.btnOpenSettings });
@@ -180,7 +180,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(88, 48),
                 Size = new Size(600, 370),
-                BackColor = Color.FromArgb(38, 26, 20),
+                BackColor = System.Drawing.Color.FromArgb(38, 26, 20),
                 BorderStyle = BorderStyle.FixedSingle
             };
             this.picWorkbench.Paint += PicWorkbench_Paint;
@@ -190,8 +190,8 @@ namespace RitualFlowerShop_V5
                 Text = "GHI CHÚ CHẬU:",
                 Location = new Point(458, 145),
                 AutoSize = true,
-                BackColor = Color.FromArgb(35, 25, 20),
-                ForeColor = Color.Wheat,
+                BackColor = System.Drawing.Color.FromArgb(35, 25, 20),
+                ForeColor = System.Drawing.Color.Wheat,
                 Font = GdiCache.Consolas85Bold
             };
 
@@ -200,8 +200,8 @@ namespace RitualFlowerShop_V5
                 Location = new Point(458, 165),
                 Size = new Size(128, 85),
                 Multiline = true,
-                BackColor = Color.FromArgb(235, 224, 198),
-                ForeColor = Color.FromArgb(30, 22, 18),
+                BackColor = System.Drawing.Color.FromArgb(235, 224, 198),
+                ForeColor = System.Drawing.Color.FromArgb(30, 22, 18),
                 Font = GdiCache.Consolas9Regular,
                 BorderStyle = BorderStyle.FixedSingle
             };
@@ -220,13 +220,13 @@ namespace RitualFlowerShop_V5
                 Text = "ĐÓNG\nGÓI",
                 Location = new Point(458, 262),
                 Size = new Size(128, 92),
-                BackColor = Color.FromArgb(52, 105, 68),
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.FromArgb(52, 105, 68),
+                ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas11Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            this.btnPackageAction.FlatAppearance.BorderColor = Color.FromArgb(212, 163, 89);
+            this.btnPackageAction.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 163, 89);
             this.btnPackageAction.Click += BtnPackageAction_Click;
 
             this.btnSleepAction = new Button
@@ -234,14 +234,14 @@ namespace RitualFlowerShop_V5
                 Text = "Khép cửa tiệm\n& Nghỉ ngơi",
                 Location = new Point(175, 150),
                 Size = new Size(250, 74),
-                BackColor = Color.FromArgb(52, 85, 115),
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.FromArgb(52, 85, 115),
+                ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas105Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 Visible = false
             };
-            this.btnSleepAction.FlatAppearance.BorderColor = Color.FromArgb(180, 195, 215);
+            this.btnSleepAction.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(180, 195, 215);
             this.btnSleepAction.Click += (s, e) =>
             {
                 isMerchantShopOpen = false;
@@ -256,7 +256,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(98, 58),
                 Size = new Size(580, 350),
-                BackColor = Color.FromArgb(34, 22, 16),
+                BackColor = System.Drawing.Color.FromArgb(34, 22, 16),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false
             };
@@ -266,7 +266,7 @@ namespace RitualFlowerShop_V5
                 Text = "TỦ KÍNH CHỨA HOA (Chọn chậu đặt lên bàn)",
                 Location = new Point(14, 10),
                 AutoSize = true,
-                ForeColor = Color.Gold,
+                ForeColor = System.Drawing.Color.Gold,
                 Font = GdiCache.Consolas10Bold
             };
 
@@ -275,8 +275,8 @@ namespace RitualFlowerShop_V5
                 Text = "Đóng tủ",
                 Location = new Point(475, 6),
                 Size = new Size(92, 28),
-                BackColor = Color.DarkRed,
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.DarkRed,
+                ForeColor = System.Drawing.Color.White,
                 FlatStyle = FlatStyle.Flat
             };
             this.btnCloseShelf.Click += (s, e) => { isShelfOpen = false; pnlShelfOverlay.Visible = false;SoundManager.PlayShelf(); UpdateLiveDebugInfo(); };
@@ -290,14 +290,14 @@ namespace RitualFlowerShop_V5
                 {
                     Location = new Point(16 + col * 138, 46 + row * 145),
                     Size = new Size(130, 135),
-                    BackColor = Color.FromArgb(48, 32, 24),
-                    ForeColor = Color.Wheat,
+                    BackColor = System.Drawing.Color.FromArgb(48, 32, 24),
+                    ForeColor = System.Drawing.Color.Wheat,
                     Font = GdiCache.Consolas85Bold,
                     TextAlign = ContentAlignment.BottomCenter,
                     FlatStyle = FlatStyle.Flat,
                     Cursor = Cursors.Hand
                 };
-                slotBtn.FlatAppearance.BorderColor = Color.FromArgb(130, 95, 55);
+                slotBtn.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(130, 95, 55);
                 slotBtn.Paint += (s, e) => DrawMiniPotOnShelf(e.Graphics, idx, slotBtn.Width, slotBtn.Height);
                 slotBtn.Click += (s, e) => OnShelfSlotClicked(idx);
                 this.shelfSlotButtons.Add(slotBtn);
@@ -309,7 +309,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(88, 48),
                 Size = new Size(600, 370),
-                BackColor = Color.FromArgb(30, 22, 28),
+                BackColor = System.Drawing.Color.FromArgb(30, 22, 28),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false
             };
@@ -319,7 +319,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(700, 48),
                 Size = new Size(554, 370),
-                BackColor = Color.FromArgb(22, 24, 32),
+                BackColor = System.Drawing.Color.FromArgb(22, 24, 32),
                 BorderStyle = BorderStyle.FixedSingle
             };
 
@@ -341,16 +341,16 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(12, 430),
                 Size = new Size(676, 285),
-                BackColor = Color.FromArgb(34, 24, 18),
+                BackColor = System.Drawing.Color.FromArgb(34, 24, 18),
                 Cursor = Cursors.Hand
             };
             this.picBookCanvas.Paint += PicBookCanvas_Paint;
             this.picBookCanvas.MouseClick += PicBookCanvas_MouseClick;
 
-            this.btnBookPrev = new GameButton { Text = "< Lật trước", Location = new Point(16, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
-            this.btnBookToc = new GameButton { Text = "Mục Lục", Location = new Point(220, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(85, 62, 42), ForeColor = Color.Gold, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
-            this.btnBookClose = new GameButton { Text = "Gấp sách", Location = new Point(345, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(95, 45, 40), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
-            this.btnBookNext = new GameButton { Text = "Lật sau >", Location = new Point(555, 250), Size = new Size(105, 26), BackColor = Color.FromArgb(65, 48, 38), ForeColor = Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookPrev = new GameButton { Text = "< Lật trước", Location = new Point(16, 250), Size = new Size(105, 26), BackColor = System.Drawing.Color.FromArgb(65, 48, 38), ForeColor = System.Drawing.Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookToc = new GameButton { Text = "Mục Lục", Location = new Point(220, 250), Size = new Size(105, 26), BackColor = System.Drawing.Color.FromArgb(85, 62, 42), ForeColor = System.Drawing.Color.Gold, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookClose = new GameButton { Text = "Gấp sách", Location = new Point(345, 250), Size = new Size(105, 26), BackColor = System.Drawing.Color.FromArgb(95, 45, 40), ForeColor = System.Drawing.Color.White, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
+            this.btnBookNext = new GameButton { Text = "Lật sau >", Location = new Point(555, 250), Size = new Size(105, 26), BackColor = System.Drawing.Color.FromArgb(65, 48, 38), ForeColor = System.Drawing.Color.Wheat, FlatStyle = FlatStyle.Flat, Font = GdiCache.Consolas85Bold, Visible = false };
 
             this.btnBookPrev.Click += (s, e) => { if (bookSpread > 0) { SoundManager.PlayPageFlip(); bookSpread--; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); } };
             this.btnBookToc.Click += (s, e) => { SoundManager.PlayPageFlip(); bookSpread = 0; UpdateBookButtons(); picBookCanvas.Invalidate(); UpdateLiveDebugInfo(); };
@@ -364,7 +364,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(700, 430),
                 Size = new Size(310, 285),
-                BackColor = Color.FromArgb(28, 24, 30),
+                BackColor = System.Drawing.Color.FromArgb(28, 24, 30),
                 BorderStyle = BorderStyle.FixedSingle
             };
             this.picPlayerCard.Paint += PicPlayerCard_Paint;
@@ -375,10 +375,10 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(1022, 430),
                 Size = new Size(232, 285),
-                BackColor = Color.FromArgb(28, 24, 30),
+                BackColor = System.Drawing.Color.FromArgb(28, 24, 30),
                 BorderStyle = BorderStyle.FixedSingle
             };
-            this.lblItemHeader = new GameLabel { Text = "VẬT PHẨM HỖ TRỢ", Location = new Point(12, 6), AutoSize = true, ForeColor = Color.FromArgb(212, 163, 89), Font = GdiCache.Consolas95Bold };
+            this.lblItemHeader = new GameLabel { Text = "VẬT PHẨM HỖ TRỢ", Location = new Point(12, 6), AutoSize = true, ForeColor = System.Drawing.Color.FromArgb(212, 163, 89), Font = GdiCache.Consolas95Bold };
             this.pnlItemsBox.Controls.Add(this.lblItemHeader);
 
             for (int i = 0; i < 6; i++)
@@ -388,14 +388,14 @@ namespace RitualFlowerShop_V5
                 {
                     Location = new Point(10, 28 + i * 41),
                     Size = new Size(210, 37),
-                    BackColor = Color.FromArgb(44, 38, 48),
-                    ForeColor = Color.White,
+                    BackColor = System.Drawing.Color.FromArgb(44, 38, 48),
+                    ForeColor = System.Drawing.Color.White,
                     Font = GdiCache.Consolas85Bold,
                     TextAlign = ContentAlignment.TopCenter,
                     FlatStyle = FlatStyle.Flat,
                     Cursor = Cursors.Hand
                 };
-                btnIt.FlatAppearance.BorderColor = Color.FromArgb(95, 80, 105);
+                btnIt.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(95, 80, 105);
                 btnIt.Paint += (s, e) => DrawItemCooldownBar(e.Graphics, btnIt, SubItems[idx]);
                 btnIt.Click += (s, e) => UseSubItem(SubItems[idx]);
                 this.itemSlotButtons.Add(btnIt);
@@ -403,8 +403,8 @@ namespace RitualFlowerShop_V5
             }
             this.Controls.Add(this.pnlItemsBox);
 
-            this.pnlAdminPanel = new GamePanel { Size = new Size(340, 270), Location = new Point(470, 50), BackColor = Color.FromArgb(20, 20, 28), BorderStyle = BorderStyle.FixedSingle, Visible = false };
-            this.pnlLiveDebugPanel = new GamePanel { Size = new Size(495, 535), Location = new Point(760, 46), BackColor = Color.FromArgb(14, 20, 18), BorderStyle = BorderStyle.FixedSingle, Visible = false };
+            this.pnlAdminPanel = new GamePanel { Size = new Size(340, 270), Location = new Point(470, 50), BackColor = System.Drawing.Color.FromArgb(20, 20, 28), BorderStyle = BorderStyle.FixedSingle, Visible = false };
+            this.pnlLiveDebugPanel = new GamePanel { Size = new Size(495, 535), Location = new Point(760, 46), BackColor = System.Drawing.Color.FromArgb(14, 20, 18), BorderStyle = BorderStyle.FixedSingle, Visible = false };
             this.txtLiveDebugConsole = new TextBox
             {
                 Location = new Point(10, 32),
@@ -413,8 +413,8 @@ namespace RitualFlowerShop_V5
                 ReadOnly = true,
                 WordWrap = false,
                 ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.FromArgb(10, 15, 14),
-                ForeColor = Color.PaleGreen,
+                BackColor = System.Drawing.Color.FromArgb(10, 15, 14),
+                ForeColor = System.Drawing.Color.PaleGreen,
                 Font = GdiCache.Consolas8Regular,
                 BorderStyle = BorderStyle.FixedSingle
             };
@@ -429,7 +429,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(0, 0),
                 Size = new Size(1280, 765),
-                BackColor = Color.FromArgb(16, 13, 18)
+                BackColor = System.Drawing.Color.FromArgb(16, 13, 18)
             };
             this.pnlStartScreen.Paint += PnlStartScreen_Paint;
 
@@ -438,13 +438,13 @@ namespace RitualFlowerShop_V5
                 Text = "BẮT ĐẦU (CHỌN Ô SAVE V5)",
                 Location = new Point(470, 250),
                 Size = new Size(320, 52),
-                BackColor = Color.FromArgb(48, 88, 62),
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.FromArgb(48, 88, 62),
+                ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas11Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            this.btnStartOpenSaves.FlatAppearance.BorderColor = Color.Gold;
+            this.btnStartOpenSaves.FlatAppearance.BorderColor = System.Drawing.Color.Gold;
             this.btnStartOpenSaves.Click += (s, e) => OpenSaveSlotsPanel();
 
             this.btnStartQuickContinue = new Button
@@ -452,13 +452,13 @@ namespace RitualFlowerShop_V5
                 Text = "TIẾP TỤC LẦN CHƠI GẦN NHẤT",
                 Location = new Point(470, 318),
                 Size = new Size(320, 48),
-                BackColor = Color.FromArgb(58, 48, 74),
-                ForeColor = Color.Wheat,
+                BackColor = System.Drawing.Color.FromArgb(58, 48, 74),
+                ForeColor = System.Drawing.Color.Wheat,
                 Font = GdiCache.Consolas105Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            this.btnStartQuickContinue.FlatAppearance.BorderColor = Color.FromArgb(145, 115, 75);
+            this.btnStartQuickContinue.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(145, 115, 75);
             this.btnStartQuickContinue.Click += (s, e) =>
             {
                 int latest = SaveManager.FindLatestSaveSlot();
@@ -470,20 +470,20 @@ namespace RitualFlowerShop_V5
                 Text = "THOÁT TRÒ CHƠI (EXIT)",
                 Location = new Point(470, 382),
                 Size = new Size(320, 48),
-                BackColor = Color.FromArgb(88, 38, 40),
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.FromArgb(88, 38, 40),
+                ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas105Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            this.btnStartExit.FlatAppearance.BorderColor = Color.IndianRed;
+            this.btnStartExit.FlatAppearance.BorderColor = System.Drawing.Color.IndianRed;
             this.btnStartExit.Click += (s, e) => Application.Exit();
 
             this.pnlSaveSelectBox = new GamePanel
             {
                 Location = new Point(340, 225),
                 Size = new Size(580, 385),
-                BackColor = Color.FromArgb(26, 20, 25),
+                BackColor = System.Drawing.Color.FromArgb(26, 20, 25),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false
             };
@@ -495,7 +495,7 @@ namespace RitualFlowerShop_V5
             {
                 Location = new Point(450, 145),
                 Size = new Size(380, 410),
-                BackColor = Color.FromArgb(24, 20, 26),
+                BackColor = System.Drawing.Color.FromArgb(24, 20, 26),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false
             };
@@ -505,7 +505,7 @@ namespace RitualFlowerShop_V5
 
 
 
-            this.pnlDebuff = new Overlay
+            this.pnlDebuff = new AlphaPanel
             {
                 Location = new Point(0, 0),
                 Size = ClientSize

@@ -37,7 +37,7 @@ namespace RitualFlowerShop_V5
                 Text = $"GIAN HÀNG ĐÊM KHUYA — TÚI TIỀN: {coins} XU",
                 Location = new Point(16, 12),
                 AutoSize = true,
-                ForeColor = Color.Gold,
+                ForeColor = System.Drawing.Color.Gold,
                 Font = GdiCache.Consolas105Bold
             };
 
@@ -46,8 +46,8 @@ namespace RitualFlowerShop_V5
                 Text = "Xong giao dịch (Đóng sạp)",
                 Location = new Point(382, 8),
                 Size = new Size(202, 28),
-                BackColor = Color.FromArgb(65, 88, 68),
-                ForeColor = Color.White,
+                BackColor = System.Drawing.Color.FromArgb(65, 88, 68),
+                ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas85Bold,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
@@ -73,7 +73,7 @@ namespace RitualFlowerShop_V5
                 {
                     Location = new Point(16, 46 + cardIdx * 78),
                     Size = new Size(568, 70),
-                    BackColor = Color.FromArgb(40, 32, 42),
+                    BackColor = System.Drawing.Color.FromArgb(40, 32, 42),
                     BorderStyle = BorderStyle.FixedSingle
                 };
 
@@ -83,7 +83,7 @@ namespace RitualFlowerShop_V5
                     Text = $"{item.Name}{qtyLabel} — {actualPrice} Xu",
                     Location = new Point(10, 6),
                     AutoSize = true,
-                    ForeColor = Color.Wheat,
+                    ForeColor = System.Drawing.Color.Wheat,
                     Font = GdiCache.Consolas95Bold
                 };
 
@@ -92,7 +92,7 @@ namespace RitualFlowerShop_V5
                     Text = item.MerchantPitch,
                     Location = new Point(10, 27),
                     Size = new Size(430, 36),
-                    ForeColor = Color.Silver,
+                    ForeColor = System.Drawing.Color.Silver,
                     Font = GdiCache.Segoe85Regular
                 };
 
@@ -101,8 +101,8 @@ namespace RitualFlowerShop_V5
                     Text = coins >= actualPrice ? "MUA" : "THIẾU XU",
                     Location = new Point(452, 16),
                     Size = new Size(102, 36),
-                    BackColor = coins >= actualPrice ? Color.FromArgb(52, 108, 68) : Color.FromArgb(62, 52, 52),
-                    ForeColor = Color.White,
+                    BackColor = coins >= actualPrice ? System.Drawing.Color.FromArgb(52, 108, 68) : System.Drawing.Color.FromArgb(62, 52, 52),
+                    ForeColor = System.Drawing.Color.White,
                     Font = GdiCache.Consolas9Bold,
                     FlatStyle = FlatStyle.Flat,
                     Enabled = coins >= actualPrice,
@@ -135,7 +135,7 @@ namespace RitualFlowerShop_V5
                     Text = "Bạn đã mua toàn bộ bảo vật đặc biệt của Lão Thương Nhân!",
                     Location = new Point(95, 165),
                     AutoSize = true,
-                    ForeColor = Color.MediumAquamarine,
+                    ForeColor = System.Drawing.Color.MediumAquamarine,
                     Font = GdiCache.Consolas10Bold
                 };
                 pnlMerchantShopOverlay.Controls.Add(lblEmpty);

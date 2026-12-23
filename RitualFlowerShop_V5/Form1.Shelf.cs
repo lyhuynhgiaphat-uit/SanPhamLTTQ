@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Drawing.Imaging;
 
 namespace RitualFlowerShop_V5
 {
@@ -70,22 +71,30 @@ namespace RitualFlowerShop_V5
                 if (size < 16) size = 16;
                 int x = (w - size) / 2;
                 int y = h - size - 24;
-                GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
+                
 
-                if (shelfEye >= 2)
+                if (shelfEye == 1)
                 {
-                    using (var veil = new SolidBrush(Color.FromArgb(135, 20, 20, 24)))
+                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(135, 20, 20, 100)))
+                    {                      
+                        using (var attrs = new ImageAttributes())
+                        {
+                            attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
+                            GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size), attrs);
+                        }
+                    }
+                }
+                else if (shelfEye >=2)
+                {
+                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(255, 45, 45, 50)))
                     {
                         g.FillRectangle(veil, x, y, size, size);
                     }
                 }
-                else if (shelfEye >= 1 || dimColorPenalty)
+                else
                 {
-                    using (var veil = new SolidBrush(Color.FromArgb(120, 45, 45, 50)))
-                    {
-                        g.FillRectangle(veil, x, y, size, size);
-                    }
-                }
+                    GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
+                }   
                 return;
             }
 

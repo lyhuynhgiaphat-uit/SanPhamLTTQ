@@ -83,7 +83,7 @@ namespace RitualFlowerShop_V5
             if (!isBookOpen)
             {
                 Rectangle cover = new Rectangle(155, 16, 366, 252);
-                using (SolidBrush leather = new SolidBrush(Color.FromArgb(62, 34, 26)))
+                using (SolidBrush leather = new SolidBrush(System.Drawing.Color.FromArgb(62, 34, 26)))
                     g.FillRectangle(leather, cover);
                 g.DrawRectangle(GdiCache.BorderGold25, cover);
                 g.DrawRectangle(GdiCache.BorderGold1, cover.X + 10, cover.Y + 10, cover.Width - 20, cover.Height - 20);
@@ -162,7 +162,7 @@ namespace RitualFlowerShop_V5
             if (p.IsTextCorrupted || debuffLangVisual)
             {
                 g.DrawString(p.Name, GdiCache.Consolas105Bold, GdiCache.InkDark, x, y);
-                using (SolidBrush inkBlot = new SolidBrush(Color.FromArgb(225, 22, 18, 24)))
+                using (SolidBrush inkBlot = new SolidBrush(System.Drawing.Color.FromArgb(225, 22, 18, 24)))
                     g.FillEllipse(inkBlot, x + 10, y + 34, width - 25, 165);
                 g.DrawString("[Vệt mực đen trào ngược che kín trang giấy.\nDùng Giấy Thấm Mực Cổ để làm sạch]", GdiCache.Segoe85Italic, Brushes.Wheat, new RectangleF(x + 22, y + 85, width - 45, 70));
                 return;

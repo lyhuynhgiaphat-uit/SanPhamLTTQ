@@ -80,6 +80,7 @@
     <Compile Include="Form1.Debuffs.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="GameModelClass\ColorAdjustment.cs" />
     <Compile Include="GameModelClass\GameBox.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -127,7 +128,7 @@
     <Compile Include="GameModelClass\GamePanel.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="GameModelClass\Overlay.cs">
+    <Compile Include="GameModelClass\AlphaPanel.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="GameModelClass\SavedLetters.cs" />

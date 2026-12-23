@@ -30,9 +30,9 @@ namespace RitualFlowerShop_V5
             g.TranslateTransform(left, top);
             g.ScaleTransform(size / 100f, size / 100f);
 
-            using (SolidBrush icB = new SolidBrush(Color.White))
-            using (Pen slash = new Pen(Color.White, 6))    // width is in design units, so it scales too
-            using (Pen whitePen = new Pen(Color.White, 3))
+            using (SolidBrush icB = new SolidBrush(System.Drawing.Color.White))
+            using (Pen slash = new Pen(System.Drawing.Color.White, 6))    // width is in design units, so it scales too
+            using (Pen whitePen = new Pen(System.Drawing.Color.White, 3))
             {
                 if (chosenSense == "eye")
                 {

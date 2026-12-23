@@ -39,27 +39,27 @@ namespace RitualFlowerShop_V5
         public static readonly Font Segoe8Bold = new Font("Segoe UI", 8f, FontStyle.Bold);
         public static readonly Font Segoe8Italic = new Font("Segoe UI", 8f, FontStyle.Italic);
 
-        public static readonly SolidBrush BgDark26 = new SolidBrush(Color.FromArgb(26, 22, 28));
-        public static readonly SolidBrush Parchment232 = new SolidBrush(Color.FromArgb(232, 220, 194));
-        public static readonly SolidBrush Parchment226 = new SolidBrush(Color.FromArgb(226, 213, 186));
-        public static readonly SolidBrush Parchment218 = new SolidBrush(Color.FromArgb(218, 204, 174));
-        public static readonly SolidBrush Parchment212 = new SolidBrush(Color.FromArgb(212, 195, 160));
-        public static readonly SolidBrush NotePaper = new SolidBrush(Color.FromArgb(236, 226, 202));
-        public static readonly SolidBrush ClothBrush = new SolidBrush(Color.FromArgb(124, 118, 112));
-        public static readonly SolidBrush Shadow90 = new SolidBrush(Color.FromArgb(90, 0, 0, 0));
-        public static readonly SolidBrush InkDark = new SolidBrush(Color.FromArgb(30, 22, 18));
-        public static readonly SolidBrush SpeechFill = new SolidBrush(Color.FromArgb(246, 241, 232));
-        public static readonly SolidBrush MerchantSpeechFill = new SolidBrush(Color.FromArgb(245, 238, 222));
+        public static readonly SolidBrush BgDark26 = new SolidBrush(System.Drawing.Color.FromArgb(26, 22, 28));
+        public static readonly SolidBrush Parchment232 = new SolidBrush(System.Drawing.Color.FromArgb(232, 220, 194));
+        public static readonly SolidBrush Parchment226 = new SolidBrush(System.Drawing.Color.FromArgb(226, 213, 186));
+        public static readonly SolidBrush Parchment218 = new SolidBrush(System.Drawing.Color.FromArgb(218, 204, 174));
+        public static readonly SolidBrush Parchment212 = new SolidBrush(System.Drawing.Color.FromArgb(212, 195, 160));
+        public static readonly SolidBrush NotePaper = new SolidBrush(System.Drawing.Color.FromArgb(236, 226, 202));
+        public static readonly SolidBrush ClothBrush = new SolidBrush(System.Drawing.Color.FromArgb(124, 118, 112));
+        public static readonly SolidBrush Shadow90 = new SolidBrush(System.Drawing.Color.FromArgb(90, 0, 0, 0));
+        public static readonly SolidBrush InkDark = new SolidBrush(System.Drawing.Color.FromArgb(30, 22, 18));
+        public static readonly SolidBrush SpeechFill = new SolidBrush(System.Drawing.Color.FromArgb(246, 241, 232));
+        public static readonly SolidBrush MerchantSpeechFill = new SolidBrush(System.Drawing.Color.FromArgb(245, 238, 222));
 
-        public static readonly Pen BorderGold25 = new Pen(Color.FromArgb(135, 102, 58), 2.5f);
-        public static readonly Pen BorderGold1 = new Pen(Color.FromArgb(75, 58, 38), 1f);
-        public static readonly Pen DividerGold15 = new Pen(Color.FromArgb(145, 112, 65), 1.5f);
-        public static readonly Pen BookFramePen = new Pen(Color.FromArgb(85, 58, 38), 3f);
-        public static readonly Pen MirrorFramePen = new Pen(Color.FromArgb(145, 112, 72), 3.5f);
-        public static readonly Pen WoodMullionPen = new Pen(Color.FromArgb(34, 22, 16), 6f);
-        public static readonly Pen SillEdgePen = new Pen(Color.FromArgb(88, 58, 38), 3f);
-        public static readonly Pen CoinBoxPen = new Pen(Color.FromArgb(195, 150, 65), 2f);
-        public static readonly Pen ClothBorderPen = new Pen(Color.FromArgb(72, 68, 62), 2.5f);
-        public static readonly Pen ClothStitchPen = new Pen(Color.FromArgb(88, 82, 76), 1f) { DashStyle = DashStyle.Dash };
+        public static readonly Pen BorderGold25 = new Pen(System.Drawing.Color.FromArgb(135, 102, 58), 2.5f);
+        public static readonly Pen BorderGold1 = new Pen(System.Drawing.Color.FromArgb(75, 58, 38), 1f);
+        public static readonly Pen DividerGold15 = new Pen(System.Drawing.Color.FromArgb(145, 112, 65), 1.5f);
+        public static readonly Pen BookFramePen = new Pen(System.Drawing.Color.FromArgb(85, 58, 38), 3f);
+        public static readonly Pen MirrorFramePen = new Pen(System.Drawing.Color.FromArgb(145, 112, 72), 3.5f);
+        public static readonly Pen WoodMullionPen = new Pen(System.Drawing.Color.FromArgb(34, 22, 16), 6f);
+        public static readonly Pen SillEdgePen = new Pen(System.Drawing.Color.FromArgb(88, 58, 38), 3f);
+        public static readonly Pen CoinBoxPen = new Pen(System.Drawing.Color.FromArgb(195, 150, 65), 2f);
+        public static readonly Pen ClothBorderPen = new Pen(System.Drawing.Color.FromArgb(72, 68, 62), 2.5f);
+        public static readonly Pen ClothStitchPen = new Pen(System.Drawing.Color.FromArgb(88, 82, 76), 1f) { DashStyle = DashStyle.Dash };
     }
 }

@@ -18,7 +18,7 @@ namespace RitualFlowerShop_V5
         private bool isGameOverMistakesPending = false;
         private string speechOverrideTitle = null;
         private string speechOverrideBody = null;
-        private Color speechOverrideTitleColor = Color.SaddleBrown;
+        private System.Drawing.Color speechOverrideTitleColor = System.Drawing.Color.SaddleBrown;
 
         private bool IsScrollLetterVisibleOnDesk()
         {
@@ -32,10 +32,10 @@ namespace RitualFlowerShop_V5
             isWaitingClickToAdvance = false;
             speechOverrideTitle = null;
             speechOverrideBody = null;
-            speechOverrideTitleColor = Color.SaddleBrown;
+            speechOverrideTitleColor = System.Drawing.Color.SaddleBrown;
         }
 
-        private void ShowInSpeechBox(string title, string body, Color titleColor, bool waitForClickToAdvance = false)
+        private void ShowInSpeechBox(string title, string body, System.Drawing.Color titleColor, bool waitForClickToAdvance = false)
         {
             speechOverrideTitle = title;
             speechOverrideBody = body;
@@ -201,12 +201,12 @@ namespace RitualFlowerShop_V5
             SetupHighQualityGraphics(g);
             int w = picCustomerWindow.Width, h = picCustomerWindow.Height;
 
-            Color skyTop = dimColorPenalty ? Color.FromArgb(20, 20, 24) : Color.FromArgb(16, 20, 32);
-            Color skyBot = dimColorPenalty ? Color.FromArgb(30, 30, 34) : Color.FromArgb(28, 34, 48);
+            System.Drawing.Color skyTop = dimColorPenalty ? System.Drawing.Color.FromArgb(20, 20, 24) : System.Drawing.Color.FromArgb(16, 20, 32);
+            System.Drawing.Color skyBot = dimColorPenalty ? System.Drawing.Color.FromArgb(30, 30, 34) : System.Drawing.Color.FromArgb(28, 34, 48);
             using (LinearGradientBrush skyBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), skyTop, skyBot, LinearGradientMode.Vertical))
                 g.FillRectangle(skyBrush, 0, 0, w, h);
 
-            using (SolidBrush mistBrush = new SolidBrush(Color.FromArgb(26, 195, 205, 220)))
+            using (SolidBrush mistBrush = new SolidBrush(System.Drawing.Color.FromArgb(26, 195, 205, 220)))
             {
                 g.FillEllipse(mistBrush, 30, 40, 14, 14);
                 g.FillEllipse(mistBrush, 460, 75, 18, 18);
@@ -221,7 +221,7 @@ namespace RitualFlowerShop_V5
 
             if (currentPhase == DayPhase.MerchantEvening)
             {
-                DrawCharacterSilhouette(g, w / 2, 166, Color.FromArgb(72, 54, 42), true);
+                DrawCharacterSilhouette(g, w / 2, 166, System.Drawing.Color.FromArgb(72, 54, 42), true);
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
                 Rectangle speech = new Rectangle(18, h - 112, w - 36, 98);
@@ -233,7 +233,7 @@ namespace RitualFlowerShop_V5
             else if ((currentPhase == DayPhase.CustomerWaiting || currentPhase == DayPhase.Testing5Sec || isWaitingClickToAdvance) && customerIndex < DailyCustomers.Count)
             {
                 var c = DailyCustomers[customerIndex];
-                Color coat = dimColorPenalty ? Color.FromArgb(75, 75, 78) : c.CoatColor;
+                System.Drawing.Color coat = dimColorPenalty ? System.Drawing.Color.FromArgb(75, 75, 78) : c.CoatColor;
 
                 string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
                 if (SpriteManager.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
@@ -256,7 +256,7 @@ namespace RitualFlowerShop_V5
 
                 if (isHoveringCustomer && !isWaitingClickToAdvance)
                 {
-                    using (Pen hoverPen = new Pen(Color.FromArgb(160, 215, 185, 110), 1.5f) { DashStyle = DashStyle.Dash })
+                    using (Pen hoverPen = new Pen(System.Drawing.Color.FromArgb(160, 215, 185, 110), 1.5f) { DashStyle = DashStyle.Dash })
                         g.DrawRectangle(hoverPen, rectCustomerHoverZone);
                     string hint = isShowingCustomerInspect ? "[Click để quay lại lời thoại]" : "[Click để quan sát dáng vẻ khách]";
                     SizeF hintSz = g.MeasureString(hint, GdiCache.Consolas8Bold);
@@ -269,7 +269,7 @@ namespace RitualFlowerShop_V5
 
                 string headerTitle;
                 string bodyText;
-                Color headerColor;
+                System.Drawing.Color headerColor;
 
                 if (isWaitingClickToAdvance && !string.IsNullOrEmpty(speechOverrideBody))
                 {
@@ -281,7 +281,7 @@ namespace RitualFlowerShop_V5
                 {
                     headerTitle = $"QUAN SÁT: {c.Name.ToUpper()}";
                     bodyText = $"• Trạng thái: {c.InspectStatus}\n• Vật mang theo: {c.CarriedItem}";
-                    headerColor = Color.DarkSlateBlue;
+                    headerColor = System.Drawing.Color.DarkSlateBlue;
                 }
                 else
                 {
@@ -289,7 +289,7 @@ namespace RitualFlowerShop_V5
                     bodyText = currentPhase == DayPhase.Testing5Sec
                         ? $"\"Đợi tôi một lát... để tôi thử đặt chậu {pendingChosenPlant?.Name} này trước ngọn nến...\""
                         : (c.IsDialogueRestored ? c.RestoredChimeDialogue : (c.IsDialogueCorrupted ? c.CorruptedDialogue : c.FullDialogue));
-                    headerColor = Color.SaddleBrown;
+                    headerColor = System.Drawing.Color.SaddleBrown;
                 }
 
                 using (SolidBrush titleBrush = new SolidBrush(headerColor))
@@ -331,19 +331,19 @@ namespace RitualFlowerShop_V5
                     glow.AddEllipse(x - 10, y - 6, w + 20, h + 12);
                     using (PathGradientBrush pgb = new PathGradientBrush(glow))
                     {
-                        pgb.CenterColor = Color.FromArgb(85, 255, 215, 110);
-                        pgb.SurroundColors = new[] { Color.FromArgb(0, 255, 215, 110) };
+                        pgb.CenterColor = System.Drawing.Color.FromArgb(85, 255, 215, 110);
+                        pgb.SurroundColors = new[] { System.Drawing.Color.FromArgb(0, 255, 215, 110) };
                         g.FillPath(pgb, glow);
                     }
                 }
             }
 
-            using (SolidBrush shadow = new SolidBrush(Color.FromArgb(115, 0, 0, 0)))
+            using (SolidBrush shadow = new SolidBrush(System.Drawing.Color.FromArgb(115, 0, 0, 0)))
                 g.FillEllipse(shadow, x + 2, y + h - 5, w - 4, 6);
 
             Rectangle body = new Rectangle(x + 5, y + 3, w - 10, h - 6);
-            Color paperLight = dimColorPenalty ? Color.FromArgb(205, 205, 205) : Color.FromArgb(236, 218, 178);
-            Color paperDark = dimColorPenalty ? Color.FromArgb(145, 145, 145) : Color.FromArgb(196, 170, 126);
+            System.Drawing.Color paperLight = dimColorPenalty ? System.Drawing.Color.FromArgb(205, 205, 205) : System.Drawing.Color.FromArgb(236, 218, 178);
+            System.Drawing.Color paperDark = dimColorPenalty ? System.Drawing.Color.FromArgb(145, 145, 145) : System.Drawing.Color.FromArgb(196, 170, 126);
             using (LinearGradientBrush pb = new LinearGradientBrush(body, paperLight, paperDark, LinearGradientMode.Vertical))
                 g.FillRectangle(pb, body);
 
@@ -352,19 +352,19 @@ namespace RitualFlowerShop_V5
                 g.FillEllipse(rollEnd, x + 2, y + 3, 6, h - 6);
                 g.FillEllipse(rollEnd, x + w - 8, y + 3, 6, h - 6);
             }
-            using (Pen outline = new Pen(Color.FromArgb(72, 48, 30), 1f))
+            using (Pen outline = new Pen(System.Drawing.Color.FromArgb(72, 48, 30), 1f))
             {
                 g.DrawRectangle(outline, body);
                 g.DrawEllipse(outline, x + 2, y + 3, 6, h - 6);
                 g.DrawEllipse(outline, x + w - 8, y + 3, 6, h - 6);
             }
 
-            Color ribbonCol = (currentDay == 3 && !day3GiftOpened)
-                ? Color.FromArgb(195, 142, 48)
-                : Color.FromArgb(158, 42, 42);
+            System.Drawing.Color ribbonCol = (currentDay == 3 && !day3GiftOpened)
+                ? System.Drawing.Color.FromArgb(195, 142, 48)
+                : System.Drawing.Color.FromArgb(158, 42, 42);
             using (SolidBrush rb = new SolidBrush(ribbonCol))
                 g.FillRectangle(rb, x + w / 2 - 3, y + 2, 6, h - 4);
-            using (Pen rPen = new Pen(Color.FromArgb(90, 20, 20), 1f))
+            using (Pen rPen = new Pen(System.Drawing.Color.FromArgb(90, 20, 20), 1f))
                 g.DrawRectangle(rPen, x + w / 2 - 3, y + 2, 6, h - 4);
         }
 
@@ -377,12 +377,12 @@ namespace RitualFlowerShop_V5
 
             Rectangle rect = new Rectangle(centerX - diameter / 2, centerY - diameter / 2, diameter, diameter);
 
-            using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(165, 18, 16, 22)))
+            using (SolidBrush bgBrush = new SolidBrush(System.Drawing.Color.FromArgb(165, 18, 16, 22)))
                 g.FillEllipse(bgBrush, rect);
 
-            Color pieColor = timeLeft > 60 ? Color.FromArgb(220, 212, 168, 78)
-                           : (timeLeft > 30 ? Color.FromArgb(230, 230, 130, 50)
-                                            : Color.FromArgb(240, 215, 55, 55));
+            System.Drawing.Color pieColor = timeLeft > 60 ? System.Drawing.Color.FromArgb(220, 212, 168, 78)
+                           : (timeLeft > 30 ? System.Drawing.Color.FromArgb(230, 230, 130, 50)
+                                            : System.Drawing.Color.FromArgb(240, 215, 55, 55));
 
             if (sweepAngle > 0.5f)
             {
@@ -390,7 +390,7 @@ namespace RitualFlowerShop_V5
                     g.FillPie(pieBrush, rect, startAngle, sweepAngle);
             }
 
-            using (Pen rimPen = new Pen(Color.FromArgb(220, 185, 135, 70), 2f))
+            using (Pen rimPen = new Pen(System.Drawing.Color.FromArgb(220, 185, 135, 70), 2f))
                 g.DrawEllipse(rimPen, rect);
 
             string secText = $"{timeLeft}s";
@@ -409,18 +409,18 @@ namespace RitualFlowerShop_V5
                 new Point(w, topY + topDepth),
                 new Point(0, topY + topDepth)
             };
-            Color topWood = dimColorPenalty ? Color.FromArgb(52, 48, 46) : Color.FromArgb(86, 56, 36);
+            System.Drawing.Color topWood = dimColorPenalty ? System.Drawing.Color.FromArgb(52, 48, 46) : System.Drawing.Color.FromArgb(86, 56, 36);
             using (SolidBrush topBrush = new SolidBrush(topWood))
                 g.FillPolygon(topBrush, deskTopPts);
 
             Rectangle frontRect = new Rectangle(0, topY + topDepth, w, h - (topY + topDepth));
-            Color bodyTop = dimColorPenalty ? Color.FromArgb(36, 34, 32) : Color.FromArgb(54, 34, 22);
-            Color bodyBot = dimColorPenalty ? Color.FromArgb(22, 20, 20) : Color.FromArgb(30, 18, 12);
+            System.Drawing.Color bodyTop = dimColorPenalty ? System.Drawing.Color.FromArgb(36, 34, 32) : System.Drawing.Color.FromArgb(54, 34, 22);
+            System.Drawing.Color bodyBot = dimColorPenalty ? System.Drawing.Color.FromArgb(22, 20, 20) : System.Drawing.Color.FromArgb(30, 18, 12);
             using (LinearGradientBrush bodyBrush = new LinearGradientBrush(frontRect, bodyTop, bodyBot, LinearGradientMode.Vertical))
                 g.FillRectangle(bodyBrush, frontRect);
 
             g.DrawLine(GdiCache.SillEdgePen, 0, topY, w, topY);
-            using (Pen trimPen = new Pen(dimColorPenalty ? Color.Gray : Color.FromArgb(148, 112, 64), 2f))
+            using (Pen trimPen = new Pen(dimColorPenalty ? System.Drawing.Color.Gray : System.Drawing.Color.FromArgb(148, 112, 64), 2f))
                 g.DrawLine(trimPen, 0, topY + topDepth, w, topY + topDepth);
 
             int candleX = 62;
@@ -433,8 +433,8 @@ namespace RitualFlowerShop_V5
                     halo.AddEllipse(candleX - 34, candleBaseY - 46, 68, 60);
                     using (PathGradientBrush pgb = new PathGradientBrush(halo))
                     {
-                        pgb.CenterColor = Color.FromArgb(55, 255, 195, 95);
-                        pgb.SurroundColors = new[] { Color.FromArgb(0, 255, 195, 95) };
+                        pgb.CenterColor = System.Drawing.Color.FromArgb(55, 255, 195, 95);
+                        pgb.SurroundColors = new[] { System.Drawing.Color.FromArgb(0, 255, 195, 95) };
                         g.FillPath(pgb, halo);
                     }
                 }
@@ -443,7 +443,7 @@ namespace RitualFlowerShop_V5
             g.FillEllipse(Brushes.DarkGoldenrod, candleX - 13, candleBaseY - 3, 26, 6);
             g.DrawEllipse(Pens.Black, candleX - 13, candleBaseY - 3, 26, 6);
 
-            using (SolidBrush waxBrush = new SolidBrush(dimColorPenalty ? Color.LightGray : Color.FromArgb(238, 226, 198)))
+            using (SolidBrush waxBrush = new SolidBrush(dimColorPenalty ? System.Drawing.Color.LightGray : System.Drawing.Color.FromArgb(238, 226, 198)))
                 g.FillRectangle(waxBrush, candleX - 4, candleBaseY - 19, 8, 17);
             g.DrawRectangle(Pens.Black, candleX - 4, candleBaseY - 19, 8, 17);
 
@@ -458,12 +458,12 @@ namespace RitualFlowerShop_V5
             g.FillEllipse(dimColorPenalty ? Brushes.White : Brushes.Yellow, candleX - 2, candleBaseY - 26, 4, 5);
         }
 
-        private void DrawCharacterSilhouette(Graphics g, int cx, int cy, Color coatColor, bool isMerchant)
+        private void DrawCharacterSilhouette(Graphics g, int cx, int cy, System.Drawing.Color coatColor, bool isMerchant)
         {
             using (SolidBrush coatBrush = new SolidBrush(coatColor))
                 g.FillPie(coatBrush, cx - 76, cy - 12, 152, 165, 180, 180);
 
-            using (SolidBrush faceBrush = new SolidBrush(dimColorPenalty ? Color.FromArgb(165, 162, 158) : Color.FromArgb(216, 192, 168)))
+            using (SolidBrush faceBrush = new SolidBrush(dimColorPenalty ? System.Drawing.Color.FromArgb(165, 162, 158) : System.Drawing.Color.FromArgb(216, 192, 168)))
                 g.FillEllipse(faceBrush, cx - 28, cy - 68, 56, 64);
 
             g.FillEllipse(Brushes.Black, cx - 12, cy - 42, 6, 6);
@@ -477,7 +477,7 @@ namespace RitualFlowerShop_V5
             }
             else
             {
-                using (SolidBrush hoodBrush = new SolidBrush(Color.FromArgb(46, 42, 50)))
+                using (SolidBrush hoodBrush = new SolidBrush(System.Drawing.Color.FromArgb(46, 42, 50)))
                     g.FillPie(hoodBrush, cx - 30, cy - 72, 60, 38, 180, 180);
             }
         }

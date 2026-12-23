@@ -332,7 +332,7 @@ namespace RitualFlowerShop_V5
                         if (cp.Length >= 3)
                         {
                             var targetP = AllEncyclopediaPlants.FirstOrDefault(x => x.Id == cp[1]) ?? DailyShelfPlants[0].Def;
-                            Color coat = Color.FromArgb(int.Parse(cp[2]));
+                            System.Drawing.Color coat = System.Drawing.Color.FromArgb(int.Parse(cp[2]));
                             var custObj = GameDatabase.CreateCustomer(cp[0], targetP, coat);
                             if (cp.Length >= 4) custObj.IsDialogueCorrupted = bool.Parse(cp[3]);
                             if (cp.Length >= 5) custObj.IsDialogueRestored = bool.Parse(cp[4]);
@@ -341,7 +341,7 @@ namespace RitualFlowerShop_V5
                     }
                 }
                 if (DailyCustomers.Count == 0)
-                    DailyCustomers.Add(GameDatabase.CreateCustomer("Bà Lão Bán Bánh", DailyShelfPlants[0].Def, Color.FromArgb(115, 105, 115)));
+                    DailyCustomers.Add(GameDatabase.CreateCustomer("Bà Lão Bán Bánh", DailyShelfPlants[0].Def, System.Drawing.Color.FromArgb(115, 105, 115)));
 
                 isBookOpen = false;
                 bookSpread = 0;
@@ -641,7 +641,7 @@ namespace RitualFlowerShop_V5
                             body += $"\nThuế Nhận Thức: {taxMsg}";
                         }
 
-                        ShowInSpeechBox("HOÀN THÀNH NGHI LỄ", body, Color.DarkGreen, waitForClickToAdvance: true);
+                        ShowInSpeechBox("HOÀN THÀNH NGHI LỄ", body, System.Drawing.Color.DarkGreen, waitForClickToAdvance: true);
                     }
                     else
                     {

@@ -20,7 +20,7 @@ namespace RitualFlowerShop_V5
         public string SmellDesc { get; set; }
         public string SoundDesc { get; set; }
         public string TouchDesc { get; set; }
-        public Color FlowerColor { get; set; }
+        public System.Drawing.Color FlowerColor { get; set; }
         public string PotType { get; set; }
         public bool IsTextCorrupted { get; set; }
     }

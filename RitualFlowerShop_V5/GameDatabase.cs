@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -16,17 +17,17 @@ namespace RitualFlowerShop_V5
         private static readonly Dictionary<string, Image> CustomerSpriteCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static bool spritesLoaded = false;
 
-        public class ColorArrayConverter : JsonConverter<Color>
+        public class ColorArrayConverter : JsonConverter<System.Drawing.Color>
         {
-            public override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            public override System.Drawing.Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             {
                 var v = JsonSerializer.Deserialize<int[]>(ref reader, options);
                 if (v == null || v.Length != 3)
                     throw new JsonException("Color must be an array of 3 numbers");
-                return Color.FromArgb(v[0], v[1], v[2]);
+                return System.Drawing.Color.FromArgb(v[0], v[1], v[2]);
             }
 
-            public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options)
+            public override void Write(Utf8JsonWriter writer, System.Drawing.Color value, JsonSerializerOptions options)
             {
                 writer.WriteStartArray();
                 writer.WriteNumberValue(value.R);
@@ -210,7 +211,7 @@ namespace RitualFlowerShop_V5
             return false;
         }
 
-        public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect)
+        public static void DrawPixelImage(Graphics g, Image img, Rectangle destRect,ImageAttributes attr=null)
         {
             if (img == null) return;
             InterpolationMode oldInterp = g.InterpolationMode;
@@ -221,7 +222,7 @@ namespace RitualFlowerShop_V5
             g.PixelOffsetMode = PixelOffsetMode.Half;
             g.SmoothingMode = SmoothingMode.None;
 
-            g.DrawImage(img, destRect);
+            g.DrawImage(img,destRect, 0, 0, img.Width, img.Height,GraphicsUnit.Pixel,attr);
 
             g.InterpolationMode = oldInterp;
             g.PixelOffsetMode = oldOffset;
@@ -311,7 +312,7 @@ namespace RitualFlowerShop_V5
             return fallback;
         }
 
-        public static CustomerDef CreateCustomer(string name, PlantDef targetPlant, Color coat)
+        public static CustomerDef CreateCustomer(string name, PlantDef targetPlant, System.Drawing.Color coat)
         {
             string file = "Speeches.json";
             string json = File.ReadAllText(Path.Combine(assetfolder, file));
