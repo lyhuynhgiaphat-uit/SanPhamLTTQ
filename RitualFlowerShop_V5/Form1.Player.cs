@@ -14,11 +14,11 @@ namespace RitualFlowerShop_V5
 
         private int GetEffectiveEyeLevel(bool isOnWorkbench)
         {
-            if (isOnWorkbench && tempPrismBoost) return 0;
+            if (tempPrismBoost) return 0;
             return eyeDebuffLevel;
         }
 
-        private string ApplyPerceptualTaxByDay()
+        private string ApplyPerceptualTaxByDay(bool showPopup = true)
         {
             List<string> candidates = new List<string>();
 
@@ -87,8 +87,12 @@ namespace RitualFlowerShop_V5
                     break;
             }
 
-            SoundManager.PlayDebuff();
-            DebuffPopUp(time_debufficon);
+            if (showPopup)
+            {
+                SoundManager.PlayDebuff();
+                DebuffPopUp(time_debufficon);
+            }
+
             InvalidateAllGameplayCanvases();
             return msg;
         }

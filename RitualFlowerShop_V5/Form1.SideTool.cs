@@ -119,7 +119,9 @@ namespace RitualFlowerShop_V5
                 tempPrismBoost = true;
                 item.CurrentCooldown = item.CooldownMax;
                 currentInspectNote = "Đã đưa chậu hoa qua Kính Lọc Quang Phổ — hình dáng và màu sắc thật hiện rõ.";
+                RefreshShelfSlotTexts();
                 picWorkbench.Invalidate();
+                picPlayerCard.Invalidate();
             }
             else if (item.Id == "MintDrops")
             {

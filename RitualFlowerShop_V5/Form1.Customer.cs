@@ -16,6 +16,7 @@ namespace RitualFlowerShop_V5
         private bool isShowingCustomerInspect = false;
         private bool isWaitingClickToAdvance = false;
         private bool isGameOverMistakesPending = false;
+        private bool hasPendingDebuffPopup = false;
         private string speechOverrideTitle = null;
         private string speechOverrideBody = null;
         private System.Drawing.Color speechOverrideTitleColor = System.Drawing.Color.SaddleBrown;
@@ -44,6 +45,24 @@ namespace RitualFlowerShop_V5
             picCustomerWindow.Invalidate();
         }
 
+        private string GetMerchantEveningDialogue()
+        {
+            if (isDay3MerchantFinale)
+            {
+                return day3MerchantLine ?? "\"Đêm thứ ba đã chạm đáy... Nhấn vào ta để trò chuyện trước khi khép cửa.\"";
+            }
+
+            if (currentDay >= 2)
+            {
+                return "\"Sương biên giới thích ăn những đôi mắt mệt mỏi, nhưng lại nể trọng kẻ biết giữ ngân lượng... " +
+                       "Nếu tới bình minh cuối cùng, túi xu của ngươi đủ nặng để làm trĩu cán cân, " +
+                       "ta có thể mở một ngã rẽ không ghi trong Dược Điển.\"";
+            }
+
+            return "\"Đêm sương biên giới bào mòn giác quan nhanh lắm, kẻ giữ tiệm trẻ... " +
+                   "Hãy chọn lấy thứ giúp ngươi giữ trọn ký ức và đôi mắt sáng.\"";
+        }
+
         private void StartCustomerPhase()
         {
             if (!isSessionActive) return;
@@ -53,7 +72,7 @@ namespace RitualFlowerShop_V5
             if (customerIndex >= DailyCustomers.Count)
             {
                 if (currentDay >= MAX_DEMO_DAYS)
-                    StartNewDay(currentDay + 1);
+                    EnterDay3MerchantFinale();
                 else
                     EnterMerchantEvening();
                 return;
@@ -85,27 +104,27 @@ namespace RitualFlowerShop_V5
             SoundManager.PlayPageFlip();
             if (currentDay == 1)
             {
-                string title = "Lá Thư Của Chủ Tiệm Cũ (Đêm 1)";
+                string title = "Chiếu Thư Của Tiên Chưởng Tiệm (Đêm I)";
                 string content =
-                    "Gửi người trông tiệm mới,\n\n" +
-                    "Tôi phải lên vùng biên giới gấp trong 3 ngày. Cậu chỉ cần mở cửa đón khách vào mỗi đêm và chọn đúng chậu hoa trong tủ kính.\n\n" +
-                    "Hãy nhớ kỹ quy tắc: Đừng bao giờ gọi thẳng tên cây hay đoán mò trước mặt khách. Mở cuốn Dược Điển dưới bàn, đối chiếu kỹ HÌNH DÁNG, MÙI HƯƠNG, ÂM THANH và XÚC GIÁC của từng chậu hoa rồi mới đóng gói.\n\n" +
-                    "Nếu làm sai nghi thức, sương đêm ngoài kia sẽ lấy đi giác quan của cậu: đôi mắt sẽ mất màu hoa và chậu trước, sau đó màn sương sẽ che mờ luôn hình dáng.";
+                    "Gửi người kế vị bên bờ Quên Lãng,\n\n" +
+                    "Tiệm hoa này dựng lên từ thời các lữ hành đoàn còn mang lễ vật qua đèo Sương Mù. Ta phải lên Vọng Tháp Biên Giới ba đêm, để lại cho ngươi ngọn nến và Dược Điển cổ.\n\n" +
+                    "Đừng bao giờ gọi thẳng tên thảo dược hay đoán mò trước mặt khách. Hãy đối chiếu DÁNG CHẬU, HƯƠNG KHÍ, ÂM VỌNG và ĐỘ LẠNH trên đầu ngón tay trước khi niêm phong.\n\n" +
+                    "Chỉ khi ngọn đèn trên quầy chưa từng tắt, mực đen chưa kịp xóa nhòa trang sách, và hầu hết lữ khách rời đi trong bình yên — rạng đông mới chịu mở cửa thật sự.";
 
-                SaveLetterToDesk("Thư của chủ tiệm cũ", title, content);
-                MessageBox.Show(content + "\n\n(Lá thư đã được cất vào mục Thư Lưu Trữ ở trang cuối Dược Điển)", title);
+                SaveLetterToDesk("Chiếu thư Đêm I", title, content);
+                MessageBox.Show(content + "\n\n(Cuộn thư đã được niêm cất trong mục Thư Lưu Trữ ở cuối Dược Điển.)", title);
                 UnlockAfterDailyLetter();
             }
             else if (currentDay == 2)
             {
-                string title = "Mảnh Giấy Nhắn Đêm 2 — Về Kẻ Buôn Dạo";
+                string title = "Mảnh Da Dê Của Kẻ Gác Đêm (Đêm II)";
                 string content =
-                    "Đêm qua chắc cậu đã gặp Lão Thương Nhân rồi. Hắn mang theo những món đồ cũ kỹ từ vùng sương mù — đắt đỏ nhưng hữu dụng khi giác quan của cậu bắt đầu suy yếu.\n\n" +
-                    "Cẩn thận với chiếc Chuông Gió Đồng Thau của hắn: tiếng chuông ép khách nói thẳng tên loài hoa, nhưng mỗi lần rung chuông sẽ rút cạn sắc màu quanh tiệm.\n\n" +
-                    "Đêm nay sương dày hơn, lời khách nói đôi khi sẽ bị đứt quãng. Hãy quan sát kỹ dáng vẻ và vật họ mang theo bên mình.";
+                    "Đêm qua tiếng chuông đồng vọng tận cổng thành. Lão Thương Nhân áo choàng tro vốn là kẻ thu mua dư âm của vùng biên — vật phẩm của lão đắt đỏ nhưng đủ sức cứu vãn một giác quan đang rạn nứt.\n\n" +
+                    "Lời đồn trong quán trọ cũ bảo rằng lão không chỉ bán đồ nghề: kẻ nào giữ được ngân lượng dồi dào qua ba đêm sương có thể đổi lấy một lời mời gọi khác hẳn lối mòn của người gác tiệm.\n\n" +
+                    "Cẩn trọng với Chuông Gió Đồng Thau — ép khách thổ lộ tên hoa sẽ rút cạn sắc màu quanh quầy.";
 
-                SaveLetterToDesk("Nhắn về Lão Thương Nhân", title, content);
-                MessageBox.Show(content + "\n\n(Mảnh giấy đã được cất vào mục Thư Lưu Trữ ở trang cuối Dược Điển)", title);
+                SaveLetterToDesk("Da dê Đêm II", title, content);
+                MessageBox.Show(content + "\n\n(Mảnh da dê đã được niêm cất trong mục Thư Lưu Trữ ở cuối Dược Điển.)", title);
                 UnlockAfterDailyLetter();
             }
             else if (currentDay == 3 && !day3GiftOpened)
@@ -116,14 +135,14 @@ namespace RitualFlowerShop_V5
                 oil.StockCount += 1;
                 RefreshItemButtons();
 
-                string title = "Hộp Quà Nhỏ & Thư Đêm 3";
+                string title = "Hộp Nhựa Thông & Di Bút (Đêm III)";
                 string content =
-                    "Chỉ còn đêm nay nữa thôi là tôi quay về tiệm.\n\n" +
-                    "Tôi để lại cho cậu một lọ Dầu Gió Thảo Mộc phòng khi đầu ngón tay tê cóng vì sương đêm. Hãy giữ vững tỉnh táo cho tới bình minh nhé.\n\n" +
-                    "[Nhận được: +1 Dầu Gió Thảo Mộc]";
+                    "Đêm thứ ba là ranh giới giữa kẻ giữ tiệm và bóng ma của sương mù. Biên sử cũ chép rằng nhiều người gác đã gục ngã ngay trước hồi chuông rạng đông.\n\n" +
+                    "Ta gửi lại một lọ Dầu Gió Thảo Mộc để sưởi ấm đầu ngón tay khi gió bắc tràn qua khe cửa.\n\n" +
+                    "[Lễ vật nhận được: +1 Dầu Gió Thảo Mộc]";
 
-                SaveLetterToDesk("Lời dặn cuối & Hộp quà", title, content);
-                MessageBox.Show(content + "\n\n(Lá thư đã được cất vào mục Thư Lưu Trữ ở trang cuối Dược Điển)", title);
+                SaveLetterToDesk("Di bút Đêm III", title, content);
+                MessageBox.Show(content + "\n\n(Cuộn thư đã được niêm cất trong mục Thư Lưu Trữ ở cuối Dược Điển.)", title);
                 UnlockAfterDailyLetter();
             }
         }
@@ -134,7 +153,7 @@ namespace RitualFlowerShop_V5
             isHoveringScrollLetter = false;
             if (btnDoorLetter != null) btnDoorLetter.Visible = false;
             btnSkipPrep.Enabled = true;
-            btnSkipPrep.Text = (customerIndex == 0) ? "Đón khách đầu tiên" : $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}";
+            btnSkipPrep.Text = (customerIndex == 0) ? "Mở cửa đón khách đầu" : $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}";
             picCustomerWindow.Invalidate();
             AutoSaveGame();
         }
@@ -147,6 +166,13 @@ namespace RitualFlowerShop_V5
 
         private void PicCustomerWindow_MouseMove(object sender, MouseEventArgs e)
         {
+            if (isDay3MerchantFinale && !day3MerchantDeparted)
+            {
+                if (picCustomerWindow.Cursor != Cursors.Hand)
+                    picCustomerWindow.Cursor = Cursors.Hand;
+                return;
+            }
+
             if (isWaitingClickToAdvance)
             {
                 if (picCustomerWindow.Cursor != Cursors.Hand)
@@ -169,15 +195,57 @@ namespace RitualFlowerShop_V5
 
         private void PicCustomerWindow_MouseClick(object sender, MouseEventArgs e)
         {
+            if (isDay3MerchantFinale && currentPhase == DayPhase.MerchantEvening)
+            {
+                HandleDay3MerchantClick();
+                return;
+            }
+
             if (isWaitingClickToAdvance)
             {
-                bool restartDay = isGameOverMistakesPending;
-                isGameOverMistakesPending = false;
-                ClearSpeechOverride();
-                if (restartDay)
+                if (isGameOverMistakesPending)
+                {
+                    isGameOverMistakesPending = false;
+                    resolveStage = 0;
+                    hasPendingDebuffPopup = false;
+                    ClearSpeechOverride();
                     StartNewDay(currentDay);
-                else
-                    AdvanceAfterCustomerResolved();
+                    return;
+                }
+
+                if (resolveStage == 1)
+                {
+                    resolveStage = 2;
+                    bool isLastCustomer = (customerIndex >= DailyCustomers.Count - 1);
+                    string body = pendingResultSummary;
+                    hasPendingDebuffPopup = false;
+
+                    if (!isLastCustomer)
+                    {
+                        string taxMsg = ApplyPerceptualTaxByDay(showPopup: false);
+                        body += $"\n• Thuế Nhận Thức: {taxMsg}";
+                        if (!string.IsNullOrEmpty(chosenSense))
+                            hasPendingDebuffPopup = true;
+                    }
+
+                    string title = pendingAnswerCorrect ? "LỄ VẬT & THUẾ NHẬN THỨC" : "PHẢN PHỆ & THUẾ NHẬN THỨC";
+                    System.Drawing.Color titleCol = pendingAnswerCorrect ? System.Drawing.Color.DarkGoldenrod : System.Drawing.Color.Firebrick;
+
+                    ShowInSpeechBox(title, body, titleCol, waitForClickToAdvance: true);
+                    return;
+                }
+
+                bool showPopupNow = hasPendingDebuffPopup;
+                hasPendingDebuffPopup = false;
+
+                ClearSpeechOverride();
+                AdvanceAfterCustomerResolved();
+
+                if (showPopupNow)
+                {
+                    SoundManager.PlayDebuff();
+                    DebuffPopUp(time_debufficon);
+                }
                 return;
             }
 
@@ -242,49 +310,60 @@ namespace RitualFlowerShop_V5
 
             if (currentPhase == DayPhase.MerchantEvening)
             {
-                if (SpriteManager.TryGetCustomerSprite("Merchant", 0, out Image merchantImg))
+                if (!day3MerchantDeparted)
                 {
-                    DrawCustomerZoomed(g, merchantImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
-                }
-                else
-                {
-                    DrawCharacterSilhouette(g, w / 2, 166, System.Drawing.Color.FromArgb(72, 54, 42), true);
+                    if (SpriteManager.TryGetCustomerSprite("Merchant", 0, out Image merchantImg))
+                    {
+                        DrawCustomerZoomed(g, merchantImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
+                    }
+                    else
+                    {
+                        DrawCharacterSilhouette(g, w / 2, 166, System.Drawing.Color.FromArgb(72, 54, 42), true);
+                    }
                 }
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
                 Rectangle speech = new Rectangle(18, h - 112, w - 36, 98);
                 g.FillRectangle(GdiCache.MerchantSpeechFill, speech);
                 g.DrawRectangle(GdiCache.BorderGold25, speech);
-                g.DrawString("LÃO THƯƠNG NHÂN ĐÊM KHUYA", GdiCache.Consolas95Bold, Brushes.DarkGoldenrod, speech.X + 12, speech.Y + 8);
-                g.DrawString("\"Đêm sương biên giới bào mòn giác quan nhanh lắm, cậu trẻ à... Hãy chọn lấy thứ giúp cậu giữ trọn ký ức và đôi mắt sáng.\"", GdiCache.Segoe9Regular, GdiCache.InkDark, new RectangleF(speech.X + 12, speech.Y + 30, speech.Width - 24, 60));
+
+                string merchantBody = GetMerchantEveningDialogue();
+                if (isDay3MerchantFinale && (day3MerchantTalkStep == 0 || day3MerchantTalkStep == 1 || day3MerchantTalkStep == 3))
+                    merchantBody += "\n[NEXT]";
+
+                g.DrawString("LÃO THƯƠNG NHÂN BIÊN GIỚI", GdiCache.Consolas95Bold, Brushes.DarkGoldenrod, speech.X + 12, speech.Y + 8);
+                g.DrawString(merchantBody, GdiCache.Segoe9Regular, GdiCache.InkDark, new RectangleF(speech.X + 12, speech.Y + 28, speech.Width - 24, 64));
             }
             else if ((currentPhase == DayPhase.CustomerWaiting || currentPhase == DayPhase.Testing5Sec || isWaitingClickToAdvance) && customerIndex < DailyCustomers.Count)
             {
                 var c = DailyCustomers[customerIndex];
                 System.Drawing.Color coat = dimColorPenalty ? System.Drawing.Color.FromArgb(75, 75, 78) : c.CoatColor;
 
-                string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
-                if (SpriteManager.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
+                if (!isWaitingClickToAdvance)
                 {
-                    DrawCustomerZoomed(g, custImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
-                }
-                else
-                {
-                    DrawCharacterSilhouette(g, w / 2, 166, coat, false);
+                    string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
+                    if (SpriteManager.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
+                    {
+                        DrawCustomerZoomed(g, custImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
+                    }
+                    else
+                    {
+                        DrawCharacterSilhouette(g, w / 2, 166, coat, false);
+                    }
                 }
 
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
-                if (currentPhase == DayPhase.CustomerWaiting && !isWaitingClickToAdvance)
+                if (currentPhase == DayPhase.CustomerWaiting || isWaitingClickToAdvance)
                 {
-                    DrawCustomerRadialTimer(g, w / 2, 42, 46);
+                    DrawCustomerRadialTimer(g, w / 2, 42, 46, showEllipsis: isWaitingClickToAdvance);
                 }
 
                 if (isHoveringCustomer && !isWaitingClickToAdvance)
                 {
                     using (Pen hoverPen = new Pen(System.Drawing.Color.FromArgb(160, 215, 185, 110), 1.5f) { DashStyle = DashStyle.Dash })
                         g.DrawRectangle(hoverPen, rectCustomerHoverZone);
-                    string hint = isShowingCustomerInspect ? "[Click để quay lại lời thoại]" : "[Click để quan sát dáng vẻ khách]";
+                    string hint = isShowingCustomerInspect ? "[Nhấn để nghe lại lời thỉnh cầu]" : "[Nhấn để soi dung mạo lữ khách]";
                     SizeF hintSz = g.MeasureString(hint, GdiCache.Consolas8Bold);
                     g.DrawString(hint, GdiCache.Consolas8Bold, Brushes.Gold, (w - hintSz.Width) / 2f, 72);
                 }
@@ -300,20 +379,20 @@ namespace RitualFlowerShop_V5
                 if (isWaitingClickToAdvance && !string.IsNullOrEmpty(speechOverrideBody))
                 {
                     headerTitle = speechOverrideTitle ?? c.Name.ToUpper();
-                    bodyText = speechOverrideBody + "\n[Click vào khung cửa để tiếp tục]";
+                    bodyText = speechOverrideBody + "\n[NEXT]";
                     headerColor = speechOverrideTitleColor;
                 }
                 else if (isShowingCustomerInspect)
                 {
-                    headerTitle = $"QUAN SÁT: {c.Name.ToUpper()}";
-                    bodyText = $"• Trạng thái: {c.InspectStatus}\n• Vật mang theo: {c.CarriedItem}";
+                    headerTitle = $"DUNG MẠO: {c.Name.ToUpper()}";
+                    bodyText = $"• Khí sắc: {c.InspectStatus}\n• Tín vật: {c.CarriedItem}";
                     headerColor = System.Drawing.Color.DarkSlateBlue;
                 }
                 else
                 {
                     headerTitle = c.Name.ToUpper();
                     bodyText = currentPhase == DayPhase.Testing5Sec
-                        ? $"\"Đợi tôi một lát... để tôi thử đặt chậu {pendingChosenPlant?.Name} này trước ngọn nến...\""
+                        ? "Khoan đã... để ta thực hiện nghi thức trước ngọn nến đã."
                         : (c.IsDialogueRestored ? c.RestoredChimeDialogue : (c.IsDialogueCorrupted ? c.CorruptedDialogue : c.FullDialogue));
                     headerColor = System.Drawing.Color.SaddleBrown;
                 }
@@ -327,10 +406,10 @@ namespace RitualFlowerShop_V5
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
                 string ambientText = (currentDay == 1 && !hasOpenedDailyLetter)
-                    ? "Đây là ngày đầu nhận việc...\nNgoài khung cửa chỉ có màn sương biên giới tĩnh lặng.\nBạn chú ý thấy có một cuộn thư trên bàn."
+                    ? "Khởi đầu phiên canh tại bờ Quên Lãng...\nNgoài khung cửa chỉ có sương biên giới lặng ngắt.\nMột cuộn chiếu thư niêm sáp đang nằm trên quầy."
                     : (IsScrollLetterVisibleOnDesk()
-                        ? "Ngoài khung cửa chỉ có màn sương biên giới tĩnh lặng...\nTrên mặt bàn lại xuất hiện một cuộn thư mới."
-                        : "Ngoài khung cửa chỉ có màn sương biên giới tĩnh lặng...");
+                        ? "Sương khuya phủ kín bậc thềm đá...\nTrên mặt quầy vừa hiện thêm một thư tín mới."
+                        : "Ngoài khung cửa chỉ có màn sương biên giới lặng ngắt...");
 
                 using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                 {
@@ -394,10 +473,10 @@ namespace RitualFlowerShop_V5
                 g.DrawRectangle(rPen, x + w / 2 - 3, y + 2, 6, h - 4);
         }
 
-        private void DrawCustomerRadialTimer(Graphics g, int centerX, int centerY, int diameter)
+        private void DrawCustomerRadialTimer(Graphics g, int centerX, int centerY, int diameter, bool showEllipsis = false)
         {
             const float MAX_WAIT = 150f;
-            float ratio = Math.Max(0f, Math.Min(1f, timeLeft / MAX_WAIT));
+            float ratio = showEllipsis ? 0f : Math.Max(0f, Math.Min(1f, timeLeft / MAX_WAIT));
             float sweepAngle = 360f * ratio;
             float startAngle = -90f + (360f - sweepAngle);
 
@@ -406,12 +485,11 @@ namespace RitualFlowerShop_V5
             using (SolidBrush bgBrush = new SolidBrush(System.Drawing.Color.FromArgb(165, 18, 16, 22)))
                 g.FillEllipse(bgBrush, rect);
 
-            System.Drawing.Color pieColor = timeLeft > 60 ? System.Drawing.Color.FromArgb(220, 212, 168, 78)
-                           : (timeLeft > 30 ? System.Drawing.Color.FromArgb(230, 230, 130, 50)
-                                            : System.Drawing.Color.FromArgb(240, 215, 55, 55));
-
-            if (sweepAngle > 0.5f)
+            if (!showEllipsis && sweepAngle > 0.5f)
             {
+                System.Drawing.Color pieColor = timeLeft > 60 ? System.Drawing.Color.FromArgb(220, 212, 168, 78)
+                               : (timeLeft > 30 ? System.Drawing.Color.FromArgb(230, 230, 130, 50)
+                                                : System.Drawing.Color.FromArgb(240, 215, 55, 55));
                 using (SolidBrush pieBrush = new SolidBrush(pieColor))
                     g.FillPie(pieBrush, rect, startAngle, sweepAngle);
             }
@@ -419,7 +497,7 @@ namespace RitualFlowerShop_V5
             using (Pen rimPen = new Pen(System.Drawing.Color.FromArgb(220, 185, 135, 70), 2f))
                 g.DrawEllipse(rimPen, rect);
 
-            string secText = $"{timeLeft}s";
+            string secText = showEllipsis ? "..." : $"{timeLeft}s";
             SizeF sz = g.MeasureString(secText, GdiCache.Consolas8Bold);
             g.DrawString(secText, GdiCache.Consolas8Bold, Brushes.White,
                 centerX - sz.Width / 2f, centerY - sz.Height / 2f);

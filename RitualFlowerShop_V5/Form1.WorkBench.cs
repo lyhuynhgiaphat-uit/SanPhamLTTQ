@@ -52,7 +52,7 @@ namespace RitualFlowerShop_V5
             testDelayCounter = 5;
             currentPhase = DayPhase.Testing5Sec;
             btnPackageAction.Enabled = false;
-            btnPackageAction.Text = "ĐANG\nTHỬ...";
+            btnPackageAction.Text = "...";
             picCustomerWindow.Invalidate();
             UpdateLiveDebugInfo(force: true);
         }
@@ -104,7 +104,7 @@ namespace RitualFlowerShop_V5
                 {
                     GameDatabase.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH));
                 }
-            return;
+                return;
             }
 
             SetupHighQualityGraphics(g);

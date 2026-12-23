@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -7,14 +8,41 @@ namespace RitualFlowerShop_V5
     {
         private bool isMerchantShopOpen = false;
 
+        private bool IsDay3MerchantFinaleBlocked()
+        {
+            return isDay3MerchantFinale || currentDay >= MAX_DEMO_DAYS;
+        }
+
+        private void DisposeControlsRecursive(Control parent)
+        {
+            if (parent == null) return;
+            for (int i = parent.Controls.Count - 1; i >= 0; i--)
+            {
+                Control child = parent.Controls[i];
+                parent.Controls.RemoveAt(i);
+                DisposeControlsRecursive(child);
+                child.Dispose();
+            }
+        }
+
         private void EnterMerchantEvening(bool saveOnEnter = true)
         {
             if (!isSessionActive) return;
 
+            if (IsDay3MerchantFinaleBlocked())
+            {
+                EnterDay3MerchantFinale();
+                return;
+            }
+
+            ClearSpeechOverride();
             currentPhase = DayPhase.MerchantEvening;
             isMerchantShopOpen = true;
             btnDoorLetter.Visible = false;
             btnSkipPrep.Visible = false;
+
+            if (pnlDay3KeyShopPanel != null) pnlDay3KeyShopPanel.Visible = false;
+            if (btnCloseShopForEnding != null) btnCloseShopForEnding.Visible = false;
 
             BuildMerchantShopCards();
             pnlMerchantShopOverlay.Visible = true;
@@ -27,10 +55,57 @@ namespace RitualFlowerShop_V5
             UpdateLiveDebugInfo(force: true);
         }
 
+        private void OpenMerchantShop()
+        {
+            if (!isSessionActive || IsDay3MerchantFinaleBlocked())
+            {
+                CloseMerchantShop();
+                return;
+            }
+
+            isMerchantShopOpen = true;
+            BuildMerchantShopCards();
+            if (pnlMerchantShopOverlay != null)
+            {
+                pnlMerchantShopOverlay.Visible = true;
+                pnlMerchantShopOverlay.BringToFront();
+            }
+        }
+
+        private void CloseMerchantShop()
+        {
+            isMerchantShopOpen = false;
+            if (pnlMerchantShopOverlay != null)
+                pnlMerchantShopOverlay.Visible = false;
+        }
+
+        private void ToggleMerchantShopByHotkey()
+        {
+            if (IsDay3MerchantFinaleBlocked())
+            {
+                CloseMerchantShop();
+                return;
+            }
+
+            if (isMerchantShopOpen)
+                CloseMerchantShop();
+            else
+                OpenMerchantShop();
+        }
+
         private void BuildMerchantShopCards()
         {
+            if (pnlMerchantShopOverlay == null) return;
+
             pnlMerchantShopOverlay.SuspendLayout();
-            pnlMerchantShopOverlay.Controls.Clear();
+            DisposeControlsRecursive(pnlMerchantShopOverlay);
+
+            if (IsDay3MerchantFinaleBlocked())
+            {
+                pnlMerchantShopOverlay.Visible = false;
+                pnlMerchantShopOverlay.ResumeLayout(false);
+                return;
+            }
 
             Label lblTitle = new Label
             {
@@ -54,8 +129,7 @@ namespace RitualFlowerShop_V5
             };
             btnDoneShopping.Click += (s, e) =>
             {
-                isMerchantShopOpen = false;
-                pnlMerchantShopOverlay.Visible = false;
+                CloseMerchantShop();
                 AutoSaveGame();
                 UpdateLiveDebugInfo(force: true);
             };

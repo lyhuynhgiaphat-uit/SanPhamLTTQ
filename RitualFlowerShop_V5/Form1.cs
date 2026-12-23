@@ -33,6 +33,8 @@ namespace RitualFlowerShop_V5
         private int timeLeft = 180;
         private int testDelayCounter = 0;
         private bool pendingAnswerCorrect = false;
+        private int resolveStage = 0; // 0: bình thường | 1: Kết quả | 2: Phần thưởng/Thuế
+        private string pendingResultSummary = "";
         private PlantDef pendingChosenPlant = null;
 
         private int selectedSlot = -1;
@@ -121,6 +123,19 @@ namespace RitualFlowerShop_V5
             pnlTopStatus.Invalidate();
         }
 
+        private void InvalidateActiveGameplayCanvases(bool includeCustomer = false, bool includeBook = false)
+        {
+            pnlTopStatus.Invalidate();
+            if (includeCustomer) picCustomerWindow.Invalidate();
+            if (includeBook && isBookOpen) picBookCanvas.Invalidate();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            try { currentProc?.Dispose(); } catch { }
+            base.OnFormClosed(e);
+        }
+
         private void AutoSaveGame(string reasonBanner = null)
         {
             try
@@ -193,6 +208,13 @@ namespace RitualFlowerShop_V5
             totalCustomersServed = 0;
             totalCustomersEncountered = 0;
             day3GiftOpened = false;
+            resolveStage = 0;
+            pendingResultSummary = "";
+            acceptedSecretMerchantDeal = false;
+            isDay3MerchantFinale = false;
+            day3MerchantDeparted = false;
+            if (pnlDay3KeyShopPanel != null) pnlDay3KeyShopPanel.Visible = false;
+            if (btnCloseShopForEnding != null) btnCloseShopForEnding.Visible = false;
             AllEncyclopediaPlants = GameDatabase.GetAllPlants();
             SubItems = GameDatabase.GetDefaultSubItems();
             PermanentQuillNotes.Clear();
@@ -227,6 +249,13 @@ namespace RitualFlowerShop_V5
                 smellSoundDebuffOrder.Clear();
                 ClearSpeechOverride();
                 isGameOverMistakesPending = false;
+                resolveStage = 0;
+                pendingResultSummary = "";
+                acceptedSecretMerchantDeal = false;
+                isDay3MerchantFinale = false;
+                day3MerchantDeparted = false;
+                if (pnlDay3KeyShopPanel != null) pnlDay3KeyShopPanel.Visible = false;
+                if (btnCloseShopForEnding != null) btnCloseShopForEnding.Visible = false;
 
                 var dict = SaveManager.ParseSaveDictionary(path);
 
@@ -359,6 +388,12 @@ namespace RitualFlowerShop_V5
                 pnlStartScreen.Visible = false;
                 isSessionActive = true;
 
+                if (currentDay >= MAX_DEMO_DAYS && customerIndex >= DailyCustomers.Count)
+                {
+                    EnterDay3MerchantFinale();
+                    return;
+                }
+
                 if (currentPhase == DayPhase.MerchantEvening)
                 {
                     EnterMerchantEvening(saveOnEnter: false);
@@ -395,16 +430,13 @@ namespace RitualFlowerShop_V5
         {
             ClearSpeechOverride();
             isGameOverMistakesPending = false;
+            resolveStage = 0;
+            pendingResultSummary = "";
 
             if (day > MAX_DEMO_DAYS)
             {
-                isSessionActive = false;
-                uiMainTimer.Stop();
                 currentDay = MAX_DEMO_DAYS;
-
-                AutoSaveGame($"[Hoàn thành V5 - Slot #{activeSaveSlot}]");
-                EndingType ending = EvaluateEnding();
-                ShowEndingScreen(ending);
+                EnterDay3MerchantFinale();
                 return;
             }
 
@@ -477,7 +509,7 @@ namespace RitualFlowerShop_V5
                     }
                     MessageBox.Show(
                         $"Trong màn sương Đêm 3, một bóng người quen thuộc bước tới quầy — chính là {returningCust.Name} mà bạn đã giúp đỡ ở Đêm 1!\n\n" +
-                        "\"Cảm ơn cậu vì chậu hoa đêm hôm trước. Vùng biên giới đêm nay sương độc lắm, cầm lấy lọ Thuốc Nhỏ Bạc Hà này để giữ đôi mắt sáng nhé!\"\n\n" +
+                        "\"Nhớ chậu lễ đêm đầu, ta mang tới lọ Bạc Hà Tĩnh Mộng — giữ mắt ngươi sáng qua đèo sương đêm nay.\"\n\n" +
                         "[Nhận quà tri ân: +1 Thuốc Nhỏ Bạc Hà]",
                         "Khách Quen Quay Lại");
                 }
@@ -505,6 +537,7 @@ namespace RitualFlowerShop_V5
 
         private void AdvanceAfterCustomerResolved()
         {
+            resolveStage = 0;
             ClearSpeechOverride();
             ClearWorkbenchSelection("Đã gói và trao chậu hoa xong. Bàn làm việc trống.");
             customerIndex++;
@@ -512,7 +545,7 @@ namespace RitualFlowerShop_V5
             if (customerIndex >= DailyCustomers.Count)
             {
                 if (currentDay >= MAX_DEMO_DAYS)
-                    StartNewDay(currentDay + 1);
+                    EnterDay3MerchantFinale();
                 else
                     EnterMerchantEvening();
             }
@@ -548,16 +581,23 @@ namespace RitualFlowerShop_V5
             if (currentPhase == DayPhase.PrepTime)
             {
                 timeLeft--;
-                pnlTopStatus.Invalidate();
+                InvalidateActiveGameplayCanvases(includeCustomer: false);
                 UpdateLiveDebugInfo();
                 if (timeLeft <= 0 && hasOpenedDailyLetter)
                     StartCustomerPhase();
             }
             else if (currentPhase == DayPhase.CustomerWaiting)
             {
+                if (customerIndex >= DailyCustomers.Count)
+                {
+                    uiMainTimer.Stop();
+                    if (currentDay >= MAX_DEMO_DAYS) EnterDay3MerchantFinale();
+                    else EnterMerchantEvening();
+                    return;
+                }
+
                 timeLeft--;
-                pnlTopStatus.Invalidate();
-                picCustomerWindow.Invalidate();
+                InvalidateActiveGameplayCanvases(includeCustomer: true);
                 UpdateLiveDebugInfo();
                 if (timeLeft <= 0)
                 {
@@ -570,16 +610,18 @@ namespace RitualFlowerShop_V5
             else if (currentPhase == DayPhase.Testing5Sec)
             {
                 testDelayCounter--;
-                picCustomerWindow.Invalidate();
-                pnlTopStatus.Invalidate();
+                InvalidateActiveGameplayCanvases(includeCustomer: true);
                 UpdateLiveDebugInfo();
 
                 if (testDelayCounter <= 0)
                 {
                     uiMainTimer.Stop();
                     totalCustomersEncountered++;
-                    bool isLastCustomer = (customerIndex >= DailyCustomers.Count - 1);
                     currentPhase = DayPhase.CustomerWaiting;
+
+                    string currentCustName = (customerIndex < DailyCustomers.Count)
+                        ? DailyCustomers[customerIndex].Name
+                        : "Khách hàng";
 
                     if (pendingAnswerCorrect)
                     {
@@ -590,34 +632,37 @@ namespace RitualFlowerShop_V5
                         coins += reward;
                         totalCustomersServed++;
 
-                        if (customerIndex < DailyCustomers.Count)
-                        {
-                            string currentCustName = DailyCustomers[customerIndex].Name;
-                            if (currentDay == 1 && !Day1SatisfiedCustomers.Contains(currentCustName))
-                                Day1SatisfiedCustomers.Add(currentCustName);
-                        }
+                        if (currentDay == 1 && !Day1SatisfiedCustomers.Contains(currentCustName))
+                            Day1SatisfiedCustomers.Add(currentCustName);
 
-                        string body = $"Khách hài lòng với {pendingChosenPlant.Name} (+{reward} Xu{speedNote}).";
-                        if (!isLastCustomer)
-                        {
-                            string taxMsg = ApplyPerceptualTaxByDay();
-                            body += $"\nThuế Nhận Thức: {taxMsg}";
-                        }
+                        pendingResultSummary = $"Khách trả: +{reward} Xu{speedNote} ({pendingChosenPlant.Name}).";
+                        resolveStage = 1;
 
-                        ShowInSpeechBox("HOÀN THÀNH NGHI LỄ", body, System.Drawing.Color.DarkGreen, waitForClickToAdvance: true);
+                        ShowInSpeechBox(
+                            "NGHI THỨC THÀNH CÔNG",
+                            $"Khách hài lòng với {pendingChosenPlant.Name}.",
+                            System.Drawing.Color.DarkGreen,
+                            waitForClickToAdvance: true);
                     }
                     else
                     {
                         SoundManager.PlayFail();
                         btnPackageAction.Text = "...";
-                        string reason = $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.";
-                        if (!isLastCustomer)
+                        dailyMistakes++;
+                        pendingResultSummary = $"Nhân vật bị sai: {currentCustName} (đã giao {pendingChosenPlant.Name}).";
+
+                        if (dailyMistakes >= MAX_DAILY_MISTAKES)
                         {
-                            string taxMsg = ApplyPerceptualTaxByDay();
-                            reason += $"\nThuế Nhận Thức: {taxMsg}";
+                            ShowGameOverScreen(pendingResultSummary);
+                            return;
                         }
 
-                        TriggerRitualBacklash(reason);
+                        resolveStage = 1;
+                        ShowInSpeechBox(
+                            $"NGHI THỨC THẤT BẠI ({dailyMistakes}/{MAX_DAILY_MISTAKES})",
+                            $"Sai nghi lễ với {pendingChosenPlant.Name}! Khách không trả tiền.",
+                            System.Drawing.Color.Firebrick,
+                            waitForClickToAdvance: true);
                     }
                 }
             }
