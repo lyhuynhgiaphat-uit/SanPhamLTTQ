@@ -141,7 +141,7 @@ namespace RitualFlowerShop_V5
 
             g.DrawLine(GdiCache.DividerGold15, 430, 154, 834, 154);
 
-            string sub = "Phiên Bản V5 — Ba Đêm Trông Tiệm Biên Giới";
+            string sub = "Ba Đêm Giữ Nến Bên Bờ Quên Lãng";
             SizeF szSub = g.MeasureString(sub, GdiCache.SubItalic115);
             g.DrawString(sub, GdiCache.SubItalic115, Brushes.Wheat, (1264 - szSub.Width) / 2f, 166);
         }
