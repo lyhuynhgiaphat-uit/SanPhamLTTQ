@@ -194,6 +194,27 @@ namespace RitualFlowerShop_V5
             }
         }
 
+        private static void DrawCustomerZoomed(Graphics g, Image img, int centerX, int counterTopY, int clipBottomY, int targetHeight = 205, float zoom = 1.25f)
+        {
+            if (img == null || img.Width <= 0 || img.Height <= 0) return;
+
+            float scale = (targetHeight / (float)img.Height) * zoom;
+            int w = Math.Max(1, (int)Math.Round(img.Width * scale));
+            int h = Math.Max(1, (int)Math.Round(img.Height * scale));
+            int x = centerX - w / 2;
+            int y = counterTopY - h + 16;
+
+            Rectangle clipBounds = new Rectangle(0, 0, Math.Max(1, centerX * 2), Math.Max(1, clipBottomY));
+            Region prevClip = g.Clip;
+            using (Region clipRegion = new Region(clipBounds))
+            {
+                if (prevClip != null) clipRegion.Intersect(prevClip);
+                g.Clip = clipRegion;
+                SpriteManager.DrawPixelImage(g, img, new Rectangle(x, y, w, h));
+                g.Clip = prevClip;
+            }
+        }
+
         private void PicCustomerWindow_Paint(object sender, PaintEventArgs e)
         {
             BeginPerfMeasure();
@@ -221,7 +242,14 @@ namespace RitualFlowerShop_V5
 
             if (currentPhase == DayPhase.MerchantEvening)
             {
-                DrawCharacterSilhouette(g, w / 2, 166, System.Drawing.Color.FromArgb(72, 54, 42), true);
+                if (SpriteManager.TryGetCustomerSprite("Merchant", 0, out Image merchantImg))
+                {
+                    DrawCustomerZoomed(g, merchantImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
+                }
+                else
+                {
+                    DrawCharacterSilhouette(g, w / 2, 166, System.Drawing.Color.FromArgb(72, 54, 42), true);
+                }
                 DrawShopCounterDesk(g, w, h, counterTopY);
 
                 Rectangle speech = new Rectangle(18, h - 112, w - 36, 98);
@@ -238,9 +266,7 @@ namespace RitualFlowerShop_V5
                 string lookupKey = !string.IsNullOrWhiteSpace(c.Id) ? c.Id : c.Name;
                 if (SpriteManager.TryGetCustomerSprite(lookupKey, customerIndex, out Image custImg))
                 {
-                    int size = 148;
-                    Rectangle dest = new Rectangle(w / 2 - size / 2, counterTopY - size + 10, size, size);
-                    SpriteManager.DrawPixelImage(g, custImg, dest);
+                    DrawCustomerZoomed(g, custImg, w / 2, counterTopY, counterTopY + 18, targetHeight: 205, zoom: 1.25f);
                 }
                 else
                 {

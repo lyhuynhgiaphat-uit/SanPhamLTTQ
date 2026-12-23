@@ -88,7 +88,6 @@ namespace RitualFlowerShop_V5
             }
 
             SoundManager.PlayDebuff();
-            this.Invalidate();
             DebuffPopUp(time_debufficon);
             InvalidateAllGameplayCanvases();
             return msg;
@@ -118,6 +117,29 @@ namespace RitualFlowerShop_V5
                 mainToolTip.SetToolTip(picPlayerCard, "Túi Xu Bạc: Dùng để mua vật phẩm hỗ trợ từ Lão Thương Nhân vào cuối đêm.");
         }
 
+        private static void DrawZoomedBottomSprite(Graphics g, Image img, Rectangle bounds, float zoom = 1.32f, int bottomOffset = 2)
+        {
+            if (img == null || img.Width <= 0 || img.Height <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+                return;
+
+            float baseScale = (float)bounds.Width / img.Width;
+            float scale = baseScale * zoom;
+
+            int drawW = Math.Max(1, (int)Math.Round(img.Width * scale));
+            int drawH = Math.Max(1, (int)Math.Round(img.Height * scale));
+            int drawX = bounds.X + (bounds.Width - drawW) / 2;
+            int drawY = bounds.Bottom - drawH + bottomOffset;
+
+            Region prevClip = g.Clip;
+            using (Region clipRegion = new Region(bounds))
+            {
+                if (prevClip != null) clipRegion.Intersect(prevClip);
+                g.Clip = clipRegion;
+                GameDatabase.DrawPixelImage(g, img, new Rectangle(drawX, drawY, drawW, drawH));
+                g.Clip = prevClip;
+            }
+        }
+
         private void PicPlayerCard_Paint(object sender, PaintEventArgs e)
         {
             BeginPerfMeasure();
@@ -140,7 +162,7 @@ namespace RitualFlowerShop_V5
 
             if (GameDatabase.TryGetWitchPhase(witchPhase, out Image witchImg))
             {
-                GameDatabase.DrawPixelImage(g, witchImg, mirrorInner);
+                DrawZoomedBottomSprite(g, witchImg, mirrorInner, zoom: 1.32f, bottomOffset: 2);
             }
             else
             {
