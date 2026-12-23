@@ -584,6 +584,7 @@ namespace RitualFlowerShop_V5
                     if (pendingAnswerCorrect)
                     {
                         SoundManager.PlaySuccess();
+                        btnPackageAction.Text = "...";
                         int reward = timeLeft >= 110 ? 20 : (timeLeft >= 60 ? 15 : 12);
                         string speedNote = timeLeft >= 110 ? " (thần tốc)" : (timeLeft >= 60 ? " (nhanh)" : "");
                         coins += reward;
@@ -608,6 +609,7 @@ namespace RitualFlowerShop_V5
                     else
                     {
                         SoundManager.PlayFail();
+                        btnPackageAction.Text = "...";
                         string reason = $"Nghi thức phản tác dụng với {pendingChosenPlant.Name}! Khách không trả tiền.";
                         if (!isLastCustomer)
                         {
