@@ -21,6 +21,11 @@ namespace RitualFlowerShop_V5
         private string speechOverrideBody = null;
         private System.Drawing.Color speechOverrideTitleColor = System.Drawing.Color.SaddleBrown;
 
+        private Bitmap customerBackdropCache = null;
+        private Size customerBackdropSize = Size.Empty;
+        private bool customerBackdropDimState = false;
+        private readonly Region customerZoomClipRegion = new Region();
+
         private bool IsScrollLetterVisibleOnDesk()
         {
             if (currentPhase == DayPhase.MerchantEvening || hasOpenedDailyLetter) return false;
@@ -49,7 +54,7 @@ namespace RitualFlowerShop_V5
         {
             if (isDay3MerchantFinale)
             {
-                return day3MerchantLine ?? "\"Đêm thứ ba đã chạm đáy... Nhấn vào ta để trò chuyện trước khi khép cửa.\"";
+                return day3MerchantLine ?? "\"Sương đã chạm đáy giếng... Lại gần ngọn nến đi, kẻ giữ tiệm.\"";
             }
 
             if (currentDay >= 2)
@@ -88,11 +93,17 @@ namespace RitualFlowerShop_V5
             tempPrismBoost = tempSmellBoost = tempSoundBoost = tempOilBoost = false;
 
             currentPhase = DayPhase.CustomerWaiting;
-            timeLeft = 150;
+            timeLeft = GetCustomerWaitDurationForDay(currentDay);
             btnPackageAction.Enabled = true;
             btnPackageAction.Text = "ĐÓNG\nGÓI";
             UpdateWorkbenchControlsVisibility();
-            InvalidateAllGameplayCanvases();
+
+            // Tránh gọi InvalidateAllGameplayCanvases() để không ép vẽ lại toàn bộ khung cùng lúc
+            picCustomerWindow.Invalidate();
+            picPlayerCard.Invalidate();
+            pnlTopStatus.Invalidate();
+            if (isBookOpen) picBookCanvas.Invalidate();
+
             SoundManager.PlayCustomer();
             UpdateLiveDebugInfo(force: true);
         }
@@ -130,6 +141,8 @@ namespace RitualFlowerShop_V5
             else if (currentDay == 3 && !day3GiftOpened)
             {
                 day3GiftOpened = true;
+                hasDay3Talisman = true;
+
                 var oil = SubItems.First(x => x.Id == "MedicatedOil");
                 oil.IsOwned = true;
                 oil.StockCount += 1;
@@ -138,8 +151,8 @@ namespace RitualFlowerShop_V5
                 string title = "Hộp Nhựa Thông & Di Bút (Đêm III)";
                 string content =
                     "Đêm thứ ba là ranh giới giữa kẻ giữ tiệm và bóng ma của sương mù. Biên sử cũ chép rằng nhiều người gác đã gục ngã ngay trước hồi chuông rạng đông.\n\n" +
-                    "Ta gửi lại một lọ Dầu Gió Thảo Mộc để sưởi ấm đầu ngón tay khi gió bắc tràn qua khe cửa.\n\n" +
-                    "[Lễ vật nhận được: +1 Dầu Gió Thảo Mộc]";
+                    "Ta gửi lại Bùa Hộ Mệnh cổ để gánh bớt sai phạm cho ngươi qua mười bốn lượt khách, cùng một lọ Dầu Gió Thảo Mộc sưởi ấm đầu ngón tay.\n\n" +
+                    "[Lễ vật nhận được: +1 Bùa Hộ Mệnh (tăng giới hạn sai lên 5) & +1 Dầu Gió Thảo Mộc]";
 
                 SaveLetterToDesk("Di bút Đêm III", title, content);
                 MessageBox.Show(content + "\n\n(Cuộn thư đã được niêm cất trong mục Thư Lưu Trữ ở cuối Dược Điển.)", title);
@@ -155,6 +168,7 @@ namespace RitualFlowerShop_V5
             btnSkipPrep.Enabled = true;
             btnSkipPrep.Text = (customerIndex == 0) ? "Mở cửa đón khách đầu" : $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}";
             picCustomerWindow.Invalidate();
+            picPlayerCard.Invalidate();
             AutoSaveGame();
         }
 
@@ -262,7 +276,7 @@ namespace RitualFlowerShop_V5
             }
         }
 
-        private static void DrawCustomerZoomed(Graphics g, Image img, int centerX, int counterTopY, int clipBottomY, int targetHeight = 205, float zoom = 1.25f)
+        private void DrawCustomerZoomed(Graphics g, Image img, int centerX, int counterTopY, int clipBottomY, int targetHeight = 205, float zoom = 1.25f)
         {
             if (img == null || img.Width <= 0 || img.Height <= 0) return;
 
@@ -274,13 +288,56 @@ namespace RitualFlowerShop_V5
 
             Rectangle clipBounds = new Rectangle(0, 0, Math.Max(1, centerX * 2), Math.Max(1, clipBottomY));
             Region prevClip = g.Clip;
-            using (Region clipRegion = new Region(clipBounds))
+
+            customerZoomClipRegion.MakeEmpty();
+            customerZoomClipRegion.Union(clipBounds);
+            if (prevClip != null)
+                customerZoomClipRegion.Intersect(prevClip);
+
+            g.Clip = customerZoomClipRegion;
+            SpriteManager.DrawPixelImage(g, img, new Rectangle(x, y, w, h));
+            g.Clip = prevClip;
+        }
+
+        private Bitmap EnsureCustomerBackdropCache(int w, int h, int counterTopY)
+        {
+            if (customerBackdropCache != null &&
+                customerBackdropSize.Width == w &&
+                customerBackdropSize.Height == h &&
+                customerBackdropDimState == dimColorPenalty)
             {
-                if (prevClip != null) clipRegion.Intersect(prevClip);
-                g.Clip = clipRegion;
-                SpriteManager.DrawPixelImage(g, img, new Rectangle(x, y, w, h));
-                g.Clip = prevClip;
+                return customerBackdropCache;
             }
+
+            customerBackdropCache?.Dispose();
+            customerBackdropCache = new Bitmap(Math.Max(1, w), Math.Max(1, h));
+            customerBackdropSize = new Size(w, h);
+            customerBackdropDimState = dimColorPenalty;
+
+            using (Graphics bg = Graphics.FromImage(customerBackdropCache))
+            {
+                SetupHighQualityGraphics(bg);
+
+                System.Drawing.Color skyTop = dimColorPenalty ? System.Drawing.Color.FromArgb(20, 20, 24) : System.Drawing.Color.FromArgb(16, 20, 32);
+                System.Drawing.Color skyBot = dimColorPenalty ? System.Drawing.Color.FromArgb(30, 30, 34) : System.Drawing.Color.FromArgb(28, 34, 48);
+                using (LinearGradientBrush skyBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), skyTop, skyBot, LinearGradientMode.Vertical))
+                    bg.FillRectangle(skyBrush, 0, 0, w, h);
+
+                using (SolidBrush mistBrush = new SolidBrush(System.Drawing.Color.FromArgb(26, 195, 205, 220)))
+                {
+                    bg.FillEllipse(mistBrush, 30, 40, 14, 14);
+                    bg.FillEllipse(mistBrush, 460, 75, 18, 18);
+                    bg.FillEllipse(mistBrush, 110, 180, 12, 12);
+                    bg.FillEllipse(mistBrush, 410, 160, 16, 16);
+                }
+
+                bg.DrawLine(GdiCache.WoodMullionPen, w / 2, 0, w / 2, counterTopY);
+                bg.DrawLine(GdiCache.WoodMullionPen, 0, 128, w, 128);
+
+                DrawShopCounterDesk(bg, w, h, counterTopY);
+            }
+
+            return customerBackdropCache;
         }
 
         private void PicCustomerWindow_Paint(object sender, PaintEventArgs e)
@@ -289,24 +346,10 @@ namespace RitualFlowerShop_V5
             Graphics g = e.Graphics;
             SetupHighQualityGraphics(g);
             int w = picCustomerWindow.Width, h = picCustomerWindow.Height;
-
-            System.Drawing.Color skyTop = dimColorPenalty ? System.Drawing.Color.FromArgb(20, 20, 24) : System.Drawing.Color.FromArgb(16, 20, 32);
-            System.Drawing.Color skyBot = dimColorPenalty ? System.Drawing.Color.FromArgb(30, 30, 34) : System.Drawing.Color.FromArgb(28, 34, 48);
-            using (LinearGradientBrush skyBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), skyTop, skyBot, LinearGradientMode.Vertical))
-                g.FillRectangle(skyBrush, 0, 0, w, h);
-
-            using (SolidBrush mistBrush = new SolidBrush(System.Drawing.Color.FromArgb(26, 195, 205, 220)))
-            {
-                g.FillEllipse(mistBrush, 30, 40, 14, 14);
-                g.FillEllipse(mistBrush, 460, 75, 18, 18);
-                g.FillEllipse(mistBrush, 110, 180, 12, 12);
-                g.FillEllipse(mistBrush, 410, 160, 16, 16);
-            }
-
             int counterTopY = h - 142;
 
-            g.DrawLine(GdiCache.WoodMullionPen, w / 2, 0, w / 2, counterTopY);
-            g.DrawLine(GdiCache.WoodMullionPen, 0, 128, w, 128);
+            Bitmap backdrop = EnsureCustomerBackdropCache(w, h, counterTopY);
+            g.DrawImageUnscaled(backdrop, 0, 0);
 
             if (currentPhase == DayPhase.MerchantEvening)
             {
@@ -321,7 +364,6 @@ namespace RitualFlowerShop_V5
                         DrawCharacterSilhouette(g, w / 2, 166, System.Drawing.Color.FromArgb(72, 54, 42), true);
                     }
                 }
-                DrawShopCounterDesk(g, w, h, counterTopY);
 
                 Rectangle speech = new Rectangle(18, h - 112, w - 36, 98);
                 g.FillRectangle(GdiCache.MerchantSpeechFill, speech);
@@ -351,8 +393,6 @@ namespace RitualFlowerShop_V5
                         DrawCharacterSilhouette(g, w / 2, 166, coat, false);
                     }
                 }
-
-                DrawShopCounterDesk(g, w, h, counterTopY);
 
                 if (currentPhase == DayPhase.CustomerWaiting || isWaitingClickToAdvance)
                 {
@@ -385,7 +425,9 @@ namespace RitualFlowerShop_V5
                 else if (isShowingCustomerInspect)
                 {
                     headerTitle = $"DUNG MẠO: {c.Name.ToUpper()}";
-                    bodyText = $"• Khí sắc: {c.InspectStatus}\n• Tín vật: {c.CarriedItem}";
+                    string statusText = FormatGameTextWithErosion(c.InspectStatus, "inspect_status", allowHeavyErosion: false);
+                    string itemText = FormatGameTextWithErosion(c.CarriedItem, "inspect_item", allowHeavyErosion: false);
+                    bodyText = $"• Khí sắc: {statusText}\n• Tín vật: {itemText}";
                     headerColor = System.Drawing.Color.DarkSlateBlue;
                 }
                 else
@@ -393,7 +435,7 @@ namespace RitualFlowerShop_V5
                     headerTitle = c.Name.ToUpper();
                     bodyText = currentPhase == DayPhase.Testing5Sec
                         ? "Khoan đã... để ta thực hiện nghi thức trước ngọn nến đã."
-                        : (c.IsDialogueRestored ? c.RestoredChimeDialogue : (c.IsDialogueCorrupted ? c.CorruptedDialogue : c.FullDialogue));
+                        : GetCustomerDialogueText(c);
                     headerColor = System.Drawing.Color.SaddleBrown;
                 }
 
@@ -403,8 +445,6 @@ namespace RitualFlowerShop_V5
             }
             else
             {
-                DrawShopCounterDesk(g, w, h, counterTopY);
-
                 string ambientText = (currentDay == 1 && !hasOpenedDailyLetter)
                     ? "Khởi đầu phiên canh tại bờ Quên Lãng...\nNgoài khung cửa chỉ có sương biên giới lặng ngắt.\nMột cuộn chiếu thư niêm sáp đang nằm trên quầy."
                     : (IsScrollLetterVisibleOnDesk()
@@ -475,8 +515,8 @@ namespace RitualFlowerShop_V5
 
         private void DrawCustomerRadialTimer(Graphics g, int centerX, int centerY, int diameter, bool showEllipsis = false)
         {
-            const float MAX_WAIT = 150f;
-            float ratio = showEllipsis ? 0f : Math.Max(0f, Math.Min(1f, timeLeft / MAX_WAIT));
+            float maxWait = GetCustomerWaitDurationForDay(currentDay);
+            float ratio = showEllipsis ? 0f : Math.Max(0f, Math.Min(1f, timeLeft / maxWait));
             float sweepAngle = 360f * ratio;
             float startAngle = -90f + (360f - sweepAngle);
 

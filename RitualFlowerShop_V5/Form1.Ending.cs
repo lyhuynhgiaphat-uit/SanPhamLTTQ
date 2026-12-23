@@ -6,7 +6,7 @@ namespace RitualFlowerShop_V5
 {
     partial class Form1
     {
-        private const int SECRET_ENDING_COIN_THRESHOLD = 80;
+        private const int SECRET_ENDING_COIN_THRESHOLD = 120;
 
         private Panel pnlEndingOverlay;
         private Panel pnlEndingCard;
@@ -33,7 +33,7 @@ namespace RitualFlowerShop_V5
         private Button btnCloseShopForEnding;
 
         private bool isDay3MerchantFinale = false;
-        private int day3MerchantTalkStep = 0; // 0: chào, 1: đề nghị, 2: mở ô giao dịch/hết lời, 3: thoại sau mua/từ chối, 4: chờ đóng cửa
+        private int day3MerchantTalkStep = 0;
         private string day3MerchantLine = null;
         private bool day3MerchantDeparted = false;
         private bool acceptedSecretMerchantDeal = false;
@@ -494,10 +494,10 @@ namespace RitualFlowerShop_V5
                 + (debuffNoTouch ? 1 : 0)
                 + (debuffLangVisual ? 1 : 0);
 
-            if (erosionScore <= 2 && totalCustomersServed >= totalCustomersEncountered - 1)
+            if (erosionScore <= 1 && totalCustomersServed >= totalCustomersEncountered)
                 return EndingType.TrueEnding;
 
-            if (erosionScore >= 4)
+            if (erosionScore >= 3)
                 return EndingType.BadEnding;
 
             return EndingType.NormalEnding;
@@ -558,10 +558,11 @@ namespace RitualFlowerShop_V5
             uiMainTimer.Stop();
             SoundManager.PlayFail();
 
-            lblGameOverTitle.Text = $"NGHI LỄ ĐỔ VỠ — GAME OVER ({dailyMistakes}/{MAX_DAILY_MISTAKES})";
+            int maxMistakes = GetMaxMistakesForCurrentDay();
+            lblGameOverTitle.Text = $"NGHI LỄ ĐỔ VỠ — GAME OVER ({dailyMistakes}/{maxMistakes})";
             lblGameOverReason.Text = reason;
             lblGameOverLore.Text =
-                "Ngọn nến trên quầy phụt tắt trước gió biên giới. Ba lần sai phạm đã đánh thức cơn giận của sương mù — " +
+                "Ngọn nến trên quầy phụt tắt trước gió biên giới. Giới hạn sai phạm đã khép lại cơn kiên nhẫn của sương mù — " +
                 "cánh cửa gỗ khép chặt, để lại phiên canh dang dở trong tĩnh lặng.";
 
             CenterGameOverControls();

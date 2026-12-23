@@ -6,7 +6,6 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -25,12 +24,15 @@ namespace RitualFlowerShop_V5
         private bool isSessionActive = false;
 
         private const int MAX_DEMO_DAYS = 3;
+        private const int DAY3_CUSTOMER_COUNT = 14;
+        private const int DAY3_TALISMAN_BONUS_MISTAKES = 2;
+
         private int activeSaveSlot = 1;
         private int currentDay = 1;
         private int customerIndex = 0;
         private int totalCustomersServed = 0;
         private int totalCustomersEncountered = 0;
-        private int timeLeft = 180;
+        private int timeLeft = 110;
         private int testDelayCounter = 0;
         private bool pendingAnswerCorrect = false;
         private int resolveStage = 0; // 0: bình thường | 1: Kết quả | 2: Phần thưởng/Thuế
@@ -43,6 +45,7 @@ namespace RitualFlowerShop_V5
         private int bookSpread = 0;
         private string currentInspectNote = "";
         private bool hasOpenedDailyLetter = false;
+        private bool hasDay3Talisman = false;
 
         private int dailyMistakes = 0;
         private const int MAX_DAILY_MISTAKES = 3;
@@ -89,6 +92,73 @@ namespace RitualFlowerShop_V5
             PopulateAdminAndDebugControls();
             PopulateSettingsControls();
             ShowStartScreen();
+        }
+
+        private int GetMaxMistakesForCurrentDay()
+        {
+            return MAX_DAILY_MISTAKES + (currentDay >= MAX_DEMO_DAYS && hasDay3Talisman ? DAY3_TALISMAN_BONUS_MISTAKES : 0);
+        }
+
+        private int GetPrepDurationForDay(int day) => day == 1 ? 110 : 90;
+        private int GetCustomerWaitDurationForDay(int day) => day == 1 ? 125 : 105;
+
+        private int CalculateCustomerReward(int remainingTime, out string speedNote)
+        {
+            if (remainingTime >= 85)
+            {
+                speedNote = " (thần tốc)";
+                return 15;
+            }
+            if (remainingTime >= 45)
+            {
+                speedNote = " (nhanh)";
+                return 11;
+            }
+            speedNote = "";
+            return 8;
+        }
+
+        private void ApplyHarderErosionPressure()
+        {
+            if (currentDay == 1)
+            {
+                debuffLangVisual = false;
+                if (!tempPrismBoost && rng.Next(100) < 35 && eyeDebuffLevel < 2)
+                    eyeDebuffLevel++;
+                return;
+            }
+
+            if (!tempPrismBoost && eyeDebuffLevel < 2)
+                eyeDebuffLevel++;
+
+            if (currentDay == 2)
+            {
+                debuffLangVisual = false;
+                if (!tempSmellBoost && !tempSoundBoost && !tempOilBoost)
+                {
+                    int roll = rng.Next(100);
+                    if (roll < 40 && !debuffNoSmell) debuffNoSmell = true;
+                    else if (roll < 75 && !debuffNoSound) debuffNoSound = true;
+                    else if (!debuffNoTouch) debuffNoTouch = true;
+                }
+                return;
+            }
+
+            // Ngày 3: kích hoạt debuff ngôn ngữ & bào mòn mạnh hơn
+            if (!tempSmellBoost && !tempSoundBoost && !tempOilBoost)
+            {
+                int roll = rng.Next(100);
+                if (roll < 38) debuffLangVisual = true;
+                else if (roll < 62 && !debuffNoSmell) debuffNoSmell = true;
+                else if (roll < 82 && !debuffNoSound) debuffNoSound = true;
+                else if (!debuffNoTouch) debuffNoTouch = true;
+            }
+            else if (rng.Next(100) < 30)
+            {
+                debuffLangVisual = true;
+            }
+
+            ClearLanguageErosionCache();
         }
 
         private void SetupHighQualityGraphics(Graphics g)
@@ -158,6 +228,8 @@ namespace RitualFlowerShop_V5
                 var lettersSerialized = DeskLetters.Select(l =>
                     $"{l.ShortLabel.Replace("|", "/").Replace("||", "/")}|{l.Title.Replace("|", "/").Replace("||", "/")}|{l.Content.Replace("\r", "").Replace("\n", "\\n").Replace("|", "/").Replace("||", "/")}");
 
+                bool persistedLangDebuff = (currentDay >= MAX_DEMO_DAYS) && debuffLangVisual;
+
                 List<string> lines = new List<string>
                 {
                     $"Version=5.0",
@@ -174,10 +246,11 @@ namespace RitualFlowerShop_V5
                     $"DebuffNoSmell={debuffNoSmell}",
                     $"DebuffNoSound={debuffNoSound}",
                     $"DebuffNoTouch={debuffNoTouch}",
-                    $"DebuffLangVisual={debuffLangVisual}",
+                    $"DebuffLangVisual={persistedLangDebuff}",
                     $"DimColorPenalty={dimColorPenalty}",
                     $"SmellSoundOrder={string.Join(",", smellSoundDebuffOrder)}",
                     $"Day3Gift={day3GiftOpened}",
+                    $"HasDay3Talisman={hasDay3Talisman}",
                     $"HasOpenedDailyLetter={hasOpenedDailyLetter}",
                     $"DoorLetterVisible={btnDoorLetter != null && btnDoorLetter.Visible}",
                     $"CorruptedPlants={string.Join(",", AllEncyclopediaPlants.Where(p => p.IsTextCorrupted).Select(p => p.Id))}",
@@ -208,6 +281,7 @@ namespace RitualFlowerShop_V5
             totalCustomersServed = 0;
             totalCustomersEncountered = 0;
             day3GiftOpened = false;
+            hasDay3Talisman = false;
             resolveStage = 0;
             pendingResultSummary = "";
             acceptedSecretMerchantDeal = false;
@@ -220,6 +294,7 @@ namespace RitualFlowerShop_V5
             PermanentQuillNotes.Clear();
             DeskLetters.Clear();
             Day1SatisfiedCustomers.Clear();
+            ClearLanguageErosionCache();
 
             pnlStartScreen.Visible = false;
             StartNewDay(1);
@@ -247,6 +322,7 @@ namespace RitualFlowerShop_V5
                 DailyShelfPlants.Clear();
                 DailyCustomers.Clear();
                 smellSoundDebuffOrder.Clear();
+                ClearLanguageErosionCache();
                 ClearSpeechOverride();
                 isGameOverMistakesPending = false;
                 resolveStage = 0;
@@ -272,16 +348,17 @@ namespace RitualFlowerShop_V5
                 if (dict.ContainsKey("Day1Satisfied") && !string.IsNullOrEmpty(dict["Day1Satisfied"]))
                     Day1SatisfiedCustomers.AddRange(dict["Day1Satisfied"].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
 
-                timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : 150;
+                timeLeft = dict.ContainsKey("TimeLeft") ? int.Parse(dict["TimeLeft"]) : GetCustomerWaitDurationForDay(currentDay);
                 coins = dict.ContainsKey("Coins") ? int.Parse(dict["Coins"]) : 15;
                 dailyMistakes = dict.ContainsKey("DailyMistakes") ? int.Parse(dict["DailyMistakes"]) : 0;
                 eyeDebuffLevel = dict.ContainsKey("EyeDebuffLevel") ? Math.Min(2, int.Parse(dict["EyeDebuffLevel"])) : 0;
                 debuffNoSmell = dict.ContainsKey("DebuffNoSmell") && bool.Parse(dict["DebuffNoSmell"]);
                 debuffNoSound = dict.ContainsKey("DebuffNoSound") && bool.Parse(dict["DebuffNoSound"]);
                 debuffNoTouch = dict.ContainsKey("DebuffNoTouch") && bool.Parse(dict["DebuffNoTouch"]);
-                debuffLangVisual = dict.ContainsKey("DebuffLangVisual") && bool.Parse(dict["DebuffLangVisual"]);
+                debuffLangVisual = (currentDay >= MAX_DEMO_DAYS) && dict.ContainsKey("DebuffLangVisual") && bool.Parse(dict["DebuffLangVisual"]);
                 dimColorPenalty = dict.ContainsKey("DimColorPenalty") && bool.Parse(dict["DimColorPenalty"]);
                 day3GiftOpened = dict.ContainsKey("Day3Gift") && bool.Parse(dict["Day3Gift"]);
+                hasDay3Talisman = (currentDay >= MAX_DEMO_DAYS) && (day3GiftOpened || (dict.ContainsKey("HasDay3Talisman") && bool.Parse(dict["HasDay3Talisman"])));
                 hasOpenedDailyLetter = dict.ContainsKey("HasOpenedDailyLetter") ? bool.Parse(dict["HasOpenedDailyLetter"]) : true;
 
                 if (dict.ContainsKey("SmellSoundOrder") && !string.IsNullOrEmpty(dict["SmellSoundOrder"]))
@@ -429,6 +506,7 @@ namespace RitualFlowerShop_V5
         private void StartNewDay(int day)
         {
             ClearSpeechOverride();
+            ClearLanguageErosionCache();
             isGameOverMistakesPending = false;
             resolveStage = 0;
             pendingResultSummary = "";
@@ -450,9 +528,15 @@ namespace RitualFlowerShop_V5
             UpdateBookButtons();
 
             dailyMistakes = 0;
-            eyeDebuffLevel = 0;
+            eyeDebuffLevel = (day >= 2) ? 1 : 0;
             debuffNoSmell = debuffNoSound = debuffNoTouch = debuffLangVisual = dimColorPenalty = false;
             smellSoundDebuffOrder.Clear();
+
+            if (day < MAX_DEMO_DAYS)
+            {
+                day3GiftOpened = false;
+                hasDay3Talisman = false;
+            }
 
             PermanentQuillNotes.Clear();
             foreach (var pl in AllEncyclopediaPlants)
@@ -466,7 +550,7 @@ namespace RitualFlowerShop_V5
             }
             RefreshItemButtons();
 
-            hasOpenedDailyLetter = (currentDay == 3 && day3GiftOpened);
+            hasOpenedDailyLetter = (currentDay == MAX_DEMO_DAYS && day3GiftOpened);
             btnDoorLetter.Visible = false;
 
             var shelfPool = AllEncyclopediaPlants.OrderBy(x => rng.Next()).Take(8).ToList();
@@ -474,7 +558,7 @@ namespace RitualFlowerShop_V5
             for (int i = 0; i < shelfPool.Count; i++)
                 DailyShelfPlants.Add(new PottedInstance { SlotIndex = i, Def = shelfPool[i] });
 
-            int customerCount = rng.Next(5, 8);
+            int customerCount = (currentDay == MAX_DEMO_DAYS) ? DAY3_CUSTOMER_COUNT : rng.Next(5, 8);
             var customerProfiles = new List<(string Name, Color Coat)>
             {
                 ("Bà Lão Bán Bánh", Color.FromArgb(115, 105, 115)),
@@ -487,15 +571,15 @@ namespace RitualFlowerShop_V5
                 ("Người Thợ Đồng Hồ", Color.FromArgb(96, 84, 66))
             }.OrderBy(x => rng.Next()).ToList();
 
-            var targetPlantsForCustomers = shelfPool.OrderBy(x => rng.Next()).Take(customerCount).ToList();
             DailyCustomers = new List<CustomerDef>();
             for (int i = 0; i < customerCount; i++)
             {
                 var prof = customerProfiles[i % customerProfiles.Count];
-                DailyCustomers.Add(GameDatabase.CreateCustomer(prof.Name, targetPlantsForCustomers[i], prof.Coat));
+                var targetPlant = shelfPool[rng.Next(shelfPool.Count)];
+                DailyCustomers.Add(GameDatabase.CreateCustomer(prof.Name, targetPlant, prof.Coat));
             }
 
-            if (currentDay == 3 && Day1SatisfiedCustomers.Count > 0)
+            if (currentDay == MAX_DEMO_DAYS && Day1SatisfiedCustomers.Count > 0)
             {
                 var returningCust = DailyCustomers.FirstOrDefault(c => Day1SatisfiedCustomers.Contains(c.Name));
                 if (returningCust != null)
@@ -519,7 +603,7 @@ namespace RitualFlowerShop_V5
             RefreshShelfSlotTexts();
 
             currentPhase = DayPhase.PrepTime;
-            timeLeft = 180;
+            timeLeft = GetPrepDurationForDay(currentDay);
             btnSkipPrep.Visible = true;
             btnSkipPrep.Enabled = hasOpenedDailyLetter;
             btnSkipPrep.Text = hasOpenedDailyLetter ? "Đón khách đầu tiên" : "Hãy đọc thư trước";
@@ -552,7 +636,7 @@ namespace RitualFlowerShop_V5
             else
             {
                 currentPhase = DayPhase.PrepTime;
-                timeLeft = 180;
+                timeLeft = GetPrepDurationForDay(currentDay);
                 btnSkipPrep.Visible = true;
                 btnSkipPrep.Enabled = true;
                 btnSkipPrep.Text = $"Đón khách #{customerIndex + 1}/{DailyCustomers.Count}";
@@ -627,10 +711,11 @@ namespace RitualFlowerShop_V5
                     {
                         SoundManager.PlaySuccess();
                         btnPackageAction.Text = "...";
-                        int reward = timeLeft >= 110 ? 20 : (timeLeft >= 60 ? 15 : 12);
-                        string speedNote = timeLeft >= 110 ? " (thần tốc)" : (timeLeft >= 60 ? " (nhanh)" : "");
+                        string speedNote;
+                        int reward = CalculateCustomerReward(timeLeft, out speedNote);
                         coins += reward;
                         totalCustomersServed++;
+                        ApplyHarderErosionPressure();
 
                         if (currentDay == 1 && !Day1SatisfiedCustomers.Contains(currentCustName))
                             Day1SatisfiedCustomers.Add(currentCustName);
@@ -649,9 +734,11 @@ namespace RitualFlowerShop_V5
                         SoundManager.PlayFail();
                         btnPackageAction.Text = "...";
                         dailyMistakes++;
+                        ApplyHarderErosionPressure();
                         pendingResultSummary = $"Nhân vật bị sai: {currentCustName} (đã giao {pendingChosenPlant.Name}).";
 
-                        if (dailyMistakes >= MAX_DAILY_MISTAKES)
+                        int maxMistakes = GetMaxMistakesForCurrentDay();
+                        if (dailyMistakes >= maxMistakes)
                         {
                             ShowGameOverScreen(pendingResultSummary);
                             return;
@@ -659,7 +746,7 @@ namespace RitualFlowerShop_V5
 
                         resolveStage = 1;
                         ShowInSpeechBox(
-                            $"NGHI THỨC THẤT BẠI ({dailyMistakes}/{MAX_DAILY_MISTAKES})",
+                            $"NGHI THỨC THẤT BẠI ({dailyMistakes}/{maxMistakes})",
                             $"Sai nghi lễ với {pendingChosenPlant.Name}! Khách không trả tiền.",
                             System.Drawing.Color.Firebrick,
                             waitForClickToAdvance: true);

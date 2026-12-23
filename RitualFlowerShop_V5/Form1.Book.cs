@@ -79,7 +79,6 @@ namespace RitualFlowerShop_V5
             Graphics g = e.Graphics;
             SetupHighQualityGraphics(g);
             int w = picBookCanvas.Width, h = picBookCanvas.Height;
-            Rectangle bookRect = new Rectangle(0, 0, w, h);
 
             if (!isBookOpen)
             {
@@ -113,7 +112,7 @@ namespace RitualFlowerShop_V5
                 using (Font subFont = new Font("Segoe UI", 7.5f, FontStyle.Italic))
                 {
                     g.DrawString("DƯỢC ĐIỂN BIÊN GIỚI", titleFont, Brushes.Gold, new RectangleF(textX, titleY, textW, 24), sf);
-                    g.DrawString("Nhấp để mở sổ 12 loài hoa", subFont, Brushes.Wheat, new RectangleF(textX, subY, textW, 24), sf);
+                    g.DrawString("Nhấp để mở sổ", subFont, Brushes.Wheat, new RectangleF(textX, subY, textW, 24), sf);
                 }
 
                 EndPerfMeasure();

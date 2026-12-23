@@ -77,13 +77,22 @@ namespace RitualFlowerShop_V5
                     msg = "Xúc giác đóng băng (Đầu ngón tay mất cảm giác khi chạm).";
                     break;
                 default:
-                    debuffLangVisual = true;
-                    var cleanPlants = AllEncyclopediaPlants.Where(p => !p.IsTextCorrupted).ToList();
-                    if (cleanPlants.Count > 0)
-                        cleanPlants[rng.Next(cleanPlants.Count)].IsTextCorrupted = true;
-                    if (customerIndex + 1 < DailyCustomers.Count)
-                        DailyCustomers[customerIndex + 1].IsDialogueCorrupted = true;
-                    msg = "Ngôn ngữ bị ăn mòn (Mực đen loang trang Dược Điển & lời khách đứt quãng).";
+                    if (currentDay < MAX_DEMO_DAYS)
+                    {
+                        debuffLangVisual = false;
+                        msg = "Sương biên giới chưa đủ đặc để ăn mòn ngôn ngữ.";
+                    }
+                    else
+                    {
+                        debuffLangVisual = true;
+                        var cleanPlants = AllEncyclopediaPlants.Where(p => !p.IsTextCorrupted).ToList();
+                        if (cleanPlants.Count > 0)
+                            cleanPlants[rng.Next(cleanPlants.Count)].IsTextCorrupted = true;
+                        if (customerIndex + 1 < DailyCustomers.Count)
+                            DailyCustomers[customerIndex + 1].IsDialogueCorrupted = true;
+                        ClearLanguageErosionCache();
+                        msg = "Ngôn ngữ bị ăn mòn (Mực đen loang trang Dược Điển & lời khách đứt quãng).";
+                    }
                     break;
             }
 
@@ -100,14 +109,16 @@ namespace RitualFlowerShop_V5
         private void TriggerRitualBacklash(string reason)
         {
             dailyMistakes++;
-            if (dailyMistakes >= MAX_DAILY_MISTAKES)
+            int maxMistakes = GetMaxMistakesForCurrentDay();
+
+            if (dailyMistakes >= maxMistakes)
             {
                 ShowGameOverScreen(reason);
                 return;
             }
 
             ShowInSpeechBox(
-                $"PHẢN PHỆ NGHI LỄ ({dailyMistakes}/{MAX_DAILY_MISTAKES})",
+                $"PHẢN PHỆ NGHI LỄ ({dailyMistakes}/{maxMistakes})",
                 reason,
                 System.Drawing.Color.Firebrick,
                 waitForClickToAdvance: true);
@@ -155,7 +166,12 @@ namespace RitualFlowerShop_V5
             using (SolidBrush mirrorBg = new SolidBrush(System.Drawing.Color.FromArgb(42, 48, 56)))
                 g.FillRectangle(mirrorBg, rectMirrorBox);
 
-            int erosionScore = eyeDebuffLevel + (debuffNoSmell ? 1 : 0) + (debuffNoSound ? 1 : 0) + (debuffNoTouch ? 1 : 0) + (debuffLangVisual ? 1 : 0);
+            bool langActive = (currentDay >= MAX_DEMO_DAYS) && debuffLangVisual;
+            int erosionScore = eyeDebuffLevel
+                + (debuffNoSmell ? 1 : 0)
+                + (debuffNoSound ? 1 : 0)
+                + (debuffNoTouch ? 1 : 0)
+                + (langActive ? 1 : 0);
             int witchPhase = Math.Max(1, Math.Min(4, 1 + erosionScore / 2));
 
             Rectangle mirrorInner = new Rectangle(
@@ -209,15 +225,20 @@ namespace RitualFlowerShop_V5
             g.DrawRectangle(GdiCache.CoinBoxPen, rectCoinBox);
             g.DrawString($"XU: {coins}", GdiCache.Consolas13Bold, Brushes.Gold, rectCoinBox.X + 12, rectCoinBox.Y + 11);
 
+            int maxMistakes = GetMaxMistakesForCurrentDay();
+            string mistakeText = $"Sai phạm: {dailyMistakes}/{maxMistakes}";
+            if (currentDay >= MAX_DEMO_DAYS && hasDay3Talisman)
+                mistakeText += " (Bùa)";
+
             int sx = 142, sy = 92;
-            g.DrawString($"Sai phạm: {dailyMistakes}/{MAX_DAILY_MISTAKES}", GdiCache.Consolas9Bold, dailyMistakes >= 2 ? Brushes.OrangeRed : Brushes.Wheat, sx, sy);
+            g.DrawString(mistakeText, GdiCache.Consolas9Bold, dailyMistakes >= maxMistakes - 1 ? Brushes.OrangeRed : Brushes.Wheat, sx, sy);
 
             string eyeStatus = eyeDebuffLevel == 0 ? "Rõ" : (eyeDebuffLevel == 1 ? "Mù màu" : "Che mờ");
             DrawSenseStatusBadge(g, sx, sy + 24, "Mắt", eyeDebuffLevel > 0, eyeStatus);
             DrawSenseStatusBadge(g, sx, sy + 52, "Mũi", debuffNoSmell, debuffNoSmell ? "Mất mùi" : "Tốt");
             DrawSenseStatusBadge(g, sx, sy + 80, "Tai", debuffNoSound, debuffNoSound ? "Ù đặc" : "Tốt");
             DrawSenseStatusBadge(g, sx, sy + 108, "Tay", debuffNoTouch, debuffNoTouch ? "Tê cóng" : "Tốt");
-            DrawSenseStatusBadge(g, sx, sy + 136, "Sổ", debuffLangVisual, debuffLangVisual ? "Nhòe" : "Rõ");
+            DrawSenseStatusBadge(g, sx, sy + 136, "Sổ", langActive, langActive ? "Nhòe" : "Rõ");
 
             EndPerfMeasure();
         }
