@@ -19,6 +19,7 @@ namespace RitualFlowerShop_V5
         private static readonly List<string> CustomerOrder = new List<string>();
         private static Image bookOutsideCache = null;
         private static Image bookInsideCache = null;
+        private static Image shelfCache = null;
         private static bool initialized = false;
 
         private static readonly Dictionary<string, string> VietnameseNameToId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -88,6 +89,26 @@ namespace RitualFlowerShop_V5
             return null;
         }
 
+        private static string ResolveShelfAssetPath(string fileName = "sprt_Shelf.png")
+        {
+            string[] candidates =
+            {
+                Path.Combine(assetFolder, "Plants", fileName),
+                Path.Combine(assetFolder, "Plants", fileName.ToLowerInvariant()),
+                Path.Combine(assetFolder, "Shelf", fileName),
+                Path.Combine(assetFolder, "UI", fileName),
+                Path.Combine(assetFolder, fileName)
+            };
+
+            foreach (string path in candidates)
+            {
+                if (File.Exists(path))
+                    return path;
+            }
+
+            return null;
+        }
+
         public static void EnsureLoaded()
         {
             if (initialized) return;
@@ -107,12 +128,19 @@ namespace RitualFlowerShop_V5
                 }
             }
 
+            string shelfPath = ResolveShelfAssetPath();
+            if (!string.IsNullOrEmpty(shelfPath) && shelfCache == null)
+                shelfCache = LoadCapped(shelfPath, 1024);
+
             string plantsDir = Path.Combine(assetFolder, "Plants");
             if (Directory.Exists(plantsDir))
             {
                 foreach (string file in Directory.GetFiles(plantsDir, "sprt_*.png"))
                 {
                     string nameNoExt = Path.GetFileNameWithoutExtension(file);
+                    if (nameNoExt.Equals("sprt_Shelf", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
                     Image img = LoadCapped(file, 256);
                     PlantCache[nameNoExt] = img;
                     string normKey = NormalizePlantKey(nameNoExt);
@@ -240,6 +268,20 @@ namespace RitualFlowerShop_V5
             return TryGetBackground($"sprt_bgEnding{endingIndex}", out img);
         }
 
+        public static bool TryGetShelfSprite(out Image img, string fileName = "sprt_Shelf.png")
+        {
+            EnsureLoaded();
+            if (shelfCache == null)
+            {
+                string path = ResolveShelfAssetPath(fileName);
+                if (!string.IsNullOrEmpty(path))
+                    shelfCache = LoadCapped(path, 1024);
+            }
+
+            img = shelfCache;
+            return img != null;
+        }
+
         public static bool TryGetPlantSprite(string id, out Image img)
         {
             EnsureLoaded();
@@ -343,6 +385,7 @@ namespace RitualFlowerShop_V5
             foreach (var pair in CustomerCache) if (pair.Value != null) unique.Add(pair.Value);
             if (bookOutsideCache != null) unique.Add(bookOutsideCache);
             if (bookInsideCache != null) unique.Add(bookInsideCache);
+            if (shelfCache != null) unique.Add(shelfCache);
 
             foreach (var img in unique)
                 img.Dispose();
@@ -355,6 +398,7 @@ namespace RitualFlowerShop_V5
             CustomerOrder.Clear();
             bookOutsideCache = null;
             bookInsideCache = null;
+            shelfCache = null;
             initialized = false;
         }
     }

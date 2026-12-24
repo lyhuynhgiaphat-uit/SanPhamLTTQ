@@ -18,7 +18,6 @@ namespace RitualFlowerShop_V5
         private Button btnEndingReplay;
         private Button btnEndingExit;
         private Image currentEndingBg = null;
-
         private Panel pnlGameOverOverlay;
         private Panel pnlGameOverCard;
         private Label lblGameOverTitle;

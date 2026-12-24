@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
 namespace RitualFlowerShop_V5
@@ -59,31 +60,79 @@ namespace RitualFlowerShop_V5
             pnlShelfOverlay.ResumeLayout(true);
         }
 
+        private Rectangle GetShelfCellSourceRect(int idx, Image shelfImg)
+        {
+            const int cols = 4;
+            const int rows = 2;
+            int col = idx % cols;
+            int row = idx / cols;
+
+            int padX = (int)(shelfImg.Width * 0.068f);
+            int padTop = (int)(shelfImg.Height * 0.095f);
+            int padBottom = (int)(shelfImg.Height * 0.085f);
+
+            int innerW = shelfImg.Width - padX * 2;
+            int innerH = shelfImg.Height - padTop - padBottom;
+
+            int cellW = innerW / cols;
+            int cellH = innerH / rows;
+
+            int inset = 2;
+            return new Rectangle(
+                padX + col * cellW + inset,
+                padTop + row * cellH + inset,
+                Math.Max(1, cellW - inset * 2),
+                Math.Max(1, cellH - inset * 2)
+            );
+        }
+
         private void DrawMiniPotOnShelf(Graphics g, int idx, int w, int h)
         {
             if (idx < 0 || idx >= DailyShelfPlants.Count) return;
             int shelfEye = GetEffectiveEyeLevel(false);
 
+            if (SpriteManager.TryGetShelfSprite(out Image shelfImg) && shelfImg != null)
+            {
+                Rectangle srcRect = GetShelfCellSourceRect(idx, shelfImg);
+                Rectangle dstRect = new Rectangle(2, 2, Math.Max(1, w - 4), Math.Max(1, h - 22));
+
+                var oldInterp = g.InterpolationMode;
+                var oldOffset = g.PixelOffsetMode;
+                var oldSmooth = g.SmoothingMode;
+
+                g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                g.PixelOffsetMode = PixelOffsetMode.Half;
+                g.SmoothingMode = SmoothingMode.None;
+                g.DrawImage(shelfImg, dstRect, srcRect, GraphicsUnit.Pixel);
+
+                g.InterpolationMode = oldInterp;
+                g.PixelOffsetMode = oldOffset;
+                g.SmoothingMode = oldSmooth;
+            }
+
             var def = DailyShelfPlants[idx].Def;
             if (def != null && SpriteManager.TryGetPlantSprite(def.Id, out Image sprite))
             {
-                int size = Math.Min(w, h) - 34;
+                int size = Math.Min(w, h) - 42;
                 if (size < 16) size = 16;
                 int x = (w - size) / 2;
-                int y = h - size - 24;
+                int y = h - size - 28;
 
                 if (shelfEye == 1)
                 {
-                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(135, 20, 20, 100)))
                     using (var attrs = new ImageAttributes())
                     {
                         attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
                         SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size), attrs);
                     }
+                    using (var veil = new SolidBrush(Color.FromArgb(95, 20, 20, 100)))
+                    {
+                        g.FillRectangle(veil, x, y, size, size);
+                    }
                 }
                 else if (shelfEye >= 2)
                 {
-                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(255, 45, 45, 50)))
+                    using (var veil = new SolidBrush(Color.FromArgb(220, 38, 34, 36)))
                     {
                         g.FillRectangle(veil, x, y, size, size);
                     }
@@ -102,7 +151,7 @@ namespace RitualFlowerShop_V5
             }
 
             SetupHighQualityGraphics(g);
-            DrawDetailedPlant(g, def, w / 2, h - 26, 0.72f, shelfEye);
+            DrawDetailedPlant(g, def, w / 2, h - 28, 0.72f, shelfEye);
         }
     }
 }
