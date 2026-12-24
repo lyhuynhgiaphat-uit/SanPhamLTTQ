@@ -15,6 +15,7 @@ namespace RitualFlowerShop_V5
         private static readonly Dictionary<int, Image> WitchCache = new Dictionary<int, Image>();
         private static readonly Dictionary<string, Image> CustomerCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, string> CustomerSpriteMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, Image> BackgroundCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly List<string> CustomerOrder = new List<string>();
         private static Image bookOutsideCache = null;
         private static Image bookInsideCache = null;
@@ -91,6 +92,20 @@ namespace RitualFlowerShop_V5
         {
             if (initialized) return;
             initialized = true;
+
+            BackgroundCache.Clear();
+            string bgDir = Path.Combine(assetFolder, "BG");
+            if (Directory.Exists(bgDir))
+            {
+                foreach (string file in Directory.GetFiles(bgDir, "*.png"))
+                {
+                    string nameNoExt = Path.GetFileNameWithoutExtension(file);
+                    Image img = LoadCapped(file, 1920);
+                    BackgroundCache[nameNoExt] = img;
+                    if (nameNoExt.StartsWith("sprt_", StringComparison.OrdinalIgnoreCase))
+                        BackgroundCache[nameNoExt.Substring(5)] = img;
+                }
+            }
 
             string plantsDir = Path.Combine(assetFolder, "Plants");
             if (Directory.Exists(plantsDir))
@@ -208,6 +223,23 @@ namespace RitualFlowerShop_V5
             }
         }
 
+        public static bool TryGetBackground(string key, out Image img)
+        {
+            EnsureLoaded();
+            img = null;
+            if (string.IsNullOrWhiteSpace(key)) return false;
+            string k = key.Trim();
+            if (BackgroundCache.TryGetValue(k, out img) && img != null) return true;
+            if (!k.StartsWith("sprt_", StringComparison.OrdinalIgnoreCase) &&
+                BackgroundCache.TryGetValue("sprt_" + k, out img) && img != null) return true;
+            return false;
+        }
+
+        public static bool TryGetEndingBackground(int endingIndex, out Image img)
+        {
+            return TryGetBackground($"sprt_bgEnding{endingIndex}", out img);
+        }
+
         public static bool TryGetPlantSprite(string id, out Image img)
         {
             EnsureLoaded();
@@ -305,6 +337,7 @@ namespace RitualFlowerShop_V5
         public static void DisposeAll()
         {
             var unique = new HashSet<Image>();
+            foreach (var pair in BackgroundCache) if (pair.Value != null) unique.Add(pair.Value);
             foreach (var pair in PlantCache) if (pair.Value != null) unique.Add(pair.Value);
             foreach (var pair in WitchCache) if (pair.Value != null) unique.Add(pair.Value);
             foreach (var pair in CustomerCache) if (pair.Value != null) unique.Add(pair.Value);
@@ -314,6 +347,7 @@ namespace RitualFlowerShop_V5
             foreach (var img in unique)
                 img.Dispose();
 
+            BackgroundCache.Clear();
             PlantCache.Clear();
             WitchCache.Clear();
             CustomerCache.Clear();

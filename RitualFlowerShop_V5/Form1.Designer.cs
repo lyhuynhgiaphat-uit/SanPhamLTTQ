@@ -31,7 +31,6 @@ namespace RitualFlowerShop_V5
         private GameBox picBookCanvas;
         private GameBox picPlayerCard;
 
-
         private List<Button> shelfSlotButtons = new List<Button>();
         private List<GameButton> itemSlotButtons = new List<GameButton>();
 
@@ -101,13 +100,23 @@ namespace RitualFlowerShop_V5
             Graphics g = e.Graphics;
             SetupHighQualityGraphics(g);
 
-            using (LinearGradientBrush bgBrush = new LinearGradientBrush(
-                new Rectangle(0, 0, 1280, 765),
-                Color.FromArgb(14, 12, 18),
-                Color.FromArgb(28, 20, 26),
-                LinearGradientMode.Vertical))
+            if (SpriteManager.TryGetBackground("sprt_bgMainMenu", out Image menuBg) && menuBg != null)
             {
-                g.FillRectangle(bgBrush, 0, 0, 1280, 765);
+                SpriteManager.DrawPixelImage(g, menuBg, new Rectangle(0, 0, pnlStartScreen.Width, pnlStartScreen.Height));
+
+                using (var dim = new SolidBrush(Color.FromArgb(90, 10, 8, 12)))
+                    g.FillRectangle(dim, 0, 0, pnlStartScreen.Width, pnlStartScreen.Height);
+            }
+            else
+            {
+                using (LinearGradientBrush bgBrush = new LinearGradientBrush(
+                    new Rectangle(0, 0, 1280, 765),
+                    Color.FromArgb(14, 12, 18),
+                    Color.FromArgb(28, 20, 26),
+                    LinearGradientMode.Vertical))
+                {
+                    g.FillRectangle(bgBrush, 0, 0, 1280, 765);
+                }
             }
 
             using (GraphicsPath glowPath = new GraphicsPath())

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -16,6 +17,7 @@ namespace RitualFlowerShop_V5
         private Button btnEndingNext;
         private Button btnEndingReplay;
         private Button btnEndingExit;
+        private Image currentEndingBg = null;
 
         private Panel pnlGameOverOverlay;
         private Panel pnlGameOverCard;
@@ -503,33 +505,57 @@ namespace RitualFlowerShop_V5
             return EndingType.NormalEnding;
         }
 
+        private Image LoadEndingBackground(int endingIndex)
+        {
+            string path = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "Assets",
+                "BG",
+                $"sprt_bgEnding{endingIndex}.png"
+            );
+
+            if (!File.Exists(path))
+                return null;
+
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var temp = Image.FromStream(fs))
+            {
+                return new Bitmap(temp);
+            }
+        }
+
         private void ShowEndingScreen(EndingType ending)
         {
             string title;
             string desc;
             Color bgColor;
+            int endingIndex;
 
             switch (ending)
             {
                 case EndingType.TrueEnding:
+                    endingIndex = 1;
                     title = "ENDING 1/4 — TRUE ENDING\n(NGƯỜI GÁC TIỆM TỈNH THỨC)";
                     desc = "Bình minh rọi qua khung cửa gỗ. Đôi mắt bạn vẫn giữ trọn sắc màu của từng cánh hoa, và những lời dặn trong Dược Điển vẫn sáng rõ. Bạn đã bước qua 3 đêm sương mù mà không đánh mất chính mình.";
                     bgColor = Color.FromArgb(62, 52, 34);
                     break;
 
                 case EndingType.SecretEnding:
+                    endingIndex = 2;
                     title = "ENDING 2/4 — SECRET ENDING\n(GIAO KÈO LÃO THƯƠNG NHÂN)";
                     desc = "Chiếc chìa khóa tiệm nằm gọn trên mặt gỗ sau khi ngân lượng được sang tay. Khi màn sương tan dần, Lão Thương Nhân khẽ mỉm cười trước ngưỡng cửa — từ đêm nay, tiệm hoa này thuộc về một giao kèo mới.";
                     bgColor = Color.FromArgb(30, 34, 48);
                     break;
 
                 case EndingType.BadEnding:
+                    endingIndex = 3;
                     title = "ENDING 3/4 — BAD ENDING\n(MỘT PHẦN CỦA MÀN SƯƠNG)";
                     desc = "Mực đen đã nuốt chửng trang sách cuối cùng, và khung cửa vỡ nát chỉ còn lại hơi lạnh. Giác quan của bạn tan dần vào lớp sương dày đặc... trở thành một bóng hình lặng lẽ đứng ngoài tiệm hoa.";
                     bgColor = Color.FromArgb(38, 42, 46);
                     break;
 
                 default:
+                    endingIndex = 4;
                     title = "ENDING 4/4 — NORMAL ENDING\n(BÌNH MINH TRÊN BỜ QUÊN LÃNG)";
                     desc = "Tấm biển CLOSED treo lại trên cánh cửa gỗ. Ba đêm trông tiệm cuối cùng cũng khép lại; con đường đất dẫn ra khỏi vùng biên giới dần hiện rõ dưới ánh nắng sớm dịu dàng.";
                     bgColor = Color.FromArgb(52, 46, 40);
@@ -538,6 +564,12 @@ namespace RitualFlowerShop_V5
 
             pnlEndingOverlay.BackgroundImage = null;
             pnlEndingOverlay.BackColor = bgColor;
+
+            if (SpriteManager.TryGetEndingBackground(endingIndex, out Image endBg) && endBg != null)
+            {
+                pnlEndingOverlay.BackgroundImage = endBg;
+                pnlEndingOverlay.BackgroundImageLayout = ImageLayout.Stretch;
+            }
 
             lblEndingTitle.Text = title;
             lblEndingDesc.Text = desc;
