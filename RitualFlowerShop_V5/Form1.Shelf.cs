@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -15,11 +16,16 @@ namespace RitualFlowerShop_V5
             isUpdatingNoteBox = true;
             try
             {
-                txtNoteBox.Text = text ?? string.Empty;
+                string safeText = text ?? string.Empty;
+                txtNoteBox.Text = safeText;
+                txtNoteBox.SelectionStart = safeText.Length;
+                txtNoteBox.SelectionLength = 0;
+                txtNoteBox.ScrollToCaret();
             }
             finally
             {
                 isUpdatingNoteBox = false;
+                txtNoteBox.Invalidate();
             }
         }
 
@@ -61,12 +67,20 @@ namespace RitualFlowerShop_V5
         private void BtnPasteNote_Click(object sender, EventArgs e)
         {
             if (selectedSlot < 0 || selectedSlot >= DailyShelfPlants.Count) return;
-            if (!Clipboard.ContainsText()) return;
 
-            string pasted = (Clipboard.GetText() ?? string.Empty)
-                .Replace("\r", " ")
-                .Replace("\n", " ")
-                .Trim();
+            string pasted;
+            try
+            {
+                if (!Clipboard.ContainsText()) return;
+                pasted = (Clipboard.GetText() ?? string.Empty)
+                    .Replace("\r", " ")
+                    .Replace("\n", " ")
+                    .Trim();
+            }
+            catch (ExternalException)
+            {
+                return;
+            }
 
             if (string.IsNullOrEmpty(pasted)) return;
 
@@ -75,9 +89,20 @@ namespace RitualFlowerShop_V5
             string current = txtNoteBox.Text ?? string.Empty;
             string merged = current.Remove(start, len).Insert(start, pasted);
 
-            SetNoteBoxTextSafe(merged);
-            txtNoteBox.SelectionStart = start + pasted.Length;
-            txtNoteBox.SelectionLength = 0;
+            isUpdatingNoteBox = true;
+            try
+            {
+                txtNoteBox.Text = merged;
+                txtNoteBox.SelectionStart = start + pasted.Length;
+                txtNoteBox.SelectionLength = 0;
+                txtNoteBox.ScrollToCaret();
+            }
+            finally
+            {
+                isUpdatingNoteBox = false;
+                txtNoteBox.Invalidate();
+            }
+
             txtNoteBox.Focus();
 
             DailyShelfPlants[selectedSlot].PlayerNote = merged;
@@ -157,42 +182,41 @@ namespace RitualFlowerShop_V5
             }
 
             var def = DailyShelfPlants[idx].Def;
-            if (def != null && SpriteManager.TryGetPlantSprite(def.Id, out Image sprite))
+            if (def != null && SpriteManager.TryGetPlantSprite(def.Id, out Image sprite) && sprite != null)
             {
                 int size = Math.Min(w, h) - 42;
                 if (size < 16) size = 16;
                 int x = (w - size) / 2;
                 int y = h - size - 28;
+                Rectangle potRect = new Rectangle(x, y, size, size);
 
-                if (shelfEye == 1)
+                if (shelfEye >= 1)
                 {
+                    // Cấp 1 & 2 đều vẽ sprite đen trắng
                     using (var attrs = new ImageAttributes())
                     {
-                        attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
-                        SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size), attrs);
+                        attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
+                        SpriteManager.DrawPixelImage(g, sprite, potRect, attrs);
                     }
-                    using (var veil = new SolidBrush(Color.FromArgb(95, 20, 20, 100)))
+
+                    if (shelfEye == 1)
                     {
-                        g.FillRectangle(veil, x, y, size, size);
+                        using (var veil = new SolidBrush(Color.FromArgb(95, 20, 20, 100)))
+                        {
+                            g.FillRectangle(veil, potRect);
+                        }
                     }
-                }
-                else if (shelfEye >= 2)
-                {
-                    using (var veil = new SolidBrush(Color.FromArgb(220, 38, 34, 36)))
+                    else
                     {
-                        g.FillRectangle(veil, x, y, size, size);
+                        // Cấp 2 trở lên: làm nhiễu (static noise + glitch) thay vì che kín
+                        int noiseSeed = idx * 97 + (Environment.TickCount / 180);
+                        DrawEyeNoiseOverlay(g, potRect, noiseSeed);
                     }
                 }
                 else
                 {
-                    SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, size, size));
+                    SpriteManager.DrawPixelImage(g, sprite, potRect);
                 }
-                return;
-            }
-
-            if (shelfEye >= 2)
-            {
-                g.DrawString("?", GdiCache.Consolas14Bold, Brushes.DimGray, w / 2 - 10, h / 2 - 22);
                 return;
             }
 

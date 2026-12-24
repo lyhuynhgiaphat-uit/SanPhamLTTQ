@@ -11,7 +11,7 @@ namespace RitualFlowerShop_V5
         private void ClearWorkbenchSelection(string statusBanner)
         {
             selectedSlot = -1;
-            txtNoteBox.Text = "";
+            SetNoteBoxTextSafe("");
             tempPrismBoost = false;
             tempSmellBoost = false;
             tempSoundBoost = false;
@@ -28,6 +28,7 @@ namespace RitualFlowerShop_V5
 
             lblNoteTag.Visible = hasPlantOnTable;
             txtNoteBox.Visible = hasPlantOnTable;
+            if (btnPasteNote != null) btnPasteNote.Visible = hasPlantOnTable;
             btnPackageAction.Visible = hasPlantOnTable;
             btnSleepAction.Visible = isEvening;
         }
@@ -36,6 +37,7 @@ namespace RitualFlowerShop_V5
         {
             if (currentPhase != DayPhase.CustomerWaiting) return;
             if (selectedSlot < 0 || selectedSlot >= DailyShelfPlants.Count) return;
+            if (customerIndex < 0 || customerIndex >= DailyCustomers.Count) return;
 
             var chosen = DailyShelfPlants[selectedSlot].Def;
             var cust = DailyCustomers[customerIndex];
@@ -55,6 +57,46 @@ namespace RitualFlowerShop_V5
             btnPackageAction.Text = "...";
             picCustomerWindow.Invalidate();
             UpdateLiveDebugInfo(force: true);
+        }
+
+        private void DrawEyeNoiseOverlay(Graphics g, Rectangle area, int seed)
+        {
+            if (area.Width <= 0 || area.Height <= 0) return;
+
+            Random rng = new Random(seed);
+
+            using (SolidBrush haze = new SolidBrush(Color.FromArgb(70, 22, 22, 26)))
+            {
+                g.FillRectangle(haze, area);
+            }
+
+            int dotCount = (area.Width * area.Height) / 42;
+            for (int i = 0; i < dotCount; i++)
+            {
+                int x = area.X + rng.Next(area.Width);
+                int y = area.Y + rng.Next(area.Height);
+                int sz = rng.Next(1, 3);
+                int alpha = rng.Next(75, 185);
+                Color c = rng.Next(2) == 0
+                    ? Color.FromArgb(alpha, 235, 235, 235)
+                    : Color.FromArgb(alpha, 15, 15, 15);
+
+                using (SolidBrush b = new SolidBrush(c))
+                {
+                    g.FillRectangle(b, x, y, sz, sz);
+                }
+            }
+
+            int lineCount = 6;
+            for (int i = 0; i < lineCount; i++)
+            {
+                int y = area.Y + rng.Next(area.Height);
+                int h = rng.Next(1, 3);
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(95, 210, 210, 210)))
+                {
+                    g.FillRectangle(b, area.X, y, area.Width, h);
+                }
+            }
         }
 
         private void DrawWorkbenchPlantSprite(Graphics g, PlantDef def, int centerX, int bottomY, float scale, int eyeLevel)
@@ -80,27 +122,24 @@ namespace RitualFlowerShop_V5
                 Rectangle destRect = new Rectangle(x, y, drawW, drawH);
 
                 g.FillEllipse(GdiCache.Shadow90, centerX - drawW / 3, 318, (drawW * 2) / 3, 14);
-                SpriteManager.DrawPixelImage(g, sprite, destRect);
 
-                if (eyeLevel == 1)
+                if (eyeLevel >= 1)
                 {
-                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(135, 20, 20, 100)))
                     using (var attrs = new ImageAttributes())
                     {
-                        attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0));
-                        SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH), attrs);
+                        attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
+                        SpriteManager.DrawPixelImage(g, sprite, destRect, attrs);
                     }
-                }
-                else if (eyeLevel >= 2)
-                {
-                    using (var veil = new SolidBrush(System.Drawing.Color.FromArgb(255, 45, 45, 50)))
+
+                    if (eyeLevel >= 2)
                     {
-                        g.FillRectangle(veil, x, y, drawW, drawH);
+                        int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 180);
+                        DrawEyeNoiseOverlay(g, destRect, noiseSeed);
                     }
                 }
                 else
                 {
-                    SpriteManager.DrawPixelImage(g, sprite, new Rectangle(x, y, drawW, drawH));
+                    SpriteManager.DrawPixelImage(g, sprite, destRect);
                 }
                 return;
             }
@@ -266,6 +305,14 @@ namespace RitualFlowerShop_V5
                     g.FillEllipse(fb, cx - r, stemTopY + 6, r * 2, r * 2);
                     g.DrawEllipse(Pens.Black, cx - r, stemTopY, r * 2, r * 2);
                 }
+            }
+
+            if (eyeLevel >= 2)
+            {
+                int approxSize = (int)(120 * scale);
+                Rectangle noiseArea = new Rectangle(cx - approxSize / 2, stemTopY - (int)(20 * scale), approxSize, baseY - stemTopY + (int)(20 * scale));
+                int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 180);
+                DrawEyeNoiseOverlay(g, noiseArea, noiseSeed);
             }
         }
     }

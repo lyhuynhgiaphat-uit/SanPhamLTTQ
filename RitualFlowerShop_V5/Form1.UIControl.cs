@@ -61,37 +61,37 @@ namespace RitualFlowerShop_V5
 
         private void SetSaturation(float val)
         {
-            picBookCanvas.Saturation = val;
-            picCustomerWindow.Saturation = val;
-            picPlayerCard.Saturation = val;
-            picWorkbench.Saturation = val;
-            pnlItemsBox.Saturation = val;
-            pnlTopStatus.Saturation = val;
+            if (picBookCanvas != null) picBookCanvas.Saturation = val;
+            if (picCustomerWindow != null) picCustomerWindow.Saturation = val;
+            if (picPlayerCard != null) picPlayerCard.Saturation = val;
+            if (picWorkbench != null) picWorkbench.Saturation = val;
+            if (pnlItemsBox != null) pnlItemsBox.Saturation = val;
+            if (pnlTopStatus != null) pnlTopStatus.Saturation = val;
 
-            btnOpenSettings.Saturation = val;
-            btnToolListen.Saturation = val;
-            btnToolShelf.Saturation = val;
-            btnToolSmell.Saturation = val;
-            btnToolTouch.Saturation = val;
-            btnSkipPrep.Saturation = val;
-            btnPackageAction.Saturation = val;
+            if (btnOpenSettings != null) btnOpenSettings.Saturation = val;
+            if (btnToolListen != null) btnToolListen.Saturation = val;
+            if (btnToolShelf != null) btnToolShelf.Saturation = val;
+            if (btnToolSmell != null) btnToolSmell.Saturation = val;
+            if (btnToolTouch != null) btnToolTouch.Saturation = val;
+            if (btnSkipPrep != null) btnSkipPrep.Saturation = val;
+            if (btnPackageAction != null) btnPackageAction.Saturation = val;
             if (btnPasteNote != null) btnPasteNote.Saturation = val;
 
-            btnBookClose.Saturation = val;
-            btnBookNext.Saturation = val;
-            btnBookPrev.Saturation = val;
-            btnBookToc.Saturation = val;
+            if (btnBookClose != null) btnBookClose.Saturation = val;
+            if (btnBookNext != null) btnBookNext.Saturation = val;
+            if (btnBookPrev != null) btnBookPrev.Saturation = val;
+            if (btnBookToc != null) btnBookToc.Saturation = val;
 
-            lblItemHeader.Saturation = val;
-            lblNoteTag.Saturation = val;
-            lblShelfTitle.Saturation = val;
-            lblAutoSaveBanner.Saturation = val;
+            if (lblItemHeader != null) lblItemHeader.Saturation = val;
+            if (lblNoteTag != null) lblNoteTag.Saturation = val;
+            if (lblShelfTitle != null) lblShelfTitle.Saturation = val;
+            if (lblAutoSaveBanner != null) lblAutoSaveBanner.Saturation = val;
 
-            txtNoteBox.Saturation = val;
+            if (txtNoteBox != null) txtNoteBox.Saturation = val;
 
             foreach (GameButton item in itemSlotButtons)
             {
-                item.Saturation = val;
+                if (item != null) item.Saturation = val;
             }
         }
 
@@ -202,7 +202,9 @@ namespace RitualFlowerShop_V5
                 Location = new Point(458, 165),
                 Size = new Size(128, 58),
                 Multiline = true,
-                BackColor = System.Drawing.Color.FromArgb(235, 224, 198),
+                WordWrap = true,
+                ScrollBars = ScrollBars.Vertical,
+                BackColor = System.Drawing.Color.FromArgb(245, 235, 210),
                 ForeColor = System.Drawing.Color.FromArgb(30, 22, 18),
                 Font = GdiCache.Consolas9Regular,
                 BorderStyle = BorderStyle.FixedSingle
