@@ -99,6 +99,36 @@ namespace RitualFlowerShop_V5
             return MAX_DAILY_MISTAKES + (currentDay >= MAX_DEMO_DAYS && hasDay3Talisman ? DAY3_TALISMAN_BONUS_MISTAKES : 0);
         }
 
+        private bool HasSelectedPlant()
+        {
+            return selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count;
+        }
+
+        private bool CanUseItemOnPlant(string itemId, out string reason)
+        {
+            reason = "";
+
+            if (isShelfOpen)
+            {
+                reason = "Hãy đóng tủ hoa và chọn 1 chậu trên bàn trước khi dùng vật phẩm.";
+                return false;
+            }
+
+            if (!HasSelectedPlant())
+            {
+                reason = "Chưa có hoa được chọn trên bàn! Hãy chọn 1 chậu trước.";
+                return false;
+            }
+
+            if (itemId == "PrismLens" && currentPhase != DayPhase.CustomerWaiting && currentPhase != DayPhase.PrepTime)
+            {
+                reason = "Không thể soi quang phổ ở thời điểm này.";
+                return false;
+            }
+
+            return true;
+        }
+
         private int GetPrepDurationForDay(int day) => day == 1 ? 110 : 90;
         private int GetCustomerWaitDurationForDay(int day) => day == 1 ? 125 : 105;
 
@@ -120,16 +150,17 @@ namespace RitualFlowerShop_V5
 
         private void ApplyHarderErosionPressure()
         {
+            // Đúng hay sai đều tăng lần lượt Mắt 0 -> 1 -> 2 (trừ khi đang có boost quang phổ)
+            if (!tempPrismBoost && eyeDebuffLevel < 2)
+            {
+                eyeDebuffLevel++;
+            }
+
             if (currentDay == 1)
             {
                 debuffLangVisual = false;
-                if (!tempPrismBoost && rng.Next(100) < 35 && eyeDebuffLevel < 2)
-                    eyeDebuffLevel++;
                 return;
             }
-
-            if (!tempPrismBoost && eyeDebuffLevel < 2)
-                eyeDebuffLevel++;
 
             if (currentDay == 2)
             {
@@ -214,7 +245,11 @@ namespace RitualFlowerShop_V5
 
                 var shelfSerialized = DailyShelfPlants.Select(sp =>
                 {
-                    string cleanNote = (sp.PlayerNote ?? "").Replace("\r", " ").Replace("\n", " ").Replace("|", "/").Replace(";", ",");
+                    string cleanNote = (sp.PlayerNote ?? string.Empty)
+                        .Replace("\r", " ")
+                        .Replace("\n", " ")
+                        .Replace("|", "/")
+                        .Replace(";", ",");
                     return $"{sp.Def.Id}|{cleanNote}";
                 });
 
@@ -224,7 +259,10 @@ namespace RitualFlowerShop_V5
                     return $"{cleanName}|{cu.RequiredPlantId}|{cu.CoatColor.ToArgb()}|{cu.IsDialogueCorrupted}|{cu.IsDialogueRestored}";
                 });
 
-                var notesSerialized = PermanentQuillNotes.Select(n => n.Replace("\r", " ").Replace("\n", " ").Replace("||", "/"));
+                var notesSerialized = PermanentQuillNotes
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Select(n => n.Replace("\r", " ").Replace("\n", " ").Replace("||", "/"));
+
                 var lettersSerialized = DeskLetters.Select(l =>
                     $"{l.ShortLabel.Replace("|", "/").Replace("||", "/")}|{l.Title.Replace("|", "/").Replace("||", "/")}|{l.Content.Replace("\r", "").Replace("\n", "\\n").Replace("|", "/").Replace("||", "/")}");
 
@@ -232,7 +270,7 @@ namespace RitualFlowerShop_V5
 
                 List<string> lines = new List<string>
                 {
-                    $"Version=5.0",
+                    "Version=5.0",
                     $"Day={currentDay}",
                     $"Phase={phaseToSave}",
                     $"CustomerIndex={customerIndex}",
@@ -418,7 +456,7 @@ namespace RitualFlowerShop_V5
                         {
                             SlotIndex = i,
                             Def = def,
-                            PlayerNote = sp.Length > 1 ? sp[1] : ""
+                            PlayerNote = sp.Length > 1 ? sp[1] : string.Empty
                         });
                     }
                 }
@@ -538,7 +576,7 @@ namespace RitualFlowerShop_V5
                 hasDay3Talisman = false;
             }
 
-            PermanentQuillNotes.Clear();
+            // Giữ nguyên PermanentQuillNotes qua các ngày để ghi chú vĩnh viễn không bị mất
             foreach (var pl in AllEncyclopediaPlants)
                 pl.IsTextCorrupted = false;
 

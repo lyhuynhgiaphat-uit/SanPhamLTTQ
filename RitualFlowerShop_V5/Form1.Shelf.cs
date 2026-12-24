@@ -2,11 +2,27 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
 {
     partial class Form1
     {
+        private bool isUpdatingNoteBox = false;
+
+        private void SetNoteBoxTextSafe(string text)
+        {
+            isUpdatingNoteBox = true;
+            try
+            {
+                txtNoteBox.Text = text ?? string.Empty;
+            }
+            finally
+            {
+                isUpdatingNoteBox = false;
+            }
+        }
+
         private void ToggleShelfOverlay()
         {
             if (currentPhase == DayPhase.MerchantEvening) return;
@@ -27,7 +43,7 @@ namespace RitualFlowerShop_V5
             SoundManager.PlayChooseFlower();
 
             selectedSlot = idx;
-            txtNoteBox.Text = DailyShelfPlants[idx].PlayerNote;
+            SetNoteBoxTextSafe(DailyShelfPlants[idx].PlayerNote);
             isShelfOpen = false;
             pnlShelfOverlay.Visible = false;
 
@@ -42,17 +58,47 @@ namespace RitualFlowerShop_V5
             UpdateLiveDebugInfo(force: true);
         }
 
+        private void BtnPasteNote_Click(object sender, EventArgs e)
+        {
+            if (selectedSlot < 0 || selectedSlot >= DailyShelfPlants.Count) return;
+            if (!Clipboard.ContainsText()) return;
+
+            string pasted = (Clipboard.GetText() ?? string.Empty)
+                .Replace("\r", " ")
+                .Replace("\n", " ")
+                .Trim();
+
+            if (string.IsNullOrEmpty(pasted)) return;
+
+            int start = txtNoteBox.SelectionStart;
+            int len = txtNoteBox.SelectionLength;
+            string current = txtNoteBox.Text ?? string.Empty;
+            string merged = current.Remove(start, len).Insert(start, pasted);
+
+            SetNoteBoxTextSafe(merged);
+            txtNoteBox.SelectionStart = start + pasted.Length;
+            txtNoteBox.SelectionLength = 0;
+            txtNoteBox.Focus();
+
+            DailyShelfPlants[selectedSlot].PlayerNote = merged;
+            RefreshShelfSlotTexts();
+            AutoSaveGame();
+            UpdateLiveDebugInfo(force: true);
+        }
+
         private void RefreshShelfSlotTexts()
         {
-            int shelfEye = GetEffectiveEyeLevel(false);
             pnlShelfOverlay.SuspendLayout();
             for (int i = 0; i < shelfSlotButtons.Count; i++)
             {
                 if (i < DailyShelfPlants.Count)
                 {
                     var inst = DailyShelfPlants[i];
-                    string tag = string.IsNullOrWhiteSpace(inst.PlayerNote) ? $"Chậu #{i + 1}" : $"#{i + 1}: {inst.PlayerNote}";
-                    string newText = shelfEye >= 2 ? $"Chậu #{i + 1} [Mờ]" : tag;
+                    string note = inst.PlayerNote ?? string.Empty;
+                    string newText = string.IsNullOrWhiteSpace(note)
+                        ? $"Chậu #{i + 1}"
+                        : $"#{i + 1}: {note}";
+
                     if (shelfSlotButtons[i].Text != newText)
                         shelfSlotButtons[i].Text = newText;
                 }
@@ -89,7 +135,7 @@ namespace RitualFlowerShop_V5
         private void DrawMiniPotOnShelf(Graphics g, int idx, int w, int h)
         {
             if (idx < 0 || idx >= DailyShelfPlants.Count) return;
-            int shelfEye = GetEffectiveEyeLevel(false);
+            int shelfEye = tempPrismBoost ? 0 : GetEffectiveEyeLevel(false);
 
             if (SpriteManager.TryGetShelfSprite(out Image shelfImg) && shelfImg != null)
             {

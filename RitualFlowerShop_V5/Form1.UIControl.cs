@@ -37,6 +37,7 @@ namespace RitualFlowerShop_V5
         private TextBox txtLiveDebugConsole;
 
         private GameTextBox txtNoteBox;
+        private GameButton btnPasteNote;
         private GameLabel lblNoteTag;
         private GameLabel lblItemHeader;
         private GameLabel lblShelfTitle;
@@ -74,6 +75,7 @@ namespace RitualFlowerShop_V5
             btnToolTouch.Saturation = val;
             btnSkipPrep.Saturation = val;
             btnPackageAction.Saturation = val;
+            if (btnPasteNote != null) btnPasteNote.Saturation = val;
 
             btnBookClose.Saturation = val;
             btnBookNext.Saturation = val;
@@ -198,7 +200,7 @@ namespace RitualFlowerShop_V5
             this.txtNoteBox = new GameTextBox
             {
                 Location = new Point(458, 165),
-                Size = new Size(128, 85),
+                Size = new Size(128, 58),
                 Multiline = true,
                 BackColor = System.Drawing.Color.FromArgb(235, 224, 198),
                 ForeColor = System.Drawing.Color.FromArgb(30, 22, 18),
@@ -207,19 +209,34 @@ namespace RitualFlowerShop_V5
             };
             this.txtNoteBox.TextChanged += (s, e) =>
             {
+                if (isUpdatingNoteBox) return;
                 if (selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count)
                 {
-                    DailyShelfPlants[selectedSlot].PlayerNote = txtNoteBox.Text;
+                    DailyShelfPlants[selectedSlot].PlayerNote = txtNoteBox.Text ?? string.Empty;
                     RefreshShelfSlotTexts();
                     UpdateLiveDebugInfo();
                 }
             };
 
+            this.btnPasteNote = new GameButton
+            {
+                Text = "DÁN GHI CHÚ",
+                Location = new Point(458, 228),
+                Size = new Size(128, 26),
+                BackColor = System.Drawing.Color.FromArgb(62, 48, 38),
+                ForeColor = System.Drawing.Color.Wheat,
+                Font = GdiCache.Consolas85Bold,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            this.btnPasteNote.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(165, 130, 80);
+            this.btnPasteNote.Click += BtnPasteNote_Click;
+
             this.btnPackageAction = new GameButton
             {
                 Text = "ĐÓNG\nGÓI",
-                Location = new Point(458, 262),
-                Size = new Size(128, 92),
+                Location = new Point(458, 264),
+                Size = new Size(128, 90),
                 BackColor = System.Drawing.Color.FromArgb(52, 105, 68),
                 ForeColor = System.Drawing.Color.White,
                 Font = GdiCache.Consolas11Bold,
@@ -249,7 +266,14 @@ namespace RitualFlowerShop_V5
                 StartNewDay(currentDay + 1);
             };
 
-            this.picWorkbench.Controls.AddRange(new Control[] { this.lblNoteTag, this.txtNoteBox, this.btnPackageAction, this.btnSleepAction });
+            this.picWorkbench.Controls.AddRange(new Control[]
+            {
+                this.lblNoteTag,
+                this.txtNoteBox,
+                this.btnPasteNote,
+                this.btnPackageAction,
+                this.btnSleepAction
+            });
             this.Controls.Add(this.picWorkbench);
 
             this.pnlShelfOverlay = new GamePanel
