@@ -2,7 +2,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace RitualFlowerShop_V5
@@ -61,53 +60,6 @@ namespace RitualFlowerShop_V5
             currentInspectNote = $"Đã đặt [Chậu #{idx + 1}] lên khăn vải. So sánh hình dáng với Dược Điển và dùng NGỬI / CHẠM / NGHE.";
             UpdateWorkbenchControlsVisibility();
             picWorkbench.Invalidate();
-            UpdateLiveDebugInfo(force: true);
-        }
-
-        private void BtnPasteNote_Click(object sender, EventArgs e)
-        {
-            if (selectedSlot < 0 || selectedSlot >= DailyShelfPlants.Count) return;
-
-            string pasted;
-            try
-            {
-                if (!Clipboard.ContainsText()) return;
-                pasted = (Clipboard.GetText() ?? string.Empty)
-                    .Replace("\r", " ")
-                    .Replace("\n", " ")
-                    .Trim();
-            }
-            catch (ExternalException)
-            {
-                return;
-            }
-
-            if (string.IsNullOrEmpty(pasted)) return;
-
-            int start = txtNoteBox.SelectionStart;
-            int len = txtNoteBox.SelectionLength;
-            string current = txtNoteBox.Text ?? string.Empty;
-            string merged = current.Remove(start, len).Insert(start, pasted);
-
-            isUpdatingNoteBox = true;
-            try
-            {
-                txtNoteBox.Text = merged;
-                txtNoteBox.SelectionStart = start + pasted.Length;
-                txtNoteBox.SelectionLength = 0;
-                txtNoteBox.ScrollToCaret();
-            }
-            finally
-            {
-                isUpdatingNoteBox = false;
-                txtNoteBox.Invalidate();
-            }
-
-            txtNoteBox.Focus();
-
-            DailyShelfPlants[selectedSlot].PlayerNote = merged;
-            RefreshShelfSlotTexts();
-            AutoSaveGame();
             UpdateLiveDebugInfo(force: true);
         }
 
@@ -192,7 +144,6 @@ namespace RitualFlowerShop_V5
 
                 if (shelfEye >= 1)
                 {
-                    // Cấp 1 & 2 đều vẽ sprite đen trắng
                     using (var attrs = new ImageAttributes())
                     {
                         attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
@@ -208,7 +159,6 @@ namespace RitualFlowerShop_V5
                     }
                     else
                     {
-                        // Cấp 2 trở lên: làm nhiễu (static noise + glitch) thay vì che kín
                         int noiseSeed = idx * 97 + (Environment.TickCount / 180);
                         DrawEyeNoiseOverlay(g, potRect, noiseSeed);
                     }

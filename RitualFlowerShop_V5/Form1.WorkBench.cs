@@ -28,7 +28,6 @@ namespace RitualFlowerShop_V5
 
             lblNoteTag.Visible = hasPlantOnTable;
             txtNoteBox.Visible = hasPlantOnTable;
-            if (btnPasteNote != null) btnPasteNote.Visible = hasPlantOnTable;
             btnPackageAction.Visible = hasPlantOnTable;
             btnSleepAction.Visible = isEvening;
         }

@@ -36,8 +36,7 @@ namespace RitualFlowerShop_V5
 
         private TextBox txtLiveDebugConsole;
 
-        private GameTextBox txtNoteBox;
-        private GameButton btnPasteNote;
+        private TextBox txtNoteBox;
         private GameLabel lblNoteTag;
         private GameLabel lblItemHeader;
         private GameLabel lblShelfTitle;
@@ -75,7 +74,6 @@ namespace RitualFlowerShop_V5
             if (btnToolTouch != null) btnToolTouch.Saturation = val;
             if (btnSkipPrep != null) btnSkipPrep.Saturation = val;
             if (btnPackageAction != null) btnPackageAction.Saturation = val;
-            if (btnPasteNote != null) btnPasteNote.Saturation = val;
 
             if (btnBookClose != null) btnBookClose.Saturation = val;
             if (btnBookNext != null) btnBookNext.Saturation = val;
@@ -87,7 +85,13 @@ namespace RitualFlowerShop_V5
             if (lblShelfTitle != null) lblShelfTitle.Saturation = val;
             if (lblAutoSaveBanner != null) lblAutoSaveBanner.Saturation = val;
 
-            if (txtNoteBox != null) txtNoteBox.Saturation = val;
+            if (txtNoteBox != null)
+            {
+                txtNoteBox.BackColor = val <= 0.05f
+                    ? System.Drawing.Color.FromArgb(225, 225, 225)
+                    : System.Drawing.Color.FromArgb(245, 235, 210);
+                txtNoteBox.Invalidate();
+            }
 
             foreach (GameButton item in itemSlotButtons)
             {
@@ -190,17 +194,17 @@ namespace RitualFlowerShop_V5
             this.lblNoteTag = new GameLabel
             {
                 Text = "GHI CHÚ CHẬU:",
-                Location = new Point(458, 145),
+                Location = new Point(458, 128),
                 AutoSize = true,
                 BackColor = System.Drawing.Color.FromArgb(35, 25, 20),
                 ForeColor = System.Drawing.Color.Wheat,
                 Font = GdiCache.Consolas85Bold
             };
 
-            this.txtNoteBox = new GameTextBox
+            this.txtNoteBox = new TextBox
             {
-                Location = new Point(458, 165),
-                Size = new Size(128, 58),
+                Location = new Point(458, 148),
+                Size = new Size(128, 106),
                 Multiline = true,
                 WordWrap = true,
                 ScrollBars = ScrollBars.Vertical,
@@ -219,20 +223,7 @@ namespace RitualFlowerShop_V5
                     UpdateLiveDebugInfo();
                 }
             };
-
-            this.btnPasteNote = new GameButton
-            {
-                Text = "DÁN GHI CHÚ",
-                Location = new Point(458, 228),
-                Size = new Size(128, 26),
-                BackColor = System.Drawing.Color.FromArgb(62, 48, 38),
-                ForeColor = System.Drawing.Color.Wheat,
-                Font = GdiCache.Consolas85Bold,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
-            };
-            this.btnPasteNote.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(165, 130, 80);
-            this.btnPasteNote.Click += BtnPasteNote_Click;
+            this.txtNoteBox.GotFocus += (s, e) => { txtNoteBox.ScrollToCaret(); txtNoteBox.Invalidate(); };
 
             this.btnPackageAction = new GameButton
             {
@@ -272,7 +263,6 @@ namespace RitualFlowerShop_V5
             {
                 this.lblNoteTag,
                 this.txtNoteBox,
-                this.btnPasteNote,
                 this.btnPackageAction,
                 this.btnSleepAction
             });
