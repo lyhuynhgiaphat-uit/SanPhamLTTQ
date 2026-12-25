@@ -15,7 +15,10 @@ namespace RitualFlowerShop_V5
         private int GetEffectiveEyeLevel(bool isOnWorkbench)
         {
             if (tempPrismBoost) return 0;
-            return eyeDebuffLevel;
+            int level = eyeDebuffLevel;
+            if (level < 0) return 0;
+            if (level > 2) return 2;
+            return level;
         }
 
         private string ApplyPerceptualTaxByDay(bool showPopup = true)
@@ -24,13 +27,14 @@ namespace RitualFlowerShop_V5
 
             if (currentDay == 1)
             {
-                if (eyeDebuffLevel < 2) candidates.Add("eye");
+                if (eyeDebuffLevel < 1) candidates.Add("eye");
             }
             else if (currentDay == 2)
             {
                 if (!debuffNoSmell) candidates.Add("smell");
                 if (!debuffNoSound) candidates.Add("sound");
                 if (!debuffNoTouch) candidates.Add("touch");
+                if (eyeDebuffLevel < 2) candidates.Add("eye");
             }
             else
             {
@@ -56,10 +60,11 @@ namespace RitualFlowerShop_V5
             switch (chosenSense)
             {
                 case "eye":
-                    eyeDebuffLevel = Math.Min(2, eyeDebuffLevel + 1);
+                    int maxEyeForDay = (currentDay == 1) ? 1 : 2;
+                    eyeDebuffLevel = Math.Min(maxEyeForDay, eyeDebuffLevel + 1);
                     RefreshShelfSlotTexts();
                     msg = eyeDebuffLevel == 1
-                        ? "Thị giác suy giảm nấc 1 (Bóng dáng đen trắng mờ hồ)."
+                        ? "Thị giác suy giảm nấc 1 (Bóng dáng đen trắng kèm rè nhẹ)."
                         : "Thị giác suy giảm nấc 2 (Nhiễu nặng, không thể nhận ra hình dáng cây).";
                     break;
                 case "smell":

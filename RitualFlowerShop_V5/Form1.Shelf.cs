@@ -143,7 +143,7 @@ namespace RitualFlowerShop_V5
                 int y = h - size - 28;
                 Rectangle potRect = new Rectangle(x, y, size, size);
 
-                // LV2: Không vẽ cây, phủ nhiễu nặng (mất hình dạng)
+                // LV2: Nhiễu hình (không vẽ cây)
                 if (shelfEye >= 2)
                 {
                     int noiseSeed = idx * 97 + (Environment.TickCount / 140);
@@ -151,7 +151,7 @@ namespace RitualFlowerShop_V5
                     return;
                 }
 
-                // LV1: Sprite đen trắng sắc nét + hiệu ứng rè nhẹ
+                // LV1: Mất màu (grayscale + rè nhẹ)
                 if (shelfEye == 1)
                 {
                     using (var attrs = new ImageAttributes())
@@ -165,7 +165,7 @@ namespace RitualFlowerShop_V5
                     return;
                 }
 
-                // LV0: Sprite gốc
+                // LV0: Nguyên bản
                 SpriteManager.DrawPixelImage(g, sprite, potRect);
                 return;
             }
