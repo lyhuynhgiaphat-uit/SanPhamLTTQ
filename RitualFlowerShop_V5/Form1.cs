@@ -156,48 +156,64 @@ namespace RitualFlowerShop_V5
             return 8;
         }
 
-        private void ApplyHarderErosionPressure()
+        private void ApplyHarderErosionPressure(bool isCorrect = false)
         {
-            // Đúng hay sai đều tăng lần lượt Mắt 0 -> 1 -> 2 (trừ khi đang có boost quang phổ)
-            if (!tempPrismBoost && eyeDebuffLevel < 2)
+            string newlyDebuffed = null;
+            int maxEyeAllowed = (currentDay == 1) ? 1 : 2;
+
+            // Tránh ép leo thẳng lên LV2 liên tục khi trả đúng
+            if (!tempPrismBoost && eyeDebuffLevel < maxEyeAllowed)
             {
-                eyeDebuffLevel++;
+                if (!isCorrect || rng.Next(100) < 25)
+                {
+                    eyeDebuffLevel++;
+                    newlyDebuffed = "eye";
+                }
             }
 
             if (currentDay == 1)
             {
                 debuffLangVisual = false;
-                return;
             }
-
-            if (currentDay == 2)
+            else if (currentDay == 2)
             {
                 debuffLangVisual = false;
                 if (!tempSmellBoost && !tempSoundBoost && !tempOilBoost)
                 {
                     int roll = rng.Next(100);
-                    if (roll < 40 && !debuffNoSmell) debuffNoSmell = true;
-                    else if (roll < 75 && !debuffNoSound) debuffNoSound = true;
-                    else if (!debuffNoTouch) debuffNoTouch = true;
+                    if (roll < 40 && !debuffNoSmell) { debuffNoSmell = true; newlyDebuffed = "smell"; }
+                    else if (roll < 75 && !debuffNoSound) { debuffNoSound = true; newlyDebuffed = "sound"; }
+                    else if (!debuffNoTouch) { debuffNoTouch = true; newlyDebuffed = "touch"; }
                 }
-                return;
+            }
+            else
+            {
+                // Ngày 3: kích hoạt debuff ngôn ngữ & bào mòn mạnh hơn
+                if (!tempSmellBoost && !tempSoundBoost && !tempOilBoost)
+                {
+                    int roll = rng.Next(100);
+                    if (roll < 38 && !debuffLangVisual) { debuffLangVisual = true; newlyDebuffed = "lang"; }
+                    else if (roll < 62 && !debuffNoSmell) { debuffNoSmell = true; newlyDebuffed = "smell"; }
+                    else if (roll < 82 && !debuffNoSound) { debuffNoSound = true; newlyDebuffed = "sound"; }
+                    else if (!debuffNoTouch) { debuffNoTouch = true; newlyDebuffed = "touch"; }
+                }
+                else if (rng.Next(100) < 30 && !debuffLangVisual)
+                {
+                    debuffLangVisual = true;
+                    newlyDebuffed = "lang";
+                }
+
+                ClearLanguageErosionCache();
             }
 
-            // Ngày 3: kích hoạt debuff ngôn ngữ & bào mòn mạnh hơn
-            if (!tempSmellBoost && !tempSoundBoost && !tempOilBoost)
+            // Cập nhật ô trạng thái đỏ trước, rồi nháy xám + icon 2 giây
+            InvalidateAllGameplayCanvases();
+            if (!string.IsNullOrEmpty(newlyDebuffed))
             {
-                int roll = rng.Next(100);
-                if (roll < 38) debuffLangVisual = true;
-                else if (roll < 62 && !debuffNoSmell) debuffNoSmell = true;
-                else if (roll < 82 && !debuffNoSound) debuffNoSound = true;
-                else if (!debuffNoTouch) debuffNoTouch = true;
+                chosenSense = newlyDebuffed;
+                SoundManager.PlayDebuff();
+                DebuffPopUp(time_debufficon);
             }
-            else if (rng.Next(100) < 30)
-            {
-                debuffLangVisual = true;
-            }
-
-            ClearLanguageErosionCache();
         }
 
         private void SetupHighQualityGraphics(Graphics g)
@@ -515,12 +531,14 @@ namespace RitualFlowerShop_V5
 
                 if (currentDay >= MAX_DEMO_DAYS && customerIndex >= DailyCustomers.Count)
                 {
+                    SetSaturation(1f);
                     EnterDay3MerchantFinale();
                     return;
                 }
 
                 if (currentPhase == DayPhase.MerchantEvening)
                 {
+                    SetSaturation(1f);
                     EnterMerchantEvening(saveOnEnter: false);
                 }
                 else
@@ -535,6 +553,7 @@ namespace RitualFlowerShop_V5
                     btnPackageAction.Text = (currentPhase == DayPhase.CustomerWaiting) ? "ĐÓNG\nGÓI" : "CHỜ\nKHÁCH";
 
                     UpdateWorkbenchControlsVisibility();
+                    SetSaturation(1f);
                     InvalidateAllGameplayCanvases();
                     UpdateLiveDebugInfo(force: true);
 
@@ -563,6 +582,7 @@ namespace RitualFlowerShop_V5
             if (day > MAX_DEMO_DAYS)
             {
                 currentDay = MAX_DEMO_DAYS;
+                SetSaturation(1f);
                 EnterDay3MerchantFinale();
                 return;
             }
@@ -587,7 +607,6 @@ namespace RitualFlowerShop_V5
                 hasDay3Talisman = false;
             }
 
-            // Giữ nguyên PermanentQuillNotes qua các ngày để ghi chú vĩnh viễn không bị mất
             foreach (var pl in AllEncyclopediaPlants)
                 pl.IsTextCorrupted = false;
 
@@ -662,6 +681,7 @@ namespace RitualFlowerShop_V5
             btnPackageAction.Text = "CHỜ\nKHÁCH";
 
             UpdateWorkbenchControlsVisibility();
+            SetSaturation(1f);
             InvalidateAllGameplayCanvases();
             AutoSaveGame($"[Auto-Saved V5: Đầu Ngày {currentDay}/{MAX_DEMO_DAYS}]");
             UpdateLiveDebugInfo(force: true);
@@ -695,6 +715,7 @@ namespace RitualFlowerShop_V5
                 btnPackageAction.Enabled = false;
                 btnPackageAction.Text = "CHỜ\nKHÁCH";
                 UpdateWorkbenchControlsVisibility();
+                SetSaturation(1f);
                 InvalidateAllGameplayCanvases();
                 uiMainTimer.Start();
             }
@@ -767,7 +788,7 @@ namespace RitualFlowerShop_V5
                         int reward = CalculateCustomerReward(timeLeft, out speedNote);
                         coins += reward;
                         totalCustomersServed++;
-                        ApplyHarderErosionPressure();
+                        ApplyHarderErosionPressure(isCorrect: true);
 
                         if (currentDay == 1 && !Day1SatisfiedCustomers.Contains(currentCustName))
                             Day1SatisfiedCustomers.Add(currentCustName);
@@ -786,7 +807,7 @@ namespace RitualFlowerShop_V5
                         SoundManager.PlayFail();
                         btnPackageAction.Text = "...";
                         dailyMistakes++;
-                        ApplyHarderErosionPressure();
+                        ApplyHarderErosionPressure(isCorrect: false);
                         pendingResultSummary = $"Nhân vật bị sai: {currentCustName} (đã giao {pendingChosenPlant.Name}).";
 
                         int maxMistakes = GetMaxMistakesForCurrentDay();

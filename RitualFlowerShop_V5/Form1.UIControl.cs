@@ -67,6 +67,11 @@ namespace RitualFlowerShop_V5
             if (picWorkbench != null) picWorkbench.Saturation = val;
             if (pnlItemsBox != null) pnlItemsBox.Saturation = val;
             if (pnlTopStatus != null) pnlTopStatus.Saturation = val;
+            if (pnlShelfOverlay != null) pnlShelfOverlay.Saturation = val;
+            if (pnlMerchantShopOverlay != null) pnlMerchantShopOverlay.Saturation = val;
+
+            // Giữ menu Cài đặt luôn rõ màu để tránh bị mất nét khi đang có debuff
+            if (pnlSettingsOverlay != null) pnlSettingsOverlay.Saturation = 1f;
 
             if (btnOpenSettings != null) btnOpenSettings.Saturation = val;
             if (btnToolListen != null) btnToolListen.Saturation = val;
@@ -87,6 +92,8 @@ namespace RitualFlowerShop_V5
             if (lblShelfTitle != null) lblShelfTitle.Saturation = val;
             if (lblAutoSaveBanner != null) lblAutoSaveBanner.Saturation = val;
 
+            if (btnCloseShelf is GameButton gbClose) gbClose.Saturation = val;
+
             if (txtNoteBox != null)
             {
                 txtNoteBox.BackColor = val <= 0.05f
@@ -98,6 +105,11 @@ namespace RitualFlowerShop_V5
             foreach (GameButton item in itemSlotButtons)
             {
                 if (item != null) item.Saturation = val;
+            }
+
+            foreach (Button slotBtn in shelfSlotButtons)
+            {
+                if (slotBtn is GameButton gbSlot) gbSlot.Saturation = val;
             }
         }
 
@@ -525,7 +537,8 @@ namespace RitualFlowerShop_V5
             this.pnlDebuff = new AlphaPanel
             {
                 Location = new Point(0, 0),
-                Size = ClientSize
+                Size = ClientSize,
+                Visible = false
             };
             this.pnlDebuff.Paint += DrawDebuffIcon;
             this.Controls.Add(pnlDebuff);

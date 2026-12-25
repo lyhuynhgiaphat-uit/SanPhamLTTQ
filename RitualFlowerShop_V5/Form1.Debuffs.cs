@@ -87,8 +87,9 @@ namespace RitualFlowerShop_V5
         {
             this.Enabled = false;
             this.pnlDebuff.Visible = true;
-            SetSaturation(0);
-            int maxtime = (int)(1000 * second);
+            SetSaturation(0f);
+
+            int maxtime = Math.Max(100, (int)(1000 * second));
             this.pnlDebuff.BringToFront();
             this.pnlDebuff.Invalidate();
             int current = 0;
@@ -106,7 +107,7 @@ namespace RitualFlowerShop_V5
                     this.Enabled = true;
                     chosenSense = string.Empty;
                     this.pnlDebuff.Visible = false;
-                    SetSaturation(1);
+                    SetSaturation(1f);
                 }
             };
             timer.Start();
