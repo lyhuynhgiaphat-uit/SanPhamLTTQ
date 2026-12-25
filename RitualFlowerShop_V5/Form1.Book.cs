@@ -145,8 +145,15 @@ namespace RitualFlowerShop_V5
                     int rx = isLeft ? 34 : midX + 22;
                     int ry = 56 + row * 29;
                     PlantDef p = AllEncyclopediaPlants[i];
-                    string title = debuffLangVisual ? $"0{i + 1}. [Mực nhòe...]" : $"{i + 1:D2}. {p.Name}";
+                    string title = $"{i + 1:D2}. {p.Name}";
                     g.DrawString(title, GdiCache.Consolas95Bold, GdiCache.InkDark, rx, ry + 3);
+
+                    if (debuffLangVisual)
+                    {
+                        RectangleF titleRect = new RectangleF(rx + 36, ry + 4, Math.Max(40, midX - 110), 16);
+                        DrawRedactedLineBlocks(g, titleRect, 1, seed: currentDay * 97 + i * 13);
+                    }
+
                     g.DrawLine(GdiCache.DividerGold15, rx, ry + 23, rx + midX - 64, ry + 23);
                 }
 
@@ -155,8 +162,8 @@ namespace RitualFlowerShop_V5
             else if (bookSpread >= 1 && bookSpread <= 6)
             {
                 int leftIdx = (bookSpread - 1) * 2;
-                DrawEncyclopediaPage(g, AllEncyclopediaPlants[leftIdx], 34, 22, midX - 50);
-                DrawEncyclopediaPage(g, AllEncyclopediaPlants[leftIdx + 1], midX + 18, 22, midX - 50);
+                DrawEncyclopediaPage(g, AllEncyclopediaPlants[leftIdx], 34, 22, midX - 50, leftIdx);
+                DrawEncyclopediaPage(g, AllEncyclopediaPlants[leftIdx + 1], midX + 18, 22, midX - 50, leftIdx + 1);
             }
             else
             {
@@ -168,7 +175,12 @@ namespace RitualFlowerShop_V5
                 else
                 {
                     for (int i = 0; i < Math.Min(PermanentQuillNotes.Count, 6); i++)
-                        g.DrawString("• " + PermanentQuillNotes[i], GdiCache.Segoe85Regular, GdiCache.InkDark, new RectangleF(34, 50 + i * 32, midX - 54, 30));
+                    {
+                        RectangleF noteRect = new RectangleF(34, 50 + i * 32, midX - 54, 30);
+                        g.DrawString("• " + PermanentQuillNotes[i], GdiCache.Segoe85Regular, GdiCache.InkDark, noteRect);
+                        if (debuffLangVisual)
+                            DrawRedactedLineBlocks(g, noteRect, 1, seed: currentDay * 131 + i * 19);
+                    }
                 }
 
                 g.DrawString("THƯ LƯU TRỮ TRÊN BÀN", GdiCache.Consolas95Bold, GdiCache.InkDark, midX + 24, 22);
@@ -184,6 +196,8 @@ namespace RitualFlowerShop_V5
                         g.FillRectangle(GdiCache.NotePaper, lr);
                         g.DrawRectangle(GdiCache.BorderGold1, lr);
                         g.DrawString($"[Đọc] {DeskLetters[i].Title}", GdiCache.Consolas85Bold, Brushes.SaddleBrown, lr.X + 8, lr.Y + 5);
+                        if (debuffLangVisual)
+                            DrawRedactedLineBlocks(g, new RectangleF(lr.X + 54, lr.Y + 5, lr.Width - 64, 15), 1, seed: currentDay * 173 + i * 29);
                     }
                 }
             }
@@ -191,17 +205,8 @@ namespace RitualFlowerShop_V5
             EndPerfMeasure();
         }
 
-        private void DrawEncyclopediaPage(Graphics g, PlantDef p, int x, int y, int width)
+        private void DrawEncyclopediaPage(Graphics g, PlantDef p, int x, int y, int width, int plantSeedIndex)
         {
-            if (p.IsTextCorrupted || debuffLangVisual)
-            {
-                g.DrawString(p.Name, GdiCache.Consolas105Bold, GdiCache.InkDark, x, y);
-                using (SolidBrush inkBlot = new SolidBrush(System.Drawing.Color.FromArgb(225, 22, 18, 24)))
-                    g.FillEllipse(inkBlot, x + 10, y + 34, width - 25, 165);
-                g.DrawString("[Vệt mực đen trào ngược che kín trang giấy.\nDùng Giấy Thấm Mực Cổ để làm sạch]", GdiCache.Segoe85Italic, Brushes.Wheat, new RectangleF(x + 22, y + 85, width - 45, 70));
-                return;
-            }
-
             g.DrawString(p.Name, GdiCache.Consolas105Bold, Brushes.DarkRed, x, y);
             g.DrawLine(GdiCache.DividerGold15, x, y + 22, x + width, y + 22);
 
@@ -212,7 +217,44 @@ namespace RitualFlowerShop_V5
                 $"• Âm thanh: {p.SoundDesc}\n" +
                 $"• Xúc giác: {p.TouchDesc}";
 
-            g.DrawString(body, GdiCache.Segoe81Regular, GdiCache.InkDark, new RectangleF(x, y + 28, width, 192));
+            RectangleF bodyRect = new RectangleF(x, y + 28, width, 192);
+            g.DrawString(body, GdiCache.Segoe81Regular, GdiCache.InkDark, bodyRect);
+
+            if (p.IsTextCorrupted || debuffLangVisual)
+            {
+                int lines = p.IsTextCorrupted && !debuffLangVisual ? 3 : 5;
+                DrawRedactedLineBlocks(g, bodyRect, lines, seed: currentDay * 211 + bookSpread * 37 + plantSeedIndex * 11);
+                g.DrawString("Giấy Thấm Mực Cổ có thể làm sạch", GdiCache.Segoe85Italic, Brushes.SaddleBrown, x, y + 206);
+            }
+        }
+
+        private void DrawRedactedLineBlocks(Graphics g, RectangleF area, int lineCount, int seed)
+        {
+            if (area.Width <= 8 || area.Height <= 4) return;
+
+            int lines = Math.Max(1, lineCount);
+            float lineH = area.Height / lines;
+            Random rng = new Random(seed);
+
+            using (SolidBrush inkBlock = new SolidBrush(System.Drawing.Color.FromArgb(238, 22, 18, 24)))
+            {
+                for (int i = 0; i < lines; i++)
+                {
+                    float ly = area.Top + i * lineH + Math.Max(1f, (lineH - 12f) * 0.5f);
+                    float lh = Math.Min(13f, Math.Max(8f, lineH - 5f));
+
+                    int segments = rng.Next(1, 3);
+                    float cursorX = area.Left + rng.Next(0, 18);
+
+                    for (int s = 0; s < segments && cursorX < area.Right - 20; s++)
+                    {
+                        float remaining = area.Right - cursorX;
+                        float segW = Math.Min(remaining, rng.Next(36, Math.Max(44, (int)(area.Width * 0.48f))));
+                        g.FillRectangle(inkBlock, cursorX, ly, segW, lh);
+                        cursorX += segW + rng.Next(14, 34);
+                    }
+                }
+            }
         }
     }
 }

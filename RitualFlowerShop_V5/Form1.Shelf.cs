@@ -57,7 +57,8 @@ namespace RitualFlowerShop_V5
             tempSoundBoost = false;
             tempOilBoost = false;
 
-            currentInspectNote = $"Đã đặt [Chậu #{idx + 1}] lên khăn vải. So sánh hình dáng với Dược Điển và dùng NGỬI / CHẠM / NGHE.";
+            int effectiveEye = GetEffectiveEyeLevel(true);
+            currentInspectNote = GetEyeInspectBanner(idx, effectiveEye);
             UpdateWorkbenchControlsVisibility();
             picWorkbench.Invalidate();
             UpdateLiveDebugInfo(force: true);
@@ -142,31 +143,36 @@ namespace RitualFlowerShop_V5
                 int y = h - size - 28;
                 Rectangle potRect = new Rectangle(x, y, size, size);
 
-                if (shelfEye >= 1)
+                if (shelfEye >= 2)
+                {
+                    int noiseSeed = idx * 97 + (Environment.TickCount / 140);
+                    DrawEyeNoiseOverlay(g, potRect, noiseSeed, heavyNoise: true);
+                    return;
+                }
+
+                if (shelfEye == 1)
                 {
                     using (var attrs = new ImageAttributes())
                     {
                         attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
                         SpriteManager.DrawPixelImage(g, sprite, potRect, attrs);
                     }
+                    using (var veil = new SolidBrush(Color.FromArgb(95, 20, 20, 100)))
+                    {
+                        g.FillRectangle(veil, potRect);
+                    }
+                    return;
+                }
 
-                    if (shelfEye == 1)
-                    {
-                        using (var veil = new SolidBrush(Color.FromArgb(95, 20, 20, 100)))
-                        {
-                            g.FillRectangle(veil, potRect);
-                        }
-                    }
-                    else
-                    {
-                        int noiseSeed = idx * 97 + (Environment.TickCount / 180);
-                        DrawEyeNoiseOverlay(g, potRect, noiseSeed);
-                    }
-                }
-                else
-                {
-                    SpriteManager.DrawPixelImage(g, sprite, potRect);
-                }
+                SpriteManager.DrawPixelImage(g, sprite, potRect);
+                return;
+            }
+
+            if (shelfEye >= 2)
+            {
+                Rectangle fallbackRect = new Rectangle(w / 2 - 28, h - 76, 56, 56);
+                int noiseSeed = idx * 97 + (Environment.TickCount / 140);
+                DrawEyeNoiseOverlay(g, fallbackRect, noiseSeed, heavyNoise: true);
                 return;
             }
 

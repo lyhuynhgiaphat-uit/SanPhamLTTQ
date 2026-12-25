@@ -59,8 +59,8 @@ namespace RitualFlowerShop_V5
                     eyeDebuffLevel = Math.Min(2, eyeDebuffLevel + 1);
                     RefreshShelfSlotTexts();
                     msg = eyeDebuffLevel == 1
-                        ? "Thị giác suy giảm nấc 1 (Mất màu sắc hoa & chậu)."
-                        : "Thị giác suy giảm nấc 2 (Sương mù che hình dáng).";
+                        ? "Thị giác suy giảm nấc 1 (Bóng dáng đen trắng mờ hồ)."
+                        : "Thị giác suy giảm nấc 2 (Nhiễu nặng, không thể nhận ra hình dáng cây).";
                     break;
                 case "smell":
                     debuffNoSmell = true;
@@ -91,7 +91,7 @@ namespace RitualFlowerShop_V5
                         if (customerIndex + 1 < DailyCustomers.Count)
                             DailyCustomers[customerIndex + 1].IsDialogueCorrupted = true;
                         ClearLanguageErosionCache();
-                        msg = "Ngôn ngữ bị ăn mòn (Mực đen loang trang Dược Điển & lời khách đứt quãng).";
+                        msg = "Ngôn ngữ bị ăn mòn (Ô đen che từng dòng Dược Điển & lời khách đứt quãng).";
                     }
                     break;
             }
@@ -167,11 +167,16 @@ namespace RitualFlowerShop_V5
             using (SolidBrush mirrorBg = new SolidBrush(System.Drawing.Color.FromArgb(42, 48, 56)))
                 g.FillRectangle(mirrorBg, rectMirrorBox);
 
+            int effectiveEye = GetEffectiveEyeLevel(true);
+            bool smellActive = !debuffNoSmell || tempSmellBoost;
+            bool soundActive = !debuffNoSound || tempSoundBoost;
+            bool touchActive = !debuffNoTouch || tempOilBoost;
             bool langActive = (currentDay >= MAX_DEMO_DAYS) && debuffLangVisual;
-            int erosionScore = eyeDebuffLevel
-                + (debuffNoSmell ? 1 : 0)
-                + (debuffNoSound ? 1 : 0)
-                + (debuffNoTouch ? 1 : 0)
+
+            int erosionScore = effectiveEye
+                + (!smellActive ? 1 : 0)
+                + (!soundActive ? 1 : 0)
+                + (!touchActive ? 1 : 0)
                 + (langActive ? 1 : 0);
             int witchPhase = Math.Max(1, Math.Min(4, 1 + erosionScore / 2));
 
@@ -197,14 +202,14 @@ namespace RitualFlowerShop_V5
                 using (SolidBrush faceB = new SolidBrush(System.Drawing.Color.FromArgb(skinAlpha, 214, 190, 166)))
                     g.FillEllipse(faceB, mcx - 22, mcy - 22, 44, 50);
 
-                if (eyeDebuffLevel >= 2)
+                if (effectiveEye >= 2)
                 {
                     g.DrawLine(Pens.DarkRed, mcx - 12, mcy - 2, mcx - 4, mcy - 2);
                     g.DrawLine(Pens.DarkRed, mcx + 4, mcy - 2, mcx + 12, mcy - 2);
                 }
                 else
                 {
-                    Brush eyeB = eyeDebuffLevel > 0 ? Brushes.LightGray : Brushes.Black;
+                    Brush eyeB = effectiveEye > 0 ? Brushes.LightGray : Brushes.Black;
                     g.FillEllipse(eyeB, mcx - 10, mcy - 5, 5, 5);
                     g.FillEllipse(eyeB, mcx + 5, mcy - 5, 5, 5);
                 }
@@ -234,12 +239,12 @@ namespace RitualFlowerShop_V5
             int sx = 142, sy = 92;
             g.DrawString(mistakeText, GdiCache.Consolas9Bold, dailyMistakes >= maxMistakes - 1 ? Brushes.OrangeRed : Brushes.Wheat, sx, sy);
 
-            string eyeStatus = eyeDebuffLevel == 0 ? "Rõ" : (eyeDebuffLevel == 1 ? "Mù màu" : "Che mờ");
-            DrawSenseStatusBadge(g, sx, sy + 24, "Mắt", eyeDebuffLevel > 0, eyeStatus);
-            DrawSenseStatusBadge(g, sx, sy + 52, "Mũi", debuffNoSmell, debuffNoSmell ? "Mất mùi" : "Tốt");
-            DrawSenseStatusBadge(g, sx, sy + 80, "Tai", debuffNoSound, debuffNoSound ? "Ù đặc" : "Tốt");
-            DrawSenseStatusBadge(g, sx, sy + 108, "Tay", debuffNoTouch, debuffNoTouch ? "Tê cóng" : "Tốt");
-            DrawSenseStatusBadge(g, sx, sy + 136, "Sổ", langActive, langActive ? "Nhòe" : "Rõ");
+            string eyeStatus = effectiveEye == 0 ? "Rõ" : (effectiveEye == 1 ? "Mù màu" : "Nhiễu");
+            DrawSenseStatusBadge(g, sx, sy + 24, "Mắt", effectiveEye > 0, eyeStatus);
+            DrawSenseStatusBadge(g, sx, sy + 52, "Mũi", !smellActive, smellActive ? "Tốt" : "Mất mùi");
+            DrawSenseStatusBadge(g, sx, sy + 80, "Tai", !soundActive, soundActive ? "Tốt" : "Ù đặc");
+            DrawSenseStatusBadge(g, sx, sy + 108, "Tay", !touchActive, touchActive ? "Tốt" : "Tê cóng");
+            DrawSenseStatusBadge(g, sx, sy + 136, "Sổ", langActive, langActive ? "Bôi đen" : "Rõ");
 
             EndPerfMeasure();
         }

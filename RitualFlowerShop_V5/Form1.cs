@@ -94,6 +94,14 @@ namespace RitualFlowerShop_V5
             ShowStartScreen();
         }
 
+        private void ResetTemporarySenseBoosts()
+        {
+            tempPrismBoost = false;
+            tempSmellBoost = false;
+            tempSoundBoost = false;
+            tempOilBoost = false;
+        }
+
         private int GetMaxMistakesForCurrentDay()
         {
             return MAX_DAILY_MISTAKES + (currentDay >= MAX_DEMO_DAYS && hasDay3Talisman ? DAY3_TALISMAN_BONUS_MISTAKES : 0);
@@ -325,6 +333,7 @@ namespace RitualFlowerShop_V5
             acceptedSecretMerchantDeal = false;
             isDay3MerchantFinale = false;
             day3MerchantDeparted = false;
+            ResetTemporarySenseBoosts();
             if (pnlDay3KeyShopPanel != null) pnlDay3KeyShopPanel.Visible = false;
             if (btnCloseShopForEnding != null) btnCloseShopForEnding.Visible = false;
             AllEncyclopediaPlants = GameDatabase.GetAllPlants();
@@ -362,6 +371,7 @@ namespace RitualFlowerShop_V5
                 smellSoundDebuffOrder.Clear();
                 ClearLanguageErosionCache();
                 ClearSpeechOverride();
+                ResetTemporarySenseBoosts();
                 isGameOverMistakesPending = false;
                 resolveStage = 0;
                 pendingResultSummary = "";
@@ -545,6 +555,7 @@ namespace RitualFlowerShop_V5
         {
             ClearSpeechOverride();
             ClearLanguageErosionCache();
+            ResetTemporarySenseBoosts();
             isGameOverMistakesPending = false;
             resolveStage = 0;
             pendingResultSummary = "";
@@ -627,6 +638,8 @@ namespace RitualFlowerShop_V5
                     {
                         mint.IsOwned = true;
                         mint.StockCount += 1;
+                        if (mint.DailyChargesMax > 0)
+                            mint.DailyChargesLeft = Math.Max(mint.DailyChargesLeft, 1);
                         RefreshItemButtons();
                     }
                     MessageBox.Show(
@@ -661,6 +674,7 @@ namespace RitualFlowerShop_V5
         {
             resolveStage = 0;
             ClearSpeechOverride();
+            ResetTemporarySenseBoosts();
             ClearWorkbenchSelection("Đã gói và trao chậu hoa xong. Bàn làm việc trống.");
             customerIndex++;
 

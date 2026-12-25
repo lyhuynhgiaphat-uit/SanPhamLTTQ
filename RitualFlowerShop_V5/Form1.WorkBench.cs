@@ -8,6 +8,15 @@ namespace RitualFlowerShop_V5
 {
     partial class Form1
     {
+        private string GetEyeInspectBanner(int slotIndex, int eyeLevel)
+        {
+            if (eyeLevel >= 2)
+                return $"[Chậu #{slotIndex + 1}] Bạn không thể nhận ra hình dáng của cây.";
+            if (eyeLevel == 1)
+                return $"[Chậu #{slotIndex + 1}] Bạn chỉ mơ hồ nhìn thấy bóng dáng của cây hoa.";
+            return $"Đã đặt [Chậu #{slotIndex + 1}] lên khăn vải. So sánh hình dáng với Dược Điển và dùng NGỬI / CHẠM / NGHE.";
+        }
+
         private void ClearWorkbenchSelection(string statusBanner)
         {
             selectedSlot = -1;
@@ -58,27 +67,28 @@ namespace RitualFlowerShop_V5
             UpdateLiveDebugInfo(force: true);
         }
 
-        private void DrawEyeNoiseOverlay(Graphics g, Rectangle area, int seed)
+        private void DrawEyeNoiseOverlay(Graphics g, Rectangle area, int seed, bool heavyNoise = false)
         {
             if (area.Width <= 0 || area.Height <= 0) return;
 
             Random rng = new Random(seed);
 
-            using (SolidBrush haze = new SolidBrush(Color.FromArgb(70, 22, 22, 26)))
+            using (SolidBrush haze = new SolidBrush(Color.FromArgb(heavyNoise ? 225 : 65, 16, 16, 20)))
             {
                 g.FillRectangle(haze, area);
             }
 
-            int dotCount = (area.Width * area.Height) / 42;
+            int dotDivisor = heavyNoise ? 12 : 42;
+            int dotCount = Math.Max(80, (area.Width * area.Height) / dotDivisor);
             for (int i = 0; i < dotCount; i++)
             {
                 int x = area.X + rng.Next(area.Width);
                 int y = area.Y + rng.Next(area.Height);
-                int sz = rng.Next(1, 3);
-                int alpha = rng.Next(75, 185);
+                int sz = rng.Next(1, heavyNoise ? 4 : 3);
+                int alpha = rng.Next(heavyNoise ? 150 : 75, 250);
                 Color c = rng.Next(2) == 0
                     ? Color.FromArgb(alpha, 235, 235, 235)
-                    : Color.FromArgb(alpha, 15, 15, 15);
+                    : Color.FromArgb(alpha, 12, 12, 14);
 
                 using (SolidBrush b = new SolidBrush(c))
                 {
@@ -86,12 +96,12 @@ namespace RitualFlowerShop_V5
                 }
             }
 
-            int lineCount = 6;
+            int lineCount = heavyNoise ? 18 : 6;
             for (int i = 0; i < lineCount; i++)
             {
                 int y = area.Y + rng.Next(area.Height);
-                int h = rng.Next(1, 3);
-                using (SolidBrush b = new SolidBrush(Color.FromArgb(95, 210, 210, 210)))
+                int h = rng.Next(1, heavyNoise ? 4 : 3);
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(heavyNoise ? 130 : 95, 210, 210, 210)))
                 {
                     g.FillRectangle(b, area.X, y, area.Width, h);
                 }
@@ -100,14 +110,16 @@ namespace RitualFlowerShop_V5
 
         private void DrawWorkbenchPlantSprite(Graphics g, PlantDef def, int centerX, int bottomY, float scale, int eyeLevel)
         {
+            int targetHeight = (int)(165 * scale);
+            if (targetHeight < 48) targetHeight = 48;
+
+            int drawH = targetHeight;
+            int drawW = 160;
+
             if (def != null && SpriteManager.TryGetPlantSprite(def.Id, out Image sprite) && sprite != null)
             {
-                int targetHeight = (int)(165 * scale);
-                if (targetHeight < 48) targetHeight = 48;
-
                 float ratio = (float)sprite.Width / Math.Max(1, sprite.Height);
-                int drawH = targetHeight;
-                int drawW = (int)(drawH * ratio);
+                drawW = (int)(drawH * ratio);
 
                 int maxW = 240;
                 if (drawW > maxW)
@@ -122,24 +134,34 @@ namespace RitualFlowerShop_V5
 
                 g.FillEllipse(GdiCache.Shadow90, centerX - drawW / 3, 318, (drawW * 2) / 3, 14);
 
-                if (eyeLevel >= 1)
+                // LV2+: KHÔNG render hoa, chỉ nhiễu
+                if (eyeLevel >= 2)
+                {
+                    int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 140);
+                    DrawEyeNoiseOverlay(g, destRect, noiseSeed, heavyNoise: true);
+                    return;
+                }
+
+                // LV1: đen trắng (bóng dáng mờ hồ)
+                if (eyeLevel == 1)
                 {
                     using (var attrs = new ImageAttributes())
                     {
                         attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
                         SpriteManager.DrawPixelImage(g, sprite, destRect, attrs);
                     }
+                    return;
+                }
 
-                    if (eyeLevel >= 2)
-                    {
-                        int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 180);
-                        DrawEyeNoiseOverlay(g, destRect, noiseSeed);
-                    }
-                }
-                else
-                {
-                    SpriteManager.DrawPixelImage(g, sprite, destRect);
-                }
+                SpriteManager.DrawPixelImage(g, sprite, destRect);
+                return;
+            }
+
+            Rectangle fallbackRect = new Rectangle(centerX - 75, bottomY - 150, 150, 150);
+            if (eyeLevel >= 2)
+            {
+                int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 140);
+                DrawEyeNoiseOverlay(g, fallbackRect, noiseSeed, heavyNoise: true);
                 return;
             }
 
@@ -189,17 +211,9 @@ namespace RitualFlowerShop_V5
 
                 if (effectiveEye >= 3)
                 {
-                    using (GraphicsPath fogPath = new GraphicsPath())
-                    {
-                        fogPath.AddEllipse(195, 130, 165, 210);
-                        using (PathGradientBrush pgb = new PathGradientBrush(fogPath))
-                        {
-                            pgb.CenterColor = System.Drawing.Color.FromArgb(215, 95, 95, 102);
-                            pgb.SurroundColors = new[] { System.Drawing.Color.FromArgb(0, 95, 95, 102) };
-                            g.FillPath(pgb, fogPath);
-                        }
-                    }
-                    g.DrawString("[SƯƠNG MÙ CHE KHUẤT]", GdiCache.Consolas9Bold, Brushes.LightGray, 204, 222);
+                    Rectangle fogRect = new Rectangle(195, 130, 165, 210);
+                    DrawEyeNoiseOverlay(g, fogRect, selectedSlot * 197 + (Environment.TickCount / 140), heavyNoise: true);
+                    g.DrawString("[NHIỄU NẶNG]", GdiCache.Consolas9Bold, Brushes.LightGray, 232, 222);
                 }
                 else
                 {
@@ -218,7 +232,12 @@ namespace RitualFlowerShop_V5
             using (SolidBrush stripBg = new SolidBrush(System.Drawing.Color.FromArgb(228, 216, 190)))
                 g.FillRectangle(stripBg, noteStripRect);
             g.DrawRectangle(GdiCache.BorderGold1, noteStripRect);
-            g.DrawString(currentInspectNote, GdiCache.Segoe86Bold, GdiCache.InkDark, new RectangleF(noteStripRect.X + 8, noteStripRect.Y + 6, noteStripRect.Width - 16, noteStripRect.Height - 10));
+
+            string bannerText = (selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count)
+                ? GetEyeInspectBanner(selectedSlot, GetEffectiveEyeLevel(true))
+                : currentInspectNote;
+
+            g.DrawString(bannerText, GdiCache.Segoe86Bold, GdiCache.InkDark, new RectangleF(noteStripRect.X + 8, noteStripRect.Y + 6, noteStripRect.Width - 16, noteStripRect.Height - 10));
             EndPerfMeasure();
         }
 
@@ -311,7 +330,7 @@ namespace RitualFlowerShop_V5
                 int approxSize = (int)(120 * scale);
                 Rectangle noiseArea = new Rectangle(cx - approxSize / 2, stemTopY - (int)(20 * scale), approxSize, baseY - stemTopY + (int)(20 * scale));
                 int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 180);
-                DrawEyeNoiseOverlay(g, noiseArea, noiseSeed);
+                DrawEyeNoiseOverlay(g, noiseArea, noiseSeed, heavyNoise: true);
             }
         }
     }

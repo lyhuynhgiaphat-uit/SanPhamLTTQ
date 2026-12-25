@@ -116,48 +116,45 @@ namespace RitualFlowerShop_V5
 
             if (item.Id == "PrismLens")
             {
+                eyeDebuffLevel = 0;
                 tempPrismBoost = true;
                 item.CurrentCooldown = item.CooldownMax;
-                currentInspectNote = "Đã đưa chậu hoa qua Kính Lọc Quang Phổ — hình dáng và màu sắc thật hiện rõ.";
+                currentInspectNote = "Đã đưa chậu hoa qua Kính Lọc Quang Phổ — Mắt đã trở về Rõ.";
                 RefreshShelfSlotTexts();
                 picWorkbench.Invalidate();
                 picPlayerCard.Invalidate();
             }
             else if (item.Id == "MintDrops")
             {
-                string targetSense = "";
-                foreach (var s in smellSoundDebuffOrder)
-                {
-                    if (s == "sound" && debuffNoSound && !tempSoundBoost) { targetSense = "sound"; break; }
-                    if (s == "smell" && debuffNoSmell && !tempSmellBoost) { targetSense = "smell"; break; }
-                }
+                bool hadSmellDebuff = debuffNoSmell && !tempSmellBoost;
+                bool hadSoundDebuff = debuffNoSound && !tempSoundBoost;
 
-                if (targetSense == "sound")
-                {
-                    tempSoundBoost = true;
-                    currentInspectNote = "Đã nhỏ Thuốc Nhỏ Bạc Hà vào tai — thính giác bị ù trước đó đã thông rõ.";
-                }
-                else if (targetSense == "smell")
-                {
-                    tempSmellBoost = true;
-                    currentInspectNote = "Đã nhỏ Thuốc Nhỏ Bạc Hà vào mũi — khứu giác bị mất trước đó đã phục hồi.";
-                }
+                debuffNoSmell = false;
+                debuffNoSound = false;
+                tempSmellBoost = true;
+                tempSoundBoost = true;
+
+                if (hadSmellDebuff && hadSoundDebuff)
+                    currentInspectNote = "Đã dùng Thuốc Nhỏ Bạc Hà — cả Mũi và Tai đều đã trở về Tốt.";
+                else if (hadSmellDebuff)
+                    currentInspectNote = "Đã dùng Thuốc Nhỏ Bạc Hà — Mũi đã trở về Tốt (Tai vẫn Tốt).";
+                else if (hadSoundDebuff)
+                    currentInspectNote = "Đã dùng Thuốc Nhỏ Bạc Hà — Tai đã trở về Tốt (Mũi vẫn Tốt).";
                 else
-                {
-                    tempSoundBoost = true;
-                    tempSmellBoost = true;
-                    currentInspectNote = "Đã dùng Thuốc Nhỏ Bạc Hà — mũi và tai đều thông thoáng.";
-                }
+                    currentInspectNote = "Đã dùng Thuốc Nhỏ Bạc Hà — Mũi và Tai đều Tốt.";
 
                 item.StockCount--;
                 picWorkbench.Invalidate();
+                picPlayerCard.Invalidate();
             }
             else if (item.Id == "MedicatedOil")
             {
+                debuffNoTouch = false;
                 tempOilBoost = true;
                 item.StockCount--;
-                currentInspectNote = "Đã thoa Dầu Gió — đầu ngón tay ấm nóng trở lại, xúc giác đã hồi phục.";
+                currentInspectNote = "Đã thoa Dầu Gió — Tay đã trở về Tốt.";
                 picWorkbench.Invalidate();
+                picPlayerCard.Invalidate();
             }
             else if (item.Id == "BlottingPaper")
             {
@@ -171,7 +168,7 @@ namespace RitualFlowerShop_V5
                 AllEncyclopediaPlants[idx + 1].IsTextCorrupted = false;
                 debuffLangVisual = false;
                 item.StockCount--;
-                currentInspectNote = "Đã dùng Giấy Thấm Mực Cổ — vết mực đen trên trang sách đã được hút sạch.";
+                currentInspectNote = "Đã dùng Giấy Thấm Mực Cổ — Sổ đã trở về Rõ.";
                 picBookCanvas.Invalidate();
                 picPlayerCard.Invalidate();
             }
@@ -189,6 +186,7 @@ namespace RitualFlowerShop_V5
                 RefreshShelfSlotTexts();
                 picCustomerWindow.Invalidate();
                 picWorkbench.Invalidate();
+                picPlayerCard.Invalidate();
             }
             else if (item.Id == "QuillPen")
             {
