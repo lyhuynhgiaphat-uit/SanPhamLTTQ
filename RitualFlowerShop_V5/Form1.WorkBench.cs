@@ -14,7 +14,7 @@ namespace RitualFlowerShop_V5
                 return $"[Chậu #{slotIndex + 1}] Bạn không thể nhận ra hình dáng của cây.";
             if (eyeLevel == 1)
                 return $"[Chậu #{slotIndex + 1}] Bạn chỉ mơ hồ nhìn thấy bóng dáng của cây hoa.";
-            return $"Đã đặt [Chậu #{slotIndex + 1}] lên khăn vải. So sánh hình dáng với Dược Điển và dùng NGỬI / CHẠM / NGHE.";
+            return $"Đã đặt [Chậu #{slotIndex + 1}] lên khăn vải. So sánh hình dáng với Dược Điển và dùng XEM / NGỬI / CHẠM / NGHE.";
         }
 
         private void ClearWorkbenchSelection(string statusBanner)
@@ -35,10 +35,39 @@ namespace RitualFlowerShop_V5
             bool isEvening = (currentPhase == DayPhase.MerchantEvening);
             bool hasPlantOnTable = (!isEvening && selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count);
 
+            if (btnToolLook != null)
+            {
+                btnToolLook.Visible = !isEvening;
+                btnToolLook.Enabled = hasPlantOnTable;
+            }
+
+            if (btnToolSmell != null)
+            {
+                btnToolSmell.Visible = !isEvening;
+                btnToolSmell.Enabled = hasPlantOnTable;
+            }
+
+            if (btnToolTouch != null)
+            {
+                btnToolTouch.Visible = !isEvening;
+                btnToolTouch.Enabled = hasPlantOnTable;
+            }
+
+            if (btnToolListen != null)
+            {
+                btnToolListen.Visible = !isEvening;
+                btnToolListen.Enabled = hasPlantOnTable;
+            }
+
             lblNoteTag.Visible = hasPlantOnTable;
             txtNoteBox.Visible = hasPlantOnTable;
             btnPackageAction.Visible = hasPlantOnTable;
             btnSleepAction.Visible = isEvening;
+        }
+
+        private void BtnLook_Click(object sender, EventArgs e)
+        {
+            PerformInspect("look");
         }
 
         private void BtnPackageAction_Click(object sender, EventArgs e)
@@ -67,6 +96,48 @@ namespace RitualFlowerShop_V5
             UpdateLiveDebugInfo(force: true);
         }
 
+        private void DrawEyeLv1StaticOverlay(Graphics g, Rectangle area, int seed)
+        {
+            if (area.Width <= 0 || area.Height <= 0) return;
+
+            Random r = new Random(seed);
+
+            // Quét ngang mảnh để giữ nét trắng-xám-đen của dáng cây/chậu
+            using (Pen scanPen = new Pen(Color.FromArgb(34, 240, 240, 240), 1f))
+            {
+                for (int y = area.Y + (seed % 3); y < area.Bottom; y += 4)
+                    g.DrawLine(scanPen, area.X, y, area.Right, y);
+            }
+
+            // Vài vạch rè ngang nhẹ (analog tear)
+            int tearCount = 3;
+            for (int i = 0; i < tearCount; i++)
+            {
+                int ty = area.Y + r.Next(Math.Max(1, area.Height));
+                int th = r.Next(1, 3);
+                int tx = area.X + r.Next(Math.Max(1, area.Width / 4));
+                int tw = r.Next(Math.Max(8, area.Width / 4), Math.Max(12, area.Width / 2));
+                Color c = (i % 2 == 0)
+                    ? Color.FromArgb(65, 235, 235, 235)
+                    : Color.FromArgb(55, 20, 20, 24);
+                using (SolidBrush b = new SolidBrush(c))
+                    g.FillRectangle(b, tx, ty, Math.Min(tw, area.Right - tx), th);
+            }
+
+            // Hạt rè li ti thưa
+            int specks = Math.Max(18, (area.Width * area.Height) / 260);
+            for (int i = 0; i < specks; i++)
+            {
+                int sx = area.X + r.Next(area.Width);
+                int sy = area.Y + r.Next(area.Height);
+                Color c = r.Next(2) == 0
+                    ? Color.FromArgb(95, 245, 245, 245)
+                    : Color.FromArgb(85, 15, 15, 18);
+                using (SolidBrush b = new SolidBrush(c))
+                    g.FillRectangle(b, sx, sy, 2, 1);
+            }
+        }
+
         private void DrawEyeNoiseOverlay(Graphics g, Rectangle area, int seed, bool heavyNoise = false)
         {
             if (area.Width <= 0 || area.Height <= 0) return;
@@ -74,9 +145,7 @@ namespace RitualFlowerShop_V5
             Random rng = new Random(seed);
 
             using (SolidBrush haze = new SolidBrush(Color.FromArgb(heavyNoise ? 225 : 65, 16, 16, 20)))
-            {
                 g.FillRectangle(haze, area);
-            }
 
             int dotDivisor = heavyNoise ? 12 : 42;
             int dotCount = Math.Max(80, (area.Width * area.Height) / dotDivisor);
@@ -91,9 +160,7 @@ namespace RitualFlowerShop_V5
                     : Color.FromArgb(alpha, 12, 12, 14);
 
                 using (SolidBrush b = new SolidBrush(c))
-                {
                     g.FillRectangle(b, x, y, sz, sz);
-                }
             }
 
             int lineCount = heavyNoise ? 18 : 6;
@@ -102,9 +169,7 @@ namespace RitualFlowerShop_V5
                 int y = area.Y + rng.Next(area.Height);
                 int h = rng.Next(1, heavyNoise ? 4 : 3);
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(heavyNoise ? 130 : 95, 210, 210, 210)))
-                {
                     g.FillRectangle(b, area.X, y, area.Width, h);
-                }
             }
         }
 
@@ -120,7 +185,6 @@ namespace RitualFlowerShop_V5
             {
                 float ratio = (float)sprite.Width / Math.Max(1, sprite.Height);
                 drawW = (int)(drawH * ratio);
-
                 int maxW = 240;
                 if (drawW > maxW)
                 {
@@ -142,7 +206,7 @@ namespace RitualFlowerShop_V5
                     return;
                 }
 
-                // LV1: đen trắng (bóng dáng mờ hồ)
+                // LV1: đen trắng sắc nét + hiệu ứng rè nhẹ
                 if (eyeLevel == 1)
                 {
                     using (var attrs = new ImageAttributes())
@@ -150,6 +214,8 @@ namespace RitualFlowerShop_V5
                         attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
                         SpriteManager.DrawPixelImage(g, sprite, destRect, attrs);
                     }
+                    int lv1Seed = selectedSlot * 131 + (Environment.TickCount / 180);
+                    DrawEyeLv1StaticOverlay(g, destRect, lv1Seed);
                     return;
                 }
 
@@ -167,6 +233,11 @@ namespace RitualFlowerShop_V5
 
             SetupHighQualityGraphics(g);
             DrawDetailedPlant(g, def, centerX, bottomY, scale, eyeLevel);
+            if (eyeLevel == 1)
+            {
+                int lv1Seed = selectedSlot * 131 + (Environment.TickCount / 180);
+                DrawEyeLv1StaticOverlay(g, fallbackRect, lv1Seed);
+            }
         }
 
         private void PicWorkbench_Paint(object sender, PaintEventArgs e)
@@ -176,12 +247,12 @@ namespace RitualFlowerShop_V5
             SetupHighQualityGraphics(g);
             int w = picWorkbench.Width, h = picWorkbench.Height;
 
-            System.Drawing.Color woodTop = dimColorPenalty ? System.Drawing.Color.FromArgb(34, 30, 28) : System.Drawing.Color.FromArgb(52, 34, 24);
-            System.Drawing.Color woodBot = dimColorPenalty ? System.Drawing.Color.FromArgb(24, 22, 20) : System.Drawing.Color.FromArgb(32, 20, 14);
+            Color woodTop = dimColorPenalty ? Color.FromArgb(34, 30, 28) : Color.FromArgb(52, 34, 24);
+            Color woodBot = dimColorPenalty ? Color.FromArgb(24, 22, 20) : Color.FromArgb(32, 20, 14);
             using (LinearGradientBrush woodBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), woodTop, woodBot, LinearGradientMode.Vertical))
                 g.FillRectangle(woodBrush, 0, 0, w, h);
 
-            using (Pen grainPen = new Pen(System.Drawing.Color.FromArgb(24, 15, 10), 1.5f))
+            using (Pen grainPen = new Pen(Color.FromArgb(24, 15, 10), 1.5f))
             {
                 for (int y = 26; y < h; y += 34)
                     g.DrawBezier(grainPen, 0, y, w * 0.33f, y - 5, w * 0.66f, y + 6, w, y - 2);
@@ -190,7 +261,7 @@ namespace RitualFlowerShop_V5
             if (currentPhase == DayPhase.MerchantEvening)
             {
                 Rectangle nightBox = new Rectangle(125, 36, 350, 96);
-                using (SolidBrush nightBg = new SolidBrush(System.Drawing.Color.FromArgb(24, 22, 28)))
+                using (SolidBrush nightBg = new SolidBrush(Color.FromArgb(24, 22, 28)))
                     g.FillRectangle(nightBg, nightBox);
                 g.DrawRectangle(GdiCache.BorderGold1, nightBox);
                 g.DrawString("BÀN LÀM VIỆC ĐÃ THU DỌN", GdiCache.Consolas11Bold, Brushes.Gold, 195, 52);
@@ -208,17 +279,7 @@ namespace RitualFlowerShop_V5
             {
                 var inst = DailyShelfPlants[selectedSlot];
                 int effectiveEye = GetEffectiveEyeLevel(true);
-
-                if (effectiveEye >= 3)
-                {
-                    Rectangle fogRect = new Rectangle(195, 130, 165, 210);
-                    DrawEyeNoiseOverlay(g, fogRect, selectedSlot * 197 + (Environment.TickCount / 140), heavyNoise: true);
-                    g.DrawString("[NHIỄU NẶNG]", GdiCache.Consolas9Bold, Brushes.LightGray, 232, 222);
-                }
-                else
-                {
-                    DrawWorkbenchPlantSprite(g, inst.Def, 277, 352, 1.15f, effectiveEye);
-                }
+                DrawWorkbenchPlantSprite(g, inst.Def, 277, 352, 1.15f, effectiveEye);
 
                 string slotTag = $"CHẬU #{selectedSlot + 1}";
                 g.DrawString(slotTag, GdiCache.Consolas95Bold, Brushes.Gold, 128, 140);
@@ -229,12 +290,14 @@ namespace RitualFlowerShop_V5
             }
 
             Rectangle noteStripRect = new Rectangle(12, 10, w - 24, 48);
-            using (SolidBrush stripBg = new SolidBrush(System.Drawing.Color.FromArgb(228, 216, 190)))
+            using (SolidBrush stripBg = new SolidBrush(Color.FromArgb(228, 216, 190)))
                 g.FillRectangle(stripBg, noteStripRect);
             g.DrawRectangle(GdiCache.BorderGold1, noteStripRect);
 
-            string bannerText = (selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count)
-                ? GetEyeInspectBanner(selectedSlot, GetEffectiveEyeLevel(true))
+            string bannerText = string.IsNullOrWhiteSpace(currentInspectNote)
+                ? ((selectedSlot >= 0 && selectedSlot < DailyShelfPlants.Count)
+                    ? GetEyeInspectBanner(selectedSlot, GetEffectiveEyeLevel(true))
+                    : "Bàn làm việc trống.")
                 : currentInspectNote;
 
             g.DrawString(bannerText, GdiCache.Segoe86Bold, GdiCache.InkDark, new RectangleF(noteStripRect.X + 8, noteStripRect.Y + 6, noteStripRect.Width - 16, noteStripRect.Height - 10));
@@ -243,20 +306,20 @@ namespace RitualFlowerShop_V5
 
         private void DrawDetailedPlant(Graphics g, PlantDef p, int cx, int baseY, float scale, int eyeLevel)
         {
-            System.Drawing.Color col = p.FlowerColor;
+            Color col = p.FlowerColor;
             if (eyeLevel >= 1 || dimColorPenalty)
             {
                 int gray = (int)(col.R * 0.3 + col.G * 0.59 + col.B * 0.11);
-                col = System.Drawing.Color.FromArgb(gray, gray, gray);
+                col = Color.FromArgb(gray, gray, gray);
             }
 
-            System.Drawing.Color potCol = p.PotType == "terracotta" ? System.Drawing.Color.FromArgb(168, 78, 48)
-                : (p.PotType == "porcelain" ? System.Drawing.Color.FromArgb(158, 166, 174) : System.Drawing.Color.FromArgb(52, 52, 58));
+            Color potCol = p.PotType == "terracotta" ? Color.FromArgb(168, 78, 48)
+                : (p.PotType == "porcelain" ? Color.FromArgb(158, 166, 174) : Color.FromArgb(52, 52, 58));
 
             if (eyeLevel >= 2 || dimColorPenalty)
             {
                 int pg = (int)(potCol.R * 0.3 + potCol.G * 0.59 + potCol.B * 0.11);
-                potCol = System.Drawing.Color.FromArgb(pg, pg, pg);
+                potCol = Color.FromArgb(pg, pg, pg);
             }
 
             int pw = (int)(54 * scale), ph = (int)(44 * scale);
@@ -275,7 +338,7 @@ namespace RitualFlowerShop_V5
             g.FillRectangle(Brushes.Black, cx - pw / 2 - 3, baseY - ph - 4, pw + 6, (int)(6 * scale));
 
             int stemTopY = baseY - ph - (int)(62 * scale);
-            using (Pen stemPen = new Pen(eyeLevel >= 1 ? System.Drawing.Color.DimGray : System.Drawing.Color.FromArgb(54, 88, 46), 3.2f * scale))
+            using (Pen stemPen = new Pen(eyeLevel >= 1 ? Color.DimGray : Color.FromArgb(54, 88, 46), 3.2f * scale))
                 g.DrawLine(stemPen, cx, baseY - ph, cx, stemTopY + 10);
 
             using (SolidBrush fb = new SolidBrush(col))
@@ -329,7 +392,7 @@ namespace RitualFlowerShop_V5
             {
                 int approxSize = (int)(120 * scale);
                 Rectangle noiseArea = new Rectangle(cx - approxSize / 2, stemTopY - (int)(20 * scale), approxSize, baseY - stemTopY + (int)(20 * scale));
-                int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 180);
+                int noiseSeed = selectedSlot * 131 + (Environment.TickCount / 140);
                 DrawEyeNoiseOverlay(g, noiseArea, noiseSeed, heavyNoise: true);
             }
         }

@@ -15,25 +15,41 @@ namespace RitualFlowerShop_V5
                 return;
             }
             var plant = DailyShelfPlants[selectedSlot].Def;
+            int effectiveEye = GetEffectiveEyeLevel(true);
 
             switch (sense)
             {
+                case "look":
+                case "view":
+                    if (effectiveEye >= 2)
+                    {
+                        currentInspectNote = $"[Chậu #{selectedSlot + 1} - MẮT LV2]: Bạn không thể nhận ra hình dáng của cây.";
+                    }
+                    else if (effectiveEye == 1)
+                    {
+                        currentInspectNote = $"[Chậu #{selectedSlot + 1} - MẮT LV1]: Bạn chỉ mơ hồ nhìn thấy bóng dáng của cây hoa. ({plant.LookDesc})";
+                    }
+                    else
+                    {
+                        currentInspectNote = $"[XEM]: {plant.LookDesc}";
+                    }
+                    break;
                 case "smell":
                     bool isNoseBlocked = debuffNoSmell && !tempSmellBoost;
                     currentInspectNote = isNoseBlocked
-                        ? "[MẤT KHỨU GIÁC]: Không ngửi thấy mùi gì! (Dùng Thuốc Nhỏ Bạc Hà để thông mũi)"
+                        ? $"[Chậu #{selectedSlot + 1} - MẤT KHỨU GIÁC]: Không ngửi thấy mùi gì! (Dùng Thuốc Nhỏ Bạc Hà để thông mũi)"
                         : $"[NGỬI]: {plant.SmellDesc}";
                     break;
                 case "listen":
                     bool isEarBlocked = debuffNoSound && !tempSoundBoost;
                     currentInspectNote = isEarBlocked
-                        ? "[Ù TAI]: Không nghe rõ tiếng động! (Dùng Thuốc Nhỏ Bạc Hà để thông tai)"
+                        ? $"[Chậu #{selectedSlot + 1} - Ù TAI]: Không nghe rõ tiếng động! (Dùng Thuốc Nhỏ Bạc Hà để thông tai)"
                         : $"[NGHE]: {plant.SoundDesc}";
                     break;
                 case "touch":
                     bool isHandBlocked = debuffNoTouch && !tempOilBoost;
                     currentInspectNote = isHandBlocked
-                        ? "[TÊ TAY]: Đầu ngón tay mất cảm giác! (Dùng Dầu Gió để hồi phục xúc giác)"
+                        ? $"[Chậu #{selectedSlot + 1} - TÊ TAY]: Đầu ngón tay mất cảm giác! (Dùng Dầu Gió để hồi phục xúc giác)"
                         : $"[CHẠM]: {plant.TouchDesc}";
                     break;
             }

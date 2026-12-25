@@ -42,6 +42,7 @@ namespace RitualFlowerShop_V5
         private GameLabel lblShelfTitle;
 
         private GameButton btnToolShelf;
+        private GameButton btnToolLook;
         private GameButton btnToolSmell;
         private GameButton btnToolTouch;
         private GameButton btnToolListen;
@@ -70,6 +71,7 @@ namespace RitualFlowerShop_V5
             if (btnOpenSettings != null) btnOpenSettings.Saturation = val;
             if (btnToolListen != null) btnToolListen.Saturation = val;
             if (btnToolShelf != null) btnToolShelf.Saturation = val;
+            if (btnToolLook != null) btnToolLook.Saturation = val;
             if (btnToolSmell != null) btnToolSmell.Saturation = val;
             if (btnToolTouch != null) btnToolTouch.Saturation = val;
             if (btnSkipPrep != null) btnSkipPrep.Saturation = val;
@@ -175,12 +177,13 @@ namespace RitualFlowerShop_V5
             this.pnlTopStatus.Paint += PnlTopStatus_Paint;
             this.Controls.Add(this.pnlTopStatus);
 
-            int toolX = 12, toolY = 48, toolSize = 68, toolGap = 12;
+            int toolX = 12, toolY = 48, toolSize = 64, toolGap = 10;
             this.btnToolShelf = CreateSideToolBtn("CÂY", new Point(toolX, toolY), toolSize, () => ToggleShelfOverlay());
-            this.btnToolSmell = CreateSideToolBtn("NGỬI", new Point(toolX, toolY + (toolSize + toolGap) * 1), toolSize, () => PerformInspect("smell"));
-            this.btnToolTouch = CreateSideToolBtn("CHẠM", new Point(toolX, toolY + (toolSize + toolGap) * 2), toolSize, () => PerformInspect("touch"));
-            this.btnToolListen = CreateSideToolBtn("NGHE", new Point(toolX, toolY + (toolSize + toolGap) * 3), toolSize, () => PerformInspect("listen"));
-            this.Controls.AddRange(new Control[] { this.btnToolShelf, this.btnToolSmell, this.btnToolTouch, this.btnToolListen });
+            this.btnToolLook = CreateSideToolBtn("XEM", new Point(toolX, toolY + (toolSize + toolGap) * 1), toolSize, () => PerformInspect("look"));
+            this.btnToolSmell = CreateSideToolBtn("NGỬI", new Point(toolX, toolY + (toolSize + toolGap) * 2), toolSize, () => PerformInspect("smell"));
+            this.btnToolTouch = CreateSideToolBtn("CHẠM", new Point(toolX, toolY + (toolSize + toolGap) * 3), toolSize, () => PerformInspect("touch"));
+            this.btnToolListen = CreateSideToolBtn("NGHE", new Point(toolX, toolY + (toolSize + toolGap) * 4), toolSize, () => PerformInspect("listen"));
+            this.Controls.AddRange(new Control[] { this.btnToolShelf, this.btnToolLook, this.btnToolSmell, this.btnToolTouch, this.btnToolListen });
 
             this.picWorkbench = new GameBox
             {

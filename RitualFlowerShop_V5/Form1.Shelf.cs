@@ -143,6 +143,7 @@ namespace RitualFlowerShop_V5
                 int y = h - size - 28;
                 Rectangle potRect = new Rectangle(x, y, size, size);
 
+                // LV2: Không vẽ cây, phủ nhiễu nặng (mất hình dạng)
                 if (shelfEye >= 2)
                 {
                     int noiseSeed = idx * 97 + (Environment.TickCount / 140);
@@ -150,6 +151,7 @@ namespace RitualFlowerShop_V5
                     return;
                 }
 
+                // LV1: Sprite đen trắng sắc nét + hiệu ứng rè nhẹ
                 if (shelfEye == 1)
                 {
                     using (var attrs = new ImageAttributes())
@@ -157,13 +159,13 @@ namespace RitualFlowerShop_V5
                         attrs.SetColorMatrix(ColorAdjustment.MakeSaturationMatrix(0f));
                         SpriteManager.DrawPixelImage(g, sprite, potRect, attrs);
                     }
-                    using (var veil = new SolidBrush(Color.FromArgb(95, 20, 20, 100)))
-                    {
-                        g.FillRectangle(veil, potRect);
-                    }
+
+                    int lv1Seed = idx * 97 + (Environment.TickCount / 180);
+                    DrawEyeLv1StaticOverlay(g, potRect, lv1Seed);
                     return;
                 }
 
+                // LV0: Sprite gốc
                 SpriteManager.DrawPixelImage(g, sprite, potRect);
                 return;
             }
@@ -178,6 +180,13 @@ namespace RitualFlowerShop_V5
 
             SetupHighQualityGraphics(g);
             DrawDetailedPlant(g, def, w / 2, h - 28, 0.72f, shelfEye);
+
+            if (shelfEye == 1)
+            {
+                Rectangle fallbackRect = new Rectangle(w / 2 - 28, h - 76, 56, 56);
+                int lv1Seed = idx * 97 + (Environment.TickCount / 180);
+                DrawEyeLv1StaticOverlay(g, fallbackRect, lv1Seed);
+            }
         }
     }
 }
